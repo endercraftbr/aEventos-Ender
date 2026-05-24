@@ -1,0 +1,49 @@
+Evento:
+  # Configurações do evento.
+  Title: "Sorteio" # O nome do evento. Será usado na placeholder @name.
+  Type: "sorteio" # O tipo do evento. Não modifique!
+  Calls: 5 # Quantas chamadas o evento terá?
+  Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
+  Permission: "aeventos.evento" # A permissão necessária para poder participar do evento.
+  Count participation: true # Esse evento contará participação?
+  Count victory: true # Esse evento contará vitória?
+  Cost: 5000 # O custo para participar do sorteio.
+
+# Mensagens
+Messages:
+  Broadcast:
+    - ""
+    - ' &e■ &b&lEVENTO ➜ &a&l@name'
+    - " &e■ &bPara participar, digite &f/evento entrar"
+    - " &e■ &bPrêmio: &2$&f30.000 &b+ &a[Sorteio]"
+    - " &e■ &bCusto: &2$&f@cost"
+    - " &e■ &bJogadores no sorteio: &f@players"
+    - " &e■ &bChamadas restantes: &f@broadcasts"
+    - ""
+  Winner:
+    - ""
+    - ' &e■ &b&lEVENTO ➜ &a&l@name'
+    - " &e■ &bLoteria finalizada, sorteando ganhador:"
+    - " &e■ &bO ganhador foi &6@winner&b!"
+    - ""
+  No winner:
+    - ""
+    - " &e■ &bO evento &f@name &bfoi finalizado!"
+    - " &e■ &bNão houveram vencedores."
+    - ""
+  Cancelled:
+    - ""
+    - " &e■ &bO evento foi cancelado manualmente."
+    - ""
+  No money: " &e■ &bVocê não tem dinheiro suficiente para participar do sorteio. &f(@cost)"
+  Joined: " &e■ &aVocê entrou no sorteio. Que a sorte esteja ao seu lado."
+  Already joined: " &e■ &bVocê já está no sorteio."
+
+# Recompensas. Elas serão dadas ao vencedor.
+Rewards:
+  Tag: # Tag do LegendChat.
+    Enabled: true # Ativar a tag do evento?
+    Name: "aeventos_sorteio" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_bolao}
+    Style: "&a[Sorteio] " # A aparência da tag.
+  Commands: 
+    - "money add @winner 30000"

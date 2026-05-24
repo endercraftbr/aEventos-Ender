@@ -1,0 +1,143 @@
+# 
+# Configurações da Actionbar:
+Evento:
+  Title: Gladiador
+  Type: guerra
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: false
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Minimum guilds: 2
+  Maximum per guild: 10
+  Time: 20
+  Pickup time: 20
+  FFA: false
+Actionbar:
+  Enabled: true
+  Enabling PvP: '&aAtivando PvP em @time segundos.'
+  Normal: '&aJogadores restantes: @remeaning | Inimigos restantes: @enemies | Clans
+    restantes: @guilds'
+  Spectator: '&aJogadores restantes: @remeaning | Clans restantes: @guilds'
+  Pickup: '&aVocê possui @time segundos para coletar os itens.'
+Border:
+  Enabled: false
+  Size: 20000
+  Time: 200
+  Damage: 2
+  Delay: 10
+Itens:
+  Enabled: false
+  Helmet:
+    material: DIAMOND_HELMET
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 4
+  Chestplate:
+    material: DIAMOND_CHESTPLATE
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 4
+  Leggings:
+    material: DIAMOND_LEGGINGS
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 4
+  Boots:
+    material: DIAMOND_BOOTS
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 4
+  Inventory:
+    '0':
+      material: DIAMOND_SWORD
+      damage: 0
+      enchants:
+        DAMAGE_ALL: 5
+    '1':
+      material: GOLDEN_APPLE
+      amount: 64
+      damage: 1
+    '2':
+      material: POTION
+      damage: 41
+      name: '&5Poção de Força'
+      level: 2
+      base-effect: STRENGTH, false, false
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &6&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &6[Gladiador]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO clã vencedor foi: &f@guild&b!'
+  - ' &e■ &bOs sobreviventes restantes foram: &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  No guilds:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de clans não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Enabling:
+  - ' &e■ &bO PvP será ativado em &f@time &bsegundos!'
+  Enabled:
+  - ''
+  - ' &e■ &bO PvP foi ativado. Boa sorte á todos!'
+  - ''
+  Pickup:
+  - ' &e■ &bVocê tem &f@time &bsegundos para pegar os drops.'
+  Maximum: ' &e■ &bO seu clan já bateu a quantidade máxima de jogadores!'
+  No guild: ' &e■ &bVocê precisa ser membro de um clã para participar do evento!'
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_gladiador
+    Style: '&6[Gladiador] '
+  Money: 1000
+  Commands:
+  - give @winner diamond 1
+  Top kills:
+    Winner guild: false
+    '1':
+    - give @topkiller diamond 3
+    '2':
+    - give @topkiller diamond 2
+    '3':
+    - give @topkiller diamond 1
+Locations:
+  Lobby: []
+  Entrance: []
+  Spectator: []
+  Exit: []
+  Server: 'null'

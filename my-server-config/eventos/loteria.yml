@@ -1,0 +1,50 @@
+Evento:
+  # Configurações do evento.
+  Title: "Loteria" # O nome do evento. Será usado na placeholder @name.
+  Type: "loteria" # O tipo do evento. Não modifique!
+  Calls: 5 # Quantas chamadas o evento terá?
+  Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
+  Permission: "aeventos.evento" # A permissão necessária para poder participar do evento.
+  Count participation: true # Esse evento contará participação?
+  Count victory: true # Esse evento contará vitória?
+  Reward: 100000 # A recompensa do evento.
+  Cost: 1000 # O custo para apostar em um número.
+  Max number: 100 # O número máximo que o plugin pode sortear. Nesse caso, será sorteado um número de 0 á 100.
+
+# Mensagens
+Messages:
+  Broadcast:
+    - ""
+    - ' &e■ &b&lEVENTO ➜ &6&l@name'
+    - " &e■ &bPara apostar, digite &f/evento <número entre 0 á @max>"
+    - " &e■ &bPrêmio: &2$&f@reward &b+ &2[Loteria]"
+    - " &e■ &bCusto por aposta: &2$&f@cost"
+    - " &e■ &bChamadas restantes: &f@broadcasts"
+    - ""
+  Winner:
+    - ""
+    - " &e■ &bO evento &f@name &bfoi finalizado!"
+    - " &e■ &bO vencedor foi &f@winner&b!"
+    - " &e■ &bO número sorteado foi &f@number&b."
+    - ""
+  No winner:
+    - ""
+    - " &e■ &bO evento &f@name &bfoi finalizado!"
+    - " &e■ &bNão houveram vencedores."
+    - " &e■ &bO número sorteado foi &f@number&b."
+    - ""
+  Cancelled:
+    - ""
+    - " &e■ &bO evento foi cancelado manualmente."
+    - ""
+  No money: " &e■ &bVocê não tem dinheiro suficiente para apostar. &f(@cost)"
+  Lose: " &e■ &bVocê apostou no número &f@number&b, mas infelizmente não venceu."
+  Invalid: " &e■ &bUso correto: &f/evento <número entre 0 á @max>"
+
+# Recompensas. Elas serão dadas ao vencedor.
+Rewards:
+  Tag: # Tag do LegendChat.
+    Enabled: true # Ativar a tag do evento?
+    Name: "aeventos_loteria" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_loteria}
+    Style: "&6[Loteria] " # A aparência da tag.
+  Commands: []

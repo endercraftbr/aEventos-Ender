@@ -1,0 +1,113 @@
+# 
+# Mensagens
+Evento:
+  Title: Hunter
+  Type: hunter
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Blue: Time Azul
+  Red: Time Vermelho
+  Enable PvP: 10
+  Points: 1
+  Max points: 30
+  Capture time: 5
+  Invincibility: 5
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &c&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &c[Hunter]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO vencedor foi &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Team:
+  - ''
+  - ' &e■ &bVocê faz parte do &f@team&b.'
+  - ' &e■ &bAtivando PvP em &f@time &bsegundos.'
+  - ''
+  Enabled:
+  - ' &e■ &bPvP ativado! Boa sorte á todos.'
+  Eliminated:
+  - ' &e■ @player &bfoi capturado!'
+  - ' &e■ &bPontuação: @blueteam&b á @redteam&b.'
+  Capturated:
+  - ' &e■ &bVocê foi capturado! Aguarde &f@time&b segundos para voltar a jogar.'
+  Win:
+  - ' &e■ &bCom @points &bpontos, o @team &bvenceu!'
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_hunter
+    Style: '&c[Hunter] '
+  Money: 20000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: 794.5
+    y: 85.0
+    z: 240.5
+    yaw: -1.1982064
+    pitch: 2.699926
+  Entrance:
+    world: Eventos
+    x: 794.5
+    y: 74.0
+    z: 243.5
+    yaw: 179.70126
+    pitch: 1.6500033
+  Spectator:
+    world: Eventos
+    x: 794.5
+    y: 85.0
+    z: 240.5
+    yaw: -1.1982064
+    pitch: 2.699926
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.5999922
+  Pos1:
+    world: Eventos
+    x: 795
+    y: 63
+    z: 278
+  Pos2:
+    world: Eventos
+    x: 803
+    y: 63
+    z: 202
+  Server: 'null'

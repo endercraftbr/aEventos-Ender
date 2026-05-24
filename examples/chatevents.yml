@@ -1,0 +1,705 @@
+file-version: '7'
+
+enable: true
+
+# Configurações do Redis para sincronização
+redis:
+  channel: chatevents-survival
+
+# Define se este servidor é o master que iniciará os eventos automáticos
+# IMPORTANTE: Apenas UM servidor por grupo/canal deve ter is-master: true
+is-master: true
+
+# Intervalo entre o início de eventos automáticos (em segundos)
+# Default: 1800 (30 minutos)
+events-interval: 1800
+
+# Prefixos e Mensagens Globais
+messages:
+  prefix: <dark_gray>» <reset>
+  
+  # Mensagens administrativas
+  no-permission: <#ff0000>Você não tem permissão para usar este comando.
+  event-started: <#3cff19>Evento <white>{event}</white> iniciado com sucesso!
+  event-stopped: <#3cff19>O evento atual foi encerrado forçadamente.
+  event-not-found: '<#ff0000>Evento não encontrado: <white>{event}</white>'
+  event-already-running: <#ff0000>Já existe um evento acontecendo neste momento!
+  no-event-running: <#ff0000>Não há nenhum evento acontecendo neste momento.
+  
+  # Mensagens de ganhador e finalização comuns
+  winner-broadcast:
+  - ''
+  - ' {prefix} <#3cff19>O jogador <white>{player}</white> venceu o evento <white>{event}</white>!'
+  - ' {prefix} <gray>Resposta: <white>{answer}</white>'
+  - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+  - ''
+  
+  no-winner-broadcast:
+  - ''
+  - ' {prefix} <#ff0000>O tempo esgotou e ninguém venceu o evento <white>{event}</white>!'
+  - ' {prefix} <gray>A resposta era: <white>{answer}</white>'
+  - ''
+
+# Configuração de cada evento
+events:
+  
+  bolao:
+    enabled: true
+    duration: 120 # Duração em segundos
+    # Custo para participar
+    cost: 3000.0
+    # Prêmio inicial acumulado
+    initial-prize: 20000.0
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>Bolão</white> começou!'
+      - ' {prefix} <gray>Digite um número de <white>1 a {max}</white> no chat.'
+      - ' {prefix} <gray>Custo da aposta: <#3cff19>${cost}'
+      - ' {prefix} <gray>Prêmio atual acumulado: <#3cff19>${prize}'
+      - ''
+      wrong-guess: '<red>Você não acertou o número desta vez, continue tentando! <gray>Custo por tentativa: 1K'
+      insufficient-funds: '<red>Você não possui saldo suficiente para tentar no bolão. <gray>Custo por tentativa: 1K'
+      winner:
+      - ''
+      - ' {prefix} <#3cff19>O jogador <white>{player}</white> acertou no <white>Bolão</white>!'
+      - ' {prefix} <gray>Número sorteado: <white>{answer}</white>'
+      - ' {prefix} <gray>Prêmio acumulado levado: <#3cff19>${reward}'
+      - ''
+      no-winner:
+      - ''
+      - ' {prefix} <red>Ninguém acertou o número do bolão! O número era: <white>{answer}</white>'
+      - ''
+  
+  matematica:
+    enabled: true
+    duration: 60
+    # Comando(s) ou recompensas dadas ao jogador
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$5.000
+        commands:
+        - money add {player} 5000
+      - chance: 30.0
+        display: §610 EnderGold
+        commands:
+        - endergold add {player} 10
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>Matemática</white> começou!'
+      - ' {prefix} <gray>Resolva a equação e digite no chat para ganhar:'
+      - ' {prefix} <white><bold>{equation}</bold></white>'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &b&lMATEMÁTICA'
+      - ' &7Vencedor: &#d919ff{player}'
+      - ' &7Resposta correta: &#d919ff{answer}'
+      - ' &7Prêmio recebido: &#d919ff{reward}'
+      - ''
+  
+  palavra:
+    enabled: true
+    duration: 60
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$5.000
+        commands:
+        - money add {player} 5000
+      - chance: 30.0
+        display: §610 EnderGold
+        commands:
+        - endergold add {player} 10
+    words:
+    - EnderCraft
+    - Sobrevivencia
+    - Diamante
+    - Obsidian
+    - Netherite
+    - Encantamento
+    - Masmorra
+    - Exploracao
+    - Creeper
+    - Enderman
+    - Redstone
+    - Picareta
+    - Mineracao
+    - Construcao
+    - Portal
+    - Nether
+    - Dragao
+    - Fortaleza
+    - Aldeao
+    - Tridente
+    - Elytra
+    - Fornalha
+    - Pedregulho
+    - Espada
+    - Armadura
+    - Bau
+    - Tocha
+    - Pedra
+    - Areia
+    - Cascalho
+    - Floresta
+    - Caverna
+    - Montanha
+    - Deserto
+    - Oceano
+    - Tempestade
+    - Relogio
+    - Bussola
+    - Mapa
+    - Aventura
+    - Sobrevivente
+    - Minerador
+    - Construtor
+    - Explorador
+    - Encantar
+    - Fundicao
+    - Bigorna
+    - Escudo
+    - Arco
+    - Flecha
+    - Bloco
+    - Spawner
+    - Tesouro
+    - Abacaxi
+    - Biblioteca
+    - Cachoeira
+    - Chocolate
+    - Computador
+    - Conquista
+    - Criatividade
+    - Desafio
+    - Descoberta
+    - Diversao
+    - Educacao
+    - Energia
+    - Equilibrio
+    - Esperanca
+    - Fantasia
+    - Festival
+    - Foguete
+    - Fotografia
+    - Futuro
+    - Galaxia
+    - Horizonte
+    - Imaginacao
+    - Internet
+    - Jornada
+    - Laboratorio
+    - Liberdade
+    - Magnetismo
+    - Maravilha
+    - Memoria
+    - Meteorito
+    - Misterio
+    - Natureza
+    - Planeta
+    - Poder
+    - Reflexao
+    - Sabedoria
+    - Satélite
+    - Silencio
+    - Sonho
+    - Tecnologia
+    - Universo
+    - Velocidade
+    - Vitoria
+    - Viagem
+    - Virtude
+    - Vulcao
+    - Zoologia
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>Palavra</white> começou!'
+      - ' {prefix} <gray>Seja o primeiro a digitar a palavra exata no chat:'
+      - ' {prefix} <white><bold>{word}</bold></white>'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &d&lPALAVRA'
+      - ' &7Vencedor: &#d919ff{player}'
+      - ' &7Palavra correta: &#d919ff{answer}'
+      - ' &7Prêmio recebido: &#d919ff{reward}'
+      - ''
+  
+  fastclick:
+    enabled: true
+    duration: 60
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$5.000
+        commands:
+        - money add {player} 5000
+      - chance: 30.0
+        display: §610 EnderGold
+        commands:
+        - endergold add {player} 10
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>FastClick</white> começou!'
+      - ' {prefix} <gray>Seja o primeiro a clicar na mensagem abaixo:'
+      - ' {prefix} <hover:show_text:"<#3cff19>Clique aqui para ganhar!"><click:run_command:"/fastclick {key}"><#3cff19><bold>[CLIQUE AQUI PARA VENCER]</bold></click></hover>'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &a&lFASTCLICK'
+      - ' &7Vencedor: &#d919ff{player}'
+      - ' &7Prêmio recebido: &#d919ff{reward}'
+      - ''
+  
+  sorteio:
+    enabled: true
+    duration: 60
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$10.000
+        commands:
+        - money add {player} 10000
+      - chance: 30.0
+        display: §620 EnderGold
+        commands:
+        - endergold add {player} 20
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>Sorteio</white> começou!'
+      - ' {prefix} <gray>Basta estar conectado para ter a chance de ganhar!'
+      - ' {prefix} <gray>Sorteando em <white>{duration}s</white>!'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &6&lSORTEIO'
+      - ' &7Jogador sorteado: &#d919ff{player}'
+      - ' &7Prêmio recebido: &#d919ff{reward}'
+      - ''
+  
+  desembaralhar:
+    enabled: true
+    duration: 60
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$5.000
+        commands:
+        - money add {player} 5000
+      - chance: 30.0
+        display: §610 EnderGold
+        commands:
+        - endergold add {player} 10
+    words:
+    - EnderCraft
+    - Diamante
+    - Netherite
+    - Creeper
+    - Enderman
+    - Redstone
+    - Picareta
+    - Construcao
+    - Portal
+    - Dragao
+    - Fortaleza
+    - Aldeao
+    - Tridente
+    - Elytra
+    - Fornalha
+    - Pedregulho
+    - Espada
+    - Armadura
+    - Bau
+    - Tocha
+    - Pedra
+    - Areia
+    - Cascalho
+    - Floresta
+    - Caverna
+    - Montanha
+    - Deserto
+    - Oceano
+    - Tempestade
+    - Relogio
+    - Bussola
+    - Mapa
+    - Aventura
+    - Sobrevivente
+    - Minerador
+    - Construtor
+    - Explorador
+    - Encantar
+    - Fundicao
+    - Bigorna
+    - Escudo
+    - Arco
+    - Flecha
+    - Bloco
+    - Spawner
+    - Tesouro
+    - Biblioteca
+    - Encantamento
+    - Obsidian
+    - Minimapa
+    - Exploracao
+    - Abacaxi
+    - Cachoeira
+    - Chocolate
+    - Computador
+    - Conquista
+    - Criatividade
+    - Desafio
+    - Descoberta
+    - Diversao
+    - Educacao
+    - Energia
+    - Equilibrio
+    - Esperanca
+    - Fantasia
+    - Festival
+    - Foguete
+    - Fotografia
+    - Futuro
+    - Galaxia
+    - Horizonte
+    - Imaginacao
+    - Internet
+    - Jornada
+    - Laboratorio
+    - Liberdade
+    - Magnetismo
+    - Maravilha
+    - Memoria
+    - Meteorito
+    - Misterio
+    - Natureza
+    - Planeta
+    - Poder
+    - Reflexao
+    - Sabedoria
+    - Satélite
+    - Silencio
+    - Sonho
+    - Tecnologia
+    - Universo
+    - Velocidade
+    - Vitoria
+    - Viagem
+    - Virtude
+    - Vulcao
+    - Zoologia
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>Desembaralhar</white> começou!'
+      - ' {prefix} <gray>Desembaralhe as letras e digite a palavra correta:'
+      - ' {prefix} <white><bold>{scrambled}</bold></white>'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &3&lDESEMBARALHAR'
+      - ' &7Vencedor: &#d919ff{player}'
+      - ' &7Palavra correta: &#d919ff{answer}'
+      - ' &7Prêmio recebido: &#d919ff{reward}'
+      - ''
+  
+  quiz:
+    enabled: true
+    duration: 60
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$5.000
+        commands:
+        - money add {player} 5000
+      - chance: 30.0
+        display: §610 EnderGold
+        commands:
+        - endergold add {player} 10
+    questions:
+    - question: Qual bloco não pode ser quebrado no sobrevivência?
+      answers:
+      - Bedrock
+      - Rocha Matriz
+    - question: Quem criou o Minecraft?
+      answers:
+      - Notch
+      - Markus Persson
+    - question: Qual item doma lobos?
+      answers:
+      - Osso
+    - question: Qual mob explode ao chegar perto?
+      answers:
+      - Creeper
+    - question: Qual mob se teleporta?
+      answers:
+      - Enderman
+    - question: Qual dimensão tem o dragão final?
+      answers:
+      - End
+      - The End
+    - question: Qual item permite planar?
+      answers:
+      - Elytra
+    - question: Qual minério verde serve para trocar com aldeões?
+      answers:
+      - Esmeralda
+    - question: Qual ferramenta minera pedra?
+      answers:
+      - Picareta
+    - question: Qual bloco surge da lava com água?
+      answers:
+      - Pedregulho
+      - Cobblestone
+    - question: Qual item ativa portal do Nether?
+      answers:
+      - Isqueiro
+      - Flint and Steel
+    - question: Qual mob vive nas fortalezas do oceano?
+      answers:
+      - Guardiao
+      - Guardian
+    - question: Qual item dispara flechas?
+      answers:
+      - Arco
+    - question: Qual item protege contra ataques?
+      answers:
+      - Escudo
+    - question: Qual bloco funde minérios?
+      answers:
+      - Fornalha
+    - question: Qual bloco guarda itens?
+      answers:
+      - Bau
+    - question: Qual item ilumina cavernas?
+      answers:
+      - Tocha
+    - question: Qual minério azul é raro no overworld?
+      answers:
+      - Diamante
+    - question: Qual material evolui diamante no Nether?
+      answers:
+      - Netherite
+    - question: Qual mob aparece à noite queimando ao sol?
+      answers:
+      - Zumbi
+    - question: Qual mob atira flechas?
+      answers:
+      - Esqueleto
+    - question: Qual mob voa no Nether atirando bolas de fogo?
+      answers:
+      - Ghast
+    - question: Qual bloco serve para encantar itens?
+      answers:
+      - Mesa de Encantamento
+    - question: Qual bloco repara itens?
+      answers:
+      - Bigorna
+    - question: Qual bloco gera mobs naturalmente?
+      answers:
+      - Spawner
+    - question: Qual mob protege templos oceânicos?
+      answers:
+      - Guardiao
+    - question: Qual mob troca itens com jogadores?
+      answers:
+      - Aldeao
+    - question: Qual mob troca ouro no Nether?
+      answers:
+      - Piglin
+    - question: Qual item permite respirar debaixo da água?
+      answers:
+      - Pocao de Respiracao Aquatica
+    - question: Qual mob explode destruindo blocos?
+      answers:
+      - Creeper
+    - question: Qual dimensão é acessada por portal roxo?
+      answers:
+      - Nether
+    - question: Qual item pesca itens e peixes?
+      answers:
+      - Vara de Pesca
+    - question: Qual item indica direção do spawn?
+      answers:
+      - Bussola
+    - question: Qual item mostra o mapa do mundo?
+      answers:
+      - Mapa
+    - question: Qual mob vive no deserto e explode?
+      answers:
+      - Creeper
+    - question: Qual mob aparece em vilas durante raids?
+      answers:
+      - Pillager
+    - question: Qual item voa quando lançado e retorna?
+      answers:
+      - Tridente
+    - question: Qual bloco protege contra explosões fortes?
+      answers:
+      - Obsidian
+    - question: Qual bloco é usado para construir portais do Nether?
+      answers:
+      - Obsidian
+    - question: Qual mob protege a dimensão End?
+      answers:
+      - Dragao
+      - Ender Dragon
+    - question: Qual item é usado para plantar trigo?
+      answers:
+      - Semente
+    - question: Qual bloco surge ao cortar árvores?
+      answers:
+      - Madeira
+    - question: Qual item cria fogo?
+      answers:
+      - Isqueiro
+    - question: Qual mob vive no oceano e ataca jogadores?
+      answers:
+      - Afogado
+    - question: Qual mob aparece ao usar totem do mar?
+      answers:
+      - Guardiao
+    - question: Qual item salva jogador da morte?
+      answers:
+      - Totem da Imortalidade
+    - question: Qual mob vive em cavernas profundas e é perigoso?
+      answers:
+      - Warden
+    - question: Qual bioma possui areia e cactos?
+      answers:
+      - Deserto
+    - question: Qual mob é feito a partir de neve e abóbora?
+      answers:
+      - Boneco de Neve
+      - Snow Golem
+    - question: Qual bloco aparece ao minerar pedra comum?
+      answers:
+      - Pedregulho
+      - Cobblestone
+    - question: Quantos blocos existem em um stack completo no Minecraft?
+      answers:
+      - '64'
+    - question: 'Qual mob NÃO existe no Minecraft: Dragão, Creeper ou Zumbi?'
+      answers:
+      - Nenhum
+      - Nenhum deles
+    - question: Qual é o bloco mais forte do Minecraft no sobrevivência?
+      answers:
+      - Bedrock
+      - Rocha Matriz
+    - question: Qual mob derruba discos de música quando morto por esqueleto?
+      answers:
+      - Creeper
+    - question: 'Qual item NÃO é uma ferramenta: Picareta, Espada ou Flecha?'
+      answers:
+      - Flecha
+    - question: Qual mob é verde e explode?
+      answers:
+      - Creeper
+    - question: 'Qual dimensão vem primeiro no Minecraft: Nether ou Overworld?'
+      answers:
+      - Overworld
+    - question: 'Qual bloco NÃO é um minério: Diamante, Pedra ou Ouro?'
+      answers:
+      - Pedra
+    - question: 'Qual item NÃO pode ser usado como arma: Arco, Espada ou Tocha?'
+      answers:
+      - Tocha
+    - question: 'Qual item NÃO pode ser encantado: Espada, Picareta ou Pedra?'
+      answers:
+      - Pedra
+    - question: 'Qual mob NÃO ataca o jogador naturalmente: Vaca, Zumbi ou Esqueleto?'
+      answers:
+      - Vaca
+    - question: 'Qual desses NÃO é um bioma: Deserto, Floresta ou Cidade?'
+      answers:
+      - Cidade
+    - question: 'Qual bloco NÃO cai com gravidade: Areia, Cascalho ou Pedra?'
+      answers:
+      - Pedra
+    - question: 'Qual item NÃO é usado para minerar: Picareta, Pá ou Arco?'
+      answers:
+      - Arco
+    - question: Quantos jogadores podem existir em um servidor?
+      answers:
+      - Depende
+      - Depende do servidor
+    - question: Qual mob é famoso por assustar jogadores em cavernas?
+      answers:
+      - Creeper
+    - question: 'Qual bloco NÃO existe naturalmente: Terra, Pedra ou Portal?'
+      answers:
+      - Portal
+    - question: 'Qual item NÃO pode ser plantado: Cenoura, Batata ou Pedra?'
+      answers:
+      - Pedra
+    - question: 'Qual item NÃO é um bloco: Pedra, Areia ou Espada?'
+      answers:
+      - Espada
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#d919ff>O evento <white>Quiz</white> começou!'
+      - ' {prefix} <gray>Responda corretamente no chat:'
+      - ' {prefix} <white><bold>{question}</bold></white>'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &e&lQUIZ'
+      - ' &7Vencedor: &#d919ff{player}'
+      - ' &7Resposta correta: &#d919ff{answer}'
+      - ' &7Prêmio recebido: &#d919ff{reward}'
+      - ''
+  
+  loteria:
+    enabled: true
+    duration: 120
+    max-number: 100
+    rewards:
+      configs:
+      - chance: 70.0
+        display: §a$50.000
+        commands:
+        - money add {player} 50000
+      - chance: 30.0
+        display: §6100 EnderGold
+        commands:
+        - endergold add {player} 100
+    
+    messages:
+      start:
+      - ''
+      - ' {prefix} <#ff8c00>O evento <white>Loteria</white> começou!'
+      - ' {prefix} <gray>Digite um número de <white>1 a {max}</white> no chat.'
+      - ' {prefix} <gray>Prêmio: <white>{reward}</white>'
+      - ''
+      winner:
+      - ''
+      - ' &6&lLOTERIA'
+      - ' &7Vencedor: &#ff8c00{player}'
+      - ' &7Número sorteado: &#ff8c00{answer}'
+      - ' &7Prêmio recebido: &#ff8c00{reward}'
+      - ''
+      no-winner:
+      - ''
+      - ' {prefix} <red>Ninguém acertou o número da loteria! O número era: <white>{answer}</white>'
+      - ''

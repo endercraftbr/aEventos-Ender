@@ -1,0 +1,96 @@
+# 
+# Mensagens
+Evento:
+  Title: Parkour
+  Type: sign
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Return on damage: false
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &6&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &6[Parkour]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO vencedor foi &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Sign:
+  - '&b&l[Parkour]'
+  - '&3Clique aqui'
+  - '&3para ganhar o'
+  - '&3evento.'
+  Checkpoint:
+  - '&a&l[Checkpoint]'
+  - '&2Clique aqui'
+  - '&2para salvar o'
+  - '&2checkpoint.'
+  Checkpoint saved: ' &e■ &bCheckpoint salvo com sucesso!'
+  Checkpoint back: ' &e■ &bVocê voltou ao checkpoint.'
+  Back: ' &e■ &bVocê voltou ao início.'
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_parkour
+    Style: '&6[Parkour] '
+  Money: 30000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: 26.5
+    y: 123.0
+    z: -525.5
+    yaw: -179.99934
+    pitch: 1.6499571
+  Entrance:
+    world: Eventos
+    x: 34.69999998807907
+    y: 86.0
+    z: -541.6999999880791
+    yaw: -317.399
+    pitch: -0.60000324
+  Spectator:
+    world: Eventos
+    x: 26.5
+    y: 123.0
+    z: -525.5
+    yaw: -179.99934
+    pitch: 1.6499571
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.4499922
+  Server: 'null'

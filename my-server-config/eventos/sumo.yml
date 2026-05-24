@@ -1,0 +1,76 @@
+# 
+# Mensagens
+Evento:
+  Title: Sumo
+  Type: sumo
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: false
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &d&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &d[Sumo]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO vencedor foi &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_sumo
+    Style: '&d[Sumo]'
+  Money: 30000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: 174.4130649268234
+    y: 56.0
+    z: 26.959592449466427
+    yaw: -258.77002
+    pitch: 2.6999729
+  Entrance:
+    world: Eventos
+    x: 151.5
+    y: 55.0
+    z: 23.5
+    yaw: -270.01944
+    pitch: -0.15004803
+  Spectator: []
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.5999922
+  Server: 'null'

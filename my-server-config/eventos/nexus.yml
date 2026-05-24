@@ -1,0 +1,146 @@
+# 
+# Mensagens
+Evento:
+  Title: Nexus
+  Type: nexus
+  Calls: 5
+  Calls interval: 25
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Blue: Time Azul
+  Red: Time Vermelho
+  Enable PvP: 10
+  Respawn time: 5
+  Invincibility: 5
+  Health: 1000
+  Damage: 5
+  Nexus name: '&d&lNEXUS &f- @team_color&l@team_uppercase &f(&aHP: &f@health&f)'
+Itens:
+  Inventory:
+    '0':
+      material: IRON_SWORD
+      damage: 0
+      enchants:
+        DAMAGE_ALL: 1
+    '1':
+      material: GOLDEN_APPLE
+      amount: 2
+      damage: 0
+    '2':
+      material: POTION
+      damage: 16418
+      level: 2
+      base-effect: SPEED, false, true
+    '3':
+      material: BOW
+      damage: 0
+    '4':
+      material: ARROW
+      amount: 4
+      damage: 0
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &5&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &5[Nexus]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO vencedor foi &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Team:
+  - ''
+  - ' &e■ &bVocê faz parte do &f@team&b.'
+  - ' &e■ &bAtivando PvP em &f@time &bsegundos.'
+  - ''
+  Enabled:
+  - ' &e■ &bPvP ativado! Boa sorte á todos.'
+  Died:
+  - ' &e■ &bVocê morreu. Aguarde &f@time &bsegundos para voltar a jogar.'
+  Same hit:
+  - ' &e■ &bVocê não pode bater no Nexus do seu time!'
+  Destroyed:
+  - ' &e■ &bO Nexus do time @team1 &bfoi destruido. @team2 &bvenceu!'
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_nexus
+    Style: '&5[Nexus] '
+  Money: 50000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: -487.5
+    y: 95.0
+    z: 119.5
+    yaw: -270.14923
+    pitch: 2.0999854
+  Entrance:
+    world: Eventos
+    x: -487.5
+    y: 69.0
+    z: 119.5
+    yaw: -270.14923
+    pitch: 2.0999854
+  Spectator:
+    world: Eventos
+    x: -487.5
+    y: 95.0
+    z: 119.5
+    yaw: -270.14923
+    pitch: 2.0999854
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.4499922
+  Pos1:
+    world: Eventos
+    x: -593
+    y: 69
+    z: 122
+  Pos2:
+    world: Eventos
+    x: -393
+    y: 69
+    z: 125
+  Pos3:
+    world: Eventos
+    x: -574
+    y: 69
+    z: 123
+  Pos4:
+    world: Eventos
+    x: -411
+    y: 68
+    z: 125
+  Server: 'null'

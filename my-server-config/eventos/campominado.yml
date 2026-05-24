@@ -1,0 +1,102 @@
+# 
+# Mensagens
+Evento:
+  Title: Campo Minado
+  Type: campominado
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Levels: 20
+  Difficulty: 4.5
+  Time: 15
+  Delay: 5
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &e&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO(s) vencedor(es) foi(foram): &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Starting level:
+  - ' &e■ &bIniciando o próximo nível em &f@time&b segundos...'
+  Next level:
+  - ''
+  - ' &e■ &bNível @level!'
+  - ''
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_campominado
+    Style: '&b[Campo Minado]'
+  Money: 30000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: 1484.5
+    y: 82.0
+    z: 510.5
+    yaw: 269.9512
+    pitch: 1.0499955
+  Entrance:
+    world: Eventos
+    x: 1484.4673495711986
+    y: 75.0
+    z: 491.5468572901723
+    yaw: -0.19832706
+    pitch: 0.14995429
+  Spectator:
+    world: Eventos
+    x: 1484.5
+    y: 82.0
+    z: 510.5
+    yaw: 269.9512
+    pitch: 1.0499955
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.5999922
+  Pos1:
+    world: Eventos
+    x: 1496
+    y: 74
+    z: 496
+  Pos2:
+    world: Eventos
+    x: 1472
+    y: 74
+    z: 524
+  Server: 'null'

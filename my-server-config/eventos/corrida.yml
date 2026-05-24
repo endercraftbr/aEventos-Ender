@@ -1,0 +1,96 @@
+# 
+# Mensagens
+Evento:
+  Title: Corrida
+  Type: sign
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Return on damage: true
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &d&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &d[Corrida]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO vencedor foi &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Sign:
+  - '&d&l[Corrida]'
+  - Clique aqui
+  - para ganhar o
+  - evento.
+  Checkpoint:
+  - '&a&l[Checkpoint]'
+  - '&2Clique aqui'
+  - '&2para salvar o'
+  - '&2checkpoint.'
+  Checkpoint saved: ' &e■ &bCheckpoint salvo com sucesso!'
+  Checkpoint back: ' &e■ &bVocê voltou ao checkpoint.'
+  Back: ' &e■ &bVocê voltou ao início.'
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_corrida
+    Style: '&d[Corrida] '
+  Money: 25000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: 1393.5319500091764
+    y: 105.0
+    z: -151.4684562731321
+    yaw: -269.85474
+    pitch: 0.7499491
+  Entrance:
+    world: Eventos
+    x: 1499.4981341752582
+    y: 83.0
+    z: -151.93044757384695
+    yaw: -269.85278
+    pitch: 0.45002493
+  Spectator:
+    world: Eventos
+    x: 1393.5319500091764
+    y: 105.0
+    z: -151.4684562731321
+    yaw: -269.85474
+    pitch: 0.7499491
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.5999922
+  Server: 'null'

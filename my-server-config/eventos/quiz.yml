@@ -1,0 +1,135 @@
+# 
+# Mensagens
+Evento:
+  Title: Quiz
+  Type: quiz
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: false
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+  Time: 10
+  Interval: 5
+  Max questions: 50
+Messages:
+  Broadcast:
+  - ''
+  - ' &e■ &b&lEVENTO ➜ &e&l@name'
+  - ' &e■ &bPara participar, digite &f/evento'
+  - ' &e■ &bPrêmio: &2$&f@money &b+ &e[Quiz]'
+  - ' &e■ &bJogadores no evento: &f@players'
+  - ' &e■ &bChamadas restantes: &f@broadcasts'
+  - ''
+  Start:
+  - ''
+  - ' &e■ &bIniciando evento...'
+  - ''
+  Winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bO vencedor foi &f@winner&b!'
+  - ''
+  No winner:
+  - ''
+  - ' &e■ &bO evento &f@name &bfoi finalizado!'
+  - ' &e■ &bNão houveram vencedores.'
+  - ''
+  No players:
+  - ''
+  - ' &e■ &bEvento cancelado.'
+  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &e■ &bO evento foi cancelado manualmente.'
+  - ''
+  Question:
+  - ''
+  - ' &e■ &bPergunta @currentquestion: &f@question'
+  - ' &e■ &eCorra para a alternativa correta!'
+  - ''
+  Next question:
+  - ''
+  - ' &e■ &aVocê acertou!'
+  - ' &e■ &bPróxima pergunta em &f@time &bsegundos.'
+  - ''
+Questions:
+- O Endermite vai agonizar até a morte em cima da areia das almas.-true
+- A maior representação de lick é a cruz invertida.-true
+- É possível acertar uma bola de neve no enderman se souber o lugar em que ele vai se teleporta.-false
+- Nem o creeper, nem nenhuma outra bomba explode coisas dentro da água.-true
+- Já foi possível montar em um Ghast.-true
+- É possível domesticar e montar em golfinhos.-false
+- Mobs podem te ver atráves de vinhas.-true
+- Há o rosto do herobrine nas frequências do disco 11.-true
+- Diamante é o minério mais raro do Minecraft.-false
+- Reuben é o melhor amigo do nosso protagonista em minecraft story mode.-true
+- O creeper foi criado por acidente.-true
+- Se você arremessar uma poção de invisibilidade no Enderman, será possível observar os olhos dele.-false
+- Minecraft foi inspirado no jogo Infiniminer.-true
+- O criador do Minecraft se chama Jeb.-false
+- Aldeões zumbis podem ser curados.-true
+- É possível pegar Ouro com a Picareta de Ouro.-false
+- O Minecraft foi lançado em 2011.-true
+- O personagem principal do Minecraft se chama Steve.-true
+- O primeiro nome do Minecraft foi WorldCraft.-false
+Rewards:
+  Tag:
+    Enabled: true
+    Name: aeventos_quiz
+    Style: '&e[Quiz]'
+  Money: 20000
+  Commands: []
+Locations:
+  Lobby:
+    world: Eventos
+    x: -133.5
+    y: 83.0
+    z: 681.5
+    yaw: -0.15007594
+    pitch: 1.4999986
+  Entrance:
+    world: Eventos
+    x: -133.5
+    y: 83.0
+    z: 681.5
+    yaw: -0.15007594
+    pitch: 1.4999986
+  Spectator:
+    world: Eventos
+    x: -133.57681509342532
+    y: 83.0
+    z: 675.5126059774375
+    yaw: -0.14923061
+    pitch: 1.6499833
+  Exit:
+    world: Mundo
+    x: 0.5
+    y: 60.0
+    z: 0.5
+    yaw: -179.99959
+    pitch: 0.5999922
+  Pos1:
+    world: Eventos
+    x: -126
+    y: 88
+    z: 700
+  Pos2:
+    world: Eventos
+    x: -130
+    y: 82
+    z: 695
+  Pos3:
+    world: Eventos
+    x: -138
+    y: 88
+    z: 700
+  Pos4:
+    world: Eventos
+    x: -142
+    y: 82
+    z: 695
+  Server: 'null'
