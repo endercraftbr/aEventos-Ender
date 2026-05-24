@@ -14,29 +14,28 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bQuanto é &f@sum&b?"
-    - "&3[@name] &bDigite o valor no chat para vencer."
-    - "&3[@name] &bPrêmio: &2$&f@reward &b+ &a[Matemática]"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Resolva a equação e digite no chat para ganhar:'
+    - ' &8» <white><bold>@sum</bold></white>'
+    - ' &8» <gray>Prêmio: <white>@reward</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - "&3[@name] &bA resposta era: &f@result&b!"
-    - ""
+    - ''
+    - ' &b&lMATEMÁTICA'
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Resposta correta: &#d919ff@result'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - "&3[@name] &bA resposta era: &f@result&b!"
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ' &8» <gray>A resposta era: <white>@result</white>'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

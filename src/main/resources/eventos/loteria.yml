@@ -14,32 +14,30 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bPara apostar, digite &f/evento <número entre 0 á @max>"
-    - "&3[@name] &bPrêmio: &2$&f@reward &b+ &2[Loteria]"
-    - "&3[@name] &bCusto por aposta: &2$&f@cost"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#ff8c00>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Digite um número de <white>0 a @max</white> no chat.'
+    - ' &8» <gray>Prêmio: <white>@reward</white>'
+    - ' &8» <gray>Custo da aposta: <#3cff19>$@cost'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - "&3[@name] &bO número sorteado foi &f@number&b."
-    - ""
+    - ''
+    - ' &6&lLOTERIA'
+    - ' &7Vencedor: &#ff8c00@winner'
+    - ' &7Número sorteado: &#ff8c00@number'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - "&3[@name] &bO número sorteado foi &f@number&b."
-    - ""
+    - ''
+    - ' &8» <red>Ninguém acertou o número da loteria! O número era: <white>@number</white>'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
-  No money: "&3[@name] &bVocê não tem dinheiro suficiente para apostar. &f(@cost)"
-  Lose: "&3[@name] &bVocê apostou no número &f@number&b, mas infelizmente não venceu."
-  Invalid: "&3[@name] &bUso correto: &f/evento <número entre 0 á @max>"
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  No money: '<red>Você não possui saldo suficiente para tentar na loteria. <gray>Custo por tentativa: <white>@cost</white>'
+  Lose: '<red>Você apostou no número <white>@number</white>, mas infelizmente não venceu.'
+  Invalid: '<red>Uso correto: <white>/evento número entre 0 e @max</white>'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

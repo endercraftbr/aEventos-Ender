@@ -12,32 +12,26 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bDigite a seguinte palavra no chat: &f@word"
-    - "&3[@name] &bPrêmio: &2$&f@reward &b+ &3[Palavra]"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Seja o primeiro a digitar a palavra exata no chat:'
+    - ' &8» <white><bold>@word</bold></white>'
+    - ' &8» <gray>Prêmio: <white>@reward</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - "&3[@name] &bA resposta era: &f@result&b!"
-    - ""
+    - ''
+    - ' &d&lPALAVRA'
+    - ' &7Vencedor: &#d919ff@winner'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
-
-Words: # Lista de palavras.
-  - "aEventos"
-  - "Teste"
-  - "Você tem que digitar essa frase EXATAMENTE desse 'g'eito."
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

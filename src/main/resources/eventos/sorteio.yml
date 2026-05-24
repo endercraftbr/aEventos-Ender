@@ -12,31 +12,30 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bPara participar, digite &f/evento entrar"
-    - "&3[@name] &bPrêmio: &2$&f10.485,96"
-    - "&3[@name] &bCusto: &2$&f@cost"
-    - "&3[@name] &bJogadores no sorteio: &f@players"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Digite <white>/evento entrar</white> para participar.'
+    - ' &8» <gray>Custo: <#3cff19>$@cost'
+    - ' &8» <gray>Prêmio: <white>$10.485,96</white>'
+    - ' &8» <gray>Jogadores no sorteio: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &6&lSORTEIO'
+    - ' &7Jogador sorteado: &#d919ff@winner'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
-  No money: "&3[@name] &bVocê não tem dinheiro suficiente para participar do sorteio. &f(@cost)"
-  Joined: "&3[@name] &bVocê entrou no sorteio. Que a sorte esteja ao seu lado."
-  Already joined: "&3[@name] &bVocê já está no sorteio."
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  No money: '<red>Você não tem dinheiro suficiente para participar do sorteio. <gray>Custo: <white>@cost</white>'
+  Joined: ' &8» <#3cff19>Você entrou no sorteio. Que a sorte esteja ao seu lado.'
+  Already joined: '<red>Você já está no sorteio.'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

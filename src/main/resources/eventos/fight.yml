@@ -48,48 +48,45 @@ Itens:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bPara participar, digite &f/evento"
-    - "&3[@name] &bPrêmio: &2$&f@money &b+ &5[Fight]"
-    - "&3[@name] &bJogadores no evento: &f@players"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Fight]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-    - ""
-    - "&3[@name] &bIniciando evento..."
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &7Vencedores: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-    - ""
-    - "&3[@name] &bEvento cancelado."
-    - "&3[@name] &bA quantidade mínima de jogadores não foi atingida."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Next fight:
-    - ""
-    - "&3[@name] &bIniciando próxima luta em &f@time &bsegundos."
-    - ""
+    - ' &8» <gray>Iniciando próxima luta em <white>@time</white> segundos.'
   Fight:
-    - ""
-    - "&3[@name] &f@player1 &bVS &f@player2&b!"
-    - ""
+    - ''
+    - ' &8» <white>@player1</white> <#d919ff>VS <white>@player2</white>!'
+    - ''
   Fight winner:
-    - "&3[@name] &f@winner &bvenceu a luta!"
+    - ' &8» <#3cff19><white>@winner</white> venceu a luta!'
   Fight no winner:
-    - "&3[@name] &bEmpate!"
+    - ' &8» <#ff0000>Empate!'
 
 # Recompensas. Elas serão dadas ao(s) vencedor(es).
 Rewards:

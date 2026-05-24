@@ -18,48 +18,47 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bPara participar, digite &f/evento"
-    - "&3[@name] &bPrêmio: &2$&f@money &b+ &c[Semáforo]"
-    - "&3[@name] &bJogadores no evento: &f@players"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Semáforo]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-    - ""
-    - "&3[@name] &bIniciando evento..."
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-    - ""
-    - "&3[@name] &bEvento cancelado."
-    - "&3[@name] &bA quantidade mínima de jogadores não foi atingida."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Green:
-    - ""
-    - "&3[@name] &a&lVÁ!"
-    - ""
+    - ''
+    - ' &8» <#3cff19><bold>VÁ!</bold>'
+    - ''
   Yellow:
-    - ""
-    - "&3[@name] &e&lATENÇÃO!"
-    - ""
+    - ''
+    - ' &8» <yellow><bold>ATENÇÃO!</bold>'
+    - ''
   Red:
-    - ""
-    - "&3[@name] &c&lPARE!"
-    - ""
+    - ''
+    - ' &8» <red><bold>PARE!</bold>'
+    - ''
   Sign: # Estilo da placa de vitória. Você terá que trocar-la toda vez que fizer uma modificação aqui.
     - "&4&l[Semáforo]"
     - "&cClique aqui"

@@ -21,50 +21,49 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bIniciando evento &f@name"
-    - "&3[@name] &bPara participar, digite &f/evento"
-    - "&3[@name] &bPrêmio: &2$&f@money &b+ &6[Hunter]"
-    - "&3[@name] &bJogadores no evento: &f@players"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Hunter]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-    - ""
-    - "&3[@name] &bIniciando evento..."
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bO vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &7Vencedores: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
   No winner:
-    - ""
-    - "&3[@name] &bO evento &f@name &bfoi finalizado!"
-    - "&3[@name] &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-    - ""
-    - "&3[@name] &bEvento cancelado."
-    - "&3[@name] &bA quantidade mínima de jogadores não foi atingida."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   Cancelled:
-    - ""
-    - "&3[@name] &bO evento foi cancelado manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Team:
-    - ""
-    - "&3[@name] &bVocê faz parte do &f@team&b."
-    - "&3[@name] &bAtivando PvP em &f@time &bsegundos."
-    - ""
+    - ''
+    - ' &8» <gray>Você faz parte do <white>@team</white>.'
+    - ' &8» <gray>Ativando PvP em <white>@time</white> segundos.'
+    - ''
   Enabled:
-    - "&3[@name] &bPvP ativado! Boa sorte á todos."
+    - ' &8» <#3cff19>PvP ativado! Boa sorte a todos.'
   Eliminated:
-    - "&3[@name] @player &bfoi capturado!"
-    - "&3[@name] &bPontuação: @blueteam&b á @redteam&b."
+    - ' &8» <white>@player</white> <gray>foi capturado!'
+    - ' &8» <gray>Pontuação: @blueteam <gray>à</gray> @redteam<gray>.</gray>'
   Capturated:
-    - "&3[@name] &bVocê foi capturado! Aguarde &f@time&b segundos para voltar a jogar."
+    - ' &8» <gray>Você foi capturado! Aguarde <white>@time</white> segundos para voltar a jogar.'
   Win:
-    - "&3[@name] &bCom @points &bpontos, o @team &bvenceu!"
+    - ' &8» <gray>Com <white>@points</white> pontos, o <white>@team</white> venceu!'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

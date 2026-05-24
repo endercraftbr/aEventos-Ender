@@ -10,31 +10,31 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - "&3[@name] &bVote em qual evento você quer que inicie agora!"
-    - "&3[@name] &b* &f@alternative1 &b- &f@votes &bvotos (&f@percentage&b%)"
-    - "&3[@name] &b* &f@alternative2 &b- &f@votes &bvotos (&f@percentage&b%)"
-    - "&3[@name] &b* &f@alternative3 &b- &f@votes &bvotos (&f@percentage&b%)"
-    - "&3[@name] &bChamadas restantes: &f@broadcasts"
-    - ""
-  Voted: "&3[@name] &bVocê votou no evento &f@alternative&b!"
-  Already voted: "&3[@name] &bVocê já votou!"
-  Invalid: "&3[@name] &bEsta alternativa é inválida."
+    - ''
+    - ' &8» <#d919ff>Vote em qual evento você quer que inicie agora!'
+    - ' &8» <gray>* <white>@alternative1</white> - <white>@votes</white> votos (<white>@percentage</white>%)'
+    - ' &8» <gray>* <white>@alternative2</white> - <white>@votes</white> votos (<white>@percentage</white>%)'
+    - ' &8» <gray>* <white>@alternative3</white> - <white>@votes</white> votos (<white>@percentage</white>%)'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Voted: ' &8» <#3cff19>Você votou no evento <white>@alternative</white>!'
+  Already voted: '<red>Você já votou!'
+  Invalid: '<red>Esta alternativa é inválida.'
   Winner:
-    - ""
-    - "&3[@name] &bA votação foi encerrada!"
-    - "&3[@name] &bCom &f@votes &bvotos (&f@percentage&b%), o evento vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &8» <#3cff19>A votação foi encerrada!'
+    - ' &8» <gray>Com <white>@votes</white> votos (<white>@percentage</white>%), o evento vencedor foi <white>@winner</white>!'
+    - ''
   No votes:
-    - ""
-    - "&3[@name] &bA votação foi encerrada!"
-    - "&3[@name] &bNão houveram votos. Iniciando evento aleatório..."
-    - ""
-  Hover: "&b* Clique para votar no evento &f@alternative&b."
+    - ''
+    - ' &8» <#ff0000>A votação foi encerrada!'
+    - ' &8» <gray>Não houveram votos. Iniciando evento aleatório...'
+    - ''
+  Hover: '<#3cff19>* Clique para votar no evento <white>@alternative</white>.'
   Cancelled:
-    - ""
-    - "&3[@name] &bA votação foi cancelada manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>A votação foi cancelada manualmente.'
+    - ''
 
 # Alternativas
 Alternatives:
