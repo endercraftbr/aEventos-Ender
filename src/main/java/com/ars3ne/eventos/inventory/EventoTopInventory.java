@@ -29,6 +29,7 @@ package com.ars3ne.eventos.inventory;
 
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.utils.MenuConfigFile;
+import com.ars3ne.eventos.utils.TextColor;
 import com.cryptomorin.xseries.XMaterial;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
 import com.henryfabio.minecraft.inventoryapi.inventory.impl.paged.PagedInventory;
@@ -70,8 +71,8 @@ public final class EventoTopInventory extends PagedInventory {
         configuration.itemPageLimit(config.getInt("Menu.Item page limit"));
 
         AtomicInteger current_filter = new AtomicInteger(player_filter.getOrDefault(viewer.getName(), -1));
-        if(current_filter.get() == -1) configuration.titleInventory(config.getString("Filter.Names.Wins").replace("@jogador", viewer.getName()).replace("&", "§"));
-        if(current_filter.get() == 0) configuration.titleInventory(config.getString("Filter.Names.Participations").replace("@jogador", viewer.getName()).replace("&", "§"));
+        if(current_filter.get() == -1) configuration.titleInventory(TextColor.legacy(config.getString("Filter.Names.Wins").replace("@jogador", viewer.getName())));
+        if(current_filter.get() == 0) configuration.titleInventory(TextColor.legacy(config.getString("Filter.Names.Participations").replace("@jogador", viewer.getName())));
 
     }
 
@@ -94,7 +95,7 @@ public final class EventoTopInventory extends PagedInventory {
                 SkullMeta meta = (SkullMeta) item.getItemMeta();
 
                 meta.setOwner(p.getName());
-                meta.setDisplayName(config.getString("Menu.Items.Player.Name").replace("@top_player", p.getName()).replace("&", "§"));
+                meta.setDisplayName(TextColor.legacy(config.getString("Menu.Items.Player.Name").replace("@top_player", p.getName())));
 
                 meta.setLore(aEventos.getCacheManager().getTopWinsMenuItems().get(p));
                 item.setItemMeta(meta);
@@ -117,7 +118,7 @@ public final class EventoTopInventory extends PagedInventory {
                 SkullMeta meta = (SkullMeta) item.getItemMeta();
 
                 meta.setOwner(p.getName());
-                meta.setDisplayName(config.getString("Menu.Items.Player.Name").replace("@top_player", p.getName()).replace("&", "§"));
+                meta.setDisplayName(TextColor.legacy(config.getString("Menu.Items.Player.Name").replace("@top_player", p.getName())));
 
                 meta.setLore(aEventos.getCacheManager().getTopParticipations().get(p));
                 item.setItemMeta(meta);

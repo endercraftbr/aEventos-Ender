@@ -23,6 +23,7 @@ Allowed commands:
   - "/l"
   - "/tell"
   - "/evento"
+  - "/sair"
 
 # AutoStarter. Aqui você configurará quando o evento irá se iniciar automaticamente. O tempo de início é baseado no tempo do servidor.
 AutoStart:
@@ -40,7 +41,7 @@ Show commands: true # Mostrar os comandos do plugin ao abrir o GUI?
 Save inventory: true # Se estiver ativado, ao invés de requerer que o usuário entre com o inventário vazio, o seu inventário será salvo em um arquivo e os seus itens serão apagados. Quando ele sair do evento, receberá os seus itens de volta.
 Spectator gamemode: false # Caso esteja ativado, os espectadores do evento serão colocados no game mode 3.
 
-Hook: "simpleclans" # Qual plugin de clã ou facção o plugin deve usar? Opções disponíveis: "simpleclans", "massivefactions" e "yclans"
+Hook: "simpleclans" # Qual plugin de clã o plugin deve usar? Opções disponíveis: "simpleclans" e "ultimateclans"
 
 Bungeecord:
   # Informações importantes:

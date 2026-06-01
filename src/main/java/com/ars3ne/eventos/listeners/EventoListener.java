@@ -32,7 +32,7 @@ import com.ars3ne.eventos.api.EventoType;
 import com.ars3ne.eventos.commands.EventoCommand;
 import com.ars3ne.eventos.hooks.BungeecordHook;
 import com.ars3ne.eventos.utils.EventoConfigFile;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -67,8 +67,11 @@ public class EventoListener implements Listener {
 
         // Carregue a lista de comandos permitidos. Se não estiver na lista, cancele o evento e envie uma mensagem.
         List<String> allowed_commands = aEventos.getInstance().getConfig().getStringList("Allowed commands");
+        String command = e.getMessage().toLowerCase().split(" ")[0];
 
-        if(!allowed_commands.contains(e.getMessage().toLowerCase().split(" ")[0])) {
+        if(command.equals("/sair")) return;
+
+        if(!allowed_commands.contains(command)) {
             e.getPlayer().sendMessage(aEventos.getInstance().getConfig().getString("Messages.Blocked command").replace("&", "§"));
             e.setCancelled(true);
         }
@@ -90,7 +93,7 @@ public class EventoListener implements Listener {
             }else if(aEventos.getEventoManager().getEvento().getSpectators().contains(e.getPlayer())) {
                 // Se o usuário estava no modo espectador, remova-o.
                 aEventos.getEventoManager().getEvento().remove(e.getPlayer());
-                aEventos.getEventoManager().getEvento().leaveBungeecord(e.getPlayer());
+                aEventos.getEventoManager().getEvento().notifyLeave(e.getPlayer());
             }
         }
 
@@ -145,20 +148,20 @@ public class EventoListener implements Listener {
 
             if(e.getLine(1).equalsIgnoreCase("vitoria")) {
 
-                e.setLine(0, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(0).replace("&", "§")));
-                e.setLine(1, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(1).replace("&", "§")));
-                e.setLine(2, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(2).replace("&", "§")));
-                e.setLine(3, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(3).replace("&", "§")));
+                e.line(0, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(0).replace("&", "§")));
+                e.line(1, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(1).replace("&", "§")));
+                e.line(2, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(2).replace("&", "§")));
+                e.line(3, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Sign").get(3).replace("&", "§")));
 
             }
 
             if(e.getLine(1).equalsIgnoreCase("checkpoint")) {
 
                 if(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint") == null) return;
-                e.setLine(0, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(0).replace("&", "§")));
-                e.setLine(1, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(1).replace("&", "§")));
-                e.setLine(2, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(2).replace("&", "§")));
-                e.setLine(3, IridiumColorAPI.process(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(3).replace("&", "§")));
+                e.line(0, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(0).replace("&", "§")));
+                e.line(1, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(1).replace("&", "§")));
+                e.line(2, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(2).replace("&", "§")));
+                e.line(3, TextColor.parse(setup.get(e.getPlayer()).getStringList("Messages.Checkpoint").get(3).replace("&", "§")));
 
             }
         }
@@ -197,11 +200,11 @@ public class EventoListener implements Listener {
                     EventoConfigFile.save(settings);
                     setup.replace(e.getPlayer(), settings);
                 } catch (IOException ex) {
-                    e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
+                    e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
                     ex.printStackTrace();
                 }
 
-                e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos1 ")));
+                e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos1 ")));
 
             }
 
@@ -219,11 +222,11 @@ public class EventoListener implements Listener {
                     EventoConfigFile.save(settings);
                     setup.replace(e.getPlayer(), settings);
                 } catch (IOException ex) {
-                    e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
+                    e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
                     ex.printStackTrace();
                 }
 
-                e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos2 ")));
+                e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos2 ")));
 
             }
         }
@@ -249,11 +252,11 @@ public class EventoListener implements Listener {
                     EventoConfigFile.save(settings);
                     setup.replace(e.getPlayer(), settings);
                 } catch (IOException ex) {
-                    e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
+                    e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
                     ex.printStackTrace();
                 }
 
-                e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos3 ")));
+                e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos3 ")));
 
             }
 
@@ -271,11 +274,11 @@ public class EventoListener implements Listener {
                     EventoConfigFile.save(settings);
                     setup.replace(e.getPlayer(), settings);
                 } catch (IOException ex) {
-                    e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
+                    e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
                     ex.printStackTrace();
                 }
 
-                e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos4 ")));
+                e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos4 ")));
 
             }
         }

@@ -27,6 +27,7 @@
 
 package com.ars3ne.eventos.inventory.utils;
 
+import com.ars3ne.eventos.utils.TextColor;
 import com.cryptomorin.xseries.XEnchantment;
 import com.cryptomorin.xseries.XMaterial;
 import com.mojang.authlib.GameProfile;
@@ -59,7 +60,7 @@ public class SimpleItemParser {
                 }
             }
 
-            meta.setDisplayName(name.replace("&", "§"));
+            meta.setDisplayName(TextColor.legacy(name));
 
         }
 
@@ -74,7 +75,7 @@ public class SimpleItemParser {
                     }
                 }
 
-                lore.add(s.replace("&", "§"));
+                lore.add(TextColor.legacy(s));
 
             }
 

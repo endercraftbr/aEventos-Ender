@@ -30,7 +30,7 @@ package com.ars3ne.eventos.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.listeners.eventos.ThorListener;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -73,13 +73,13 @@ public class Thor extends Evento {
         List<String> starting_level = config.getStringList("Messages.Starting");
         for (Player player : getPlayers()) {
             for(String s : starting_level) {
-                player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(time)).replace("@name", config.getString("Evento.Title"))));
+                player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(time)).replace("@name", config.getString("Evento.Title"))));
             }
         }
 
         for (Player player : getSpectators()) {
             for(String s : starting_level) {
-                player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(time)).replace("@name", config.getString("Evento.Title"))));
+                player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(time)).replace("@name", config.getString("Evento.Title"))));
             }
         }
 
@@ -93,7 +93,7 @@ public class Thor extends Evento {
 
                 // Invoque um raio em cima de um jogador aleatório.
                 Player p = getPlayers().get(random.nextInt(getPlayers().size()));
-                p.getWorld().spawnEntity(p.getLocation(), EntityType.LIGHTNING);
+                p.getWorld().spawnEntity(p.getLocation(), EntityType.LIGHTNING_BOLT);
 
             }else {
                 win();
@@ -129,7 +129,7 @@ public class Thor extends Evento {
         // Mande a mensagem de vitória para o servidor.
         List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
         }
 
     }

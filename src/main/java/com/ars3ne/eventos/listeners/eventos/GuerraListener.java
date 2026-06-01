@@ -34,7 +34,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 
 public class GuerraListener implements Listener {
 
@@ -62,25 +62,34 @@ public class GuerraListener implements Listener {
 
     }
 
-    @EventHandler
-    public void onDeath(PlayerDeathEvent e) {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onLethalDamage(EntityDamageEvent e) {
 
         if(evento == null) return;
-        if (!evento.getPlayers().contains(e.getEntity())) return;
+        if(!(e.getEntity() instanceof Player)) return;
 
-        if(e.getEntity().getKiller() != null) {
+        Player player = (Player) e.getEntity();
+        if (!evento.getPlayers().contains(player)) return;
+        if(player.getHealth() - e.getFinalDamage() > 0) return;
+
+        if(e instanceof EntityDamageByEntityEvent && ((EntityDamageByEntityEvent) e).getDamager() instanceof Player) {
+            Player killer = (Player) ((EntityDamageByEntityEvent) e).getDamager();
+            if(evento.getPlayers().contains(killer)) {
 
             // Se houve um killer, então adicione a kill.
-            if(!evento.getKills().containsKey(e.getEntity().getKiller())) {
-                evento.getKills().put(e.getEntity().getKiller(), 1);
+            if(!evento.getKills().containsKey(killer)) {
+                evento.getKills().put(killer, 1);
             }else {
-                evento.getKills().put(e.getEntity().getKiller(), evento.getKills().get(e.getEntity().getKiller()) + 1);
+                evento.getKills().put(killer, evento.getKills().get(killer) + 1);
+            }
             }
 
         }
 
+        e.setCancelled(true);
+
         // Remova o jogador do evento.
-        evento.eliminate(e.getEntity());
+        evento.eliminate(player);
 
     }
 

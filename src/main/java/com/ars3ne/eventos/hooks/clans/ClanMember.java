@@ -25,32 +25,44 @@
  *
  */
 
-package com.ars3ne.eventos.hooks;
+package com.ars3ne.eventos.hooks.clans;
 
-import br.com.devpaulo.legendchat.api.events.ChatMessageEvent;
-import com.ars3ne.eventos.aEventos;
-import org.bukkit.OfflinePlayer;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
+import java.util.UUID;
 
-import java.util.List;
+public class ClanMember {
 
-public class LegendChatHook implements Listener {
+    private final UUID player_id;
+    private final Object clan_id;
+    private final String clan_name;
+    private final Object player_handle;
+    private final Object clan_handle;
 
-    @EventHandler
-    private void onChat(ChatMessageEvent e) {
+    public ClanMember(UUID player_id, Object clan_id, String clan_name, Object player_handle, Object clan_handle) {
+        this.player_id = player_id;
+        this.clan_id = clan_id;
+        this.clan_name = clan_name;
+        this.player_handle = player_handle;
+        this.clan_handle = clan_handle;
+    }
 
-        OfflinePlayer p = e.getSender();
+    public UUID getPlayerId() {
+        return player_id;
+    }
 
-        // Não estou orgulhoso da gambiarra, mas é o que temos para hoje.
-        if(aEventos.getCacheManager().getLegendChatTagHolders().containsKey(p)) {
-            // Obtenha todas as tags do usuário
-            List<String> tags = aEventos.getCacheManager().getLegendChatTagHolders().get(p);
-            for(String tag: tags) {
-                if(tag == null || aEventos.getCacheManager().getLegendChatTags().get(tag) == null) continue;
-                e.setTagValue(tag, aEventos.getCacheManager().getLegendChatTags().get(tag));
-            }
-        }
+    public Object getClanId() {
+        return clan_id;
+    }
+
+    public String getClanName() {
+        return clan_name;
+    }
+
+    public Object getPlayerHandle() {
+        return player_handle;
+    }
+
+    public Object getClanHandle() {
+        return clan_handle;
     }
 
 }

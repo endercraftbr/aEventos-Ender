@@ -33,7 +33,7 @@ import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.listeners.eventos.CampoMinadoListener;
 import com.ars3ne.eventos.utils.Cuboid;
 import com.ars3ne.eventos.utils.Utils;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -150,7 +150,7 @@ public class CampoMinado extends Evento {
         // Mande a mensagem de vitória para o servidor.
         List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
         }
 
     }
@@ -191,13 +191,13 @@ public class CampoMinado extends Evento {
             List<String> starting_level = config.getStringList("Messages.Starting level");
             for (Player player : getPlayers()) {
                 for(String s : starting_level) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@time", String.valueOf(delay)).replace("@name", this.config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@time", String.valueOf(delay)).replace("@name", this.config.getString("Evento.Title"))));
                 }
             }
 
             for (Player player : getSpectators()) {
                 for(String s : starting_level) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@time", String.valueOf(delay)).replace("@name", this.config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@time", String.valueOf(delay)).replace("@name", this.config.getString("Evento.Title"))));
                 }
             }
 
@@ -211,13 +211,13 @@ public class CampoMinado extends Evento {
                     List<String> starting_level1 = config.getStringList("Messages.Next level");
                     for (Player player : getPlayers()) {
                         for(String s : starting_level1) {
-                            player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@name", config.getString("Evento.Title"))));
+                            player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 
                     for (Player player : getSpectators()) {
                         for(String s : starting_level1) {
-                            player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@name", config.getString("Evento.Title"))));
+                            player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@level", String.valueOf(level)).replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 
@@ -379,8 +379,8 @@ public class CampoMinado extends Evento {
     }
 
     public void eliminate(Player p) {
-        p.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-        remove(p);
+        p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+        eliminateToSpectator(p);
         notifyLeave(p);
         PlayerLoseEvent lose = new PlayerLoseEvent(p, getConfig().getString("filename").substring(0, getConfig().getString("filename").length() - 4), getType());
         Bukkit.getPluginManager().callEvent(lose);

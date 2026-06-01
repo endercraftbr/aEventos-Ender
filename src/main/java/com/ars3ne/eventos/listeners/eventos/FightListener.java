@@ -36,7 +36,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
@@ -60,21 +59,12 @@ public class FightListener implements Listener {
         if(!evento.getPlayers().contains(damaged) || !evento.getPlayers().contains(damager)) return;
         if((evento.getFighter1() != damaged && evento.getFighter1() != damager) || (evento.getFighter2() != damaged && evento.getFighter2() != damager)) e.setCancelled(true);
 
+        if(!e.isCancelled() && damaged.getHealth() - e.getFinalDamage() <= 0) {
+            e.setCancelled(true);
+            evento.setFightLoser(damaged, true);
+        }
+
     }
-
-    @EventHandler(priority = EventPriority.LOW)
-    public void onDeath(PlayerDeathEvent e) {
-
-        if(evento == null) return;
-        if (!evento.getPlayers().contains(e.getEntity()) || !evento.getPlayers().contains(e.getEntity().getKiller())) return;
-        if((evento.getFighter1() != e.getEntity() && evento.getFighter1() != e.getEntity().getKiller()) && (evento.getFighter2() != e.getEntity() && evento.getFighter2() != e.getEntity().getKiller())) return;
-
-        // Limpe os drops e defina o jogador como o perdedor.
-        e.getDrops().clear();
-        e.setKeepLevel(true);
-        evento.setFightLoser(e.getEntity().getPlayer());
-    }
-
 
     @EventHandler
     public void onDrop(PlayerDropItemEvent e) {
@@ -97,9 +87,9 @@ public class FightListener implements Listener {
         if(!evento.getPlayers().contains(e.getPlayer())) return;
         if(evento.getFighter1() != e.getPlayer() && evento.getFighter2() != e.getPlayer()) return;
 
-        if(e.getTo().getBlock().getType() == Material.WATER || (!XMaterial.supports(13) && e.getTo().getBlock().getType() == Material.STATIONARY_WATER)) {
+        if(e.getTo().getBlock().getType() == Material.WATER) {
             // Se o jogador entrou na água, então o elimine.
-            evento.setFightLoser(e.getPlayer());
+            evento.setFightLoser(e.getPlayer(), true);
         }
 
     }

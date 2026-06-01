@@ -30,7 +30,7 @@ package com.ars3ne.eventos.listeners.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.eventos.Sign;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -43,7 +43,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 import java.util.HashMap;
@@ -93,7 +92,7 @@ public class SignListener implements Listener {
 
                 // Salve o checkpoint.
                 checkpoints.put(e.getPlayer(), e.getClickedBlock().getLocation());
-                e.getPlayer().sendMessage(IridiumColorAPI.process(evento.getConfig().getString("Messages.Checkpoint saved").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+                e.getPlayer().sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Checkpoint saved").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
 
             }
 
@@ -111,7 +110,17 @@ public class SignListener implements Listener {
 
         if(evento == null) return;
         if (!evento.getPlayers().contains(p)) return;
-        if(evento.notReturnOnDamage()) return;
+        if(evento.notReturnOnDamage()) {
+            if(p.getHealth() - e.getFinalDamage() > 0) return;
+
+            e.setCancelled(true);
+            p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+            evento.eliminateToSpectator(p);
+            evento.notifyLeave(p);
+            PlayerLoseEvent lose = new PlayerLoseEvent(p, evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
+            Bukkit.getPluginManager().callEvent(lose);
+            return;
+        }
 
         e.setDamage(0);
 
@@ -121,7 +130,7 @@ public class SignListener implements Listener {
             check.setYaw(p.getLocation().getYaw());
             check.setPitch(p.getLocation().getPitch());
             p.teleport(check);
-            p.sendMessage(IridiumColorAPI.process(evento.getConfig().getString("Messages.Checkpoint back").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+            p.sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Checkpoint back").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
         }
 
         // Se não, mande-o para a entrada.
@@ -134,22 +143,9 @@ public class SignListener implements Listener {
             float yaw = p.getLocation().getYaw();
             float pitch = p.getLocation().getPitch();
             p.teleport(new Location(w, x, y, z, yaw, pitch));
-            p.sendMessage(IridiumColorAPI.process(evento.getConfig().getString("Messages.Back").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+            p.sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Back").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
         }
 
-    }
-
-    @EventHandler
-    public void onDeath(PlayerDeathEvent e) {
-        if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getEntity())) return;
-        if(!evento.notReturnOnDamage()) return;
-        // Remova o jogador do evento.
-        e.getEntity().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-        evento.remove(e.getEntity());
-        evento.leaveBungeecord(e.getEntity());
-        PlayerLoseEvent lose = new PlayerLoseEvent(e.getEntity(), evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
-        Bukkit.getPluginManager().callEvent(lose);
     }
 
     public void setEvento() {

@@ -30,13 +30,13 @@ package com.ars3ne.eventos;
 import com.ars3ne.eventos.api.EventoType;
 import com.ars3ne.eventos.commands.EventoCommand;
 import com.ars3ne.eventos.hooks.BungeecordHook;
-import com.ars3ne.eventos.hooks.LegendChatHook;
 import com.ars3ne.eventos.hooks.PlaceholderAPIHook;
 import com.ars3ne.eventos.listeners.EventoListener;
 import com.ars3ne.eventos.manager.*;
 import com.ars3ne.eventos.utils.ConfigUpdater;
 import com.ars3ne.eventos.utils.EventoConfigFile;
 import com.ars3ne.eventos.utils.MenuConfigFile;
+import com.ars3ne.eventos.utils.TextColor;
 import com.henryfabio.minecraft.inventoryapi.manager.InventoryManager;
 import net.milkbowl.vault.economy.Economy;
 import net.sacredlabyrinth.phaed.simpleclans.SimpleClans;
@@ -60,11 +60,9 @@ public class aEventos extends JavaPlugin {
     private final AutoStarter autostart = new AutoStarter();
 
     private SimpleClans clan = null;
-    private static final LegendChatHook lc_hook = new LegendChatHook();
     private Economy econ = null;
 
-    private boolean hooked_massivefactions = false;
-    private boolean hooked_yclans = false;
+    private boolean hooked_ultimateclans = false;
     private boolean is_reloaded = true;
 
     private final EventoListener setup_listener = new EventoListener();
@@ -112,7 +110,9 @@ public class aEventos extends JavaPlugin {
             }
             this.getServer().getMessenger().registerOutgoingPluginChannel(this, "aeventos:channel");
 
-            this.getCommand("evento").setExecutor(new EventoCommand());
+            EventoCommand eventoCommand = new EventoCommand();
+            this.getCommand("evento").setExecutor(eventoCommand);
+            this.getCommand("sair").setExecutor(eventoCommand);
             Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aPlugin iniciado com sucesso!");
         }
 
@@ -262,31 +262,19 @@ public class aEventos extends JavaPlugin {
 
     private void removeListeners() {
         HandlerList.unregisterAll(setup_listener);
-        HandlerList.unregisterAll(lc_hook);
     }
 
     private void setupAddons() {
-        if(!setupSimpleClans() && !setupMassiveFactions() && !setupyClans()) {
-            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cSimpleClans, MassiveFactions e yClans não encontrados.");
-        }
-        if(!setupLegendChat()) {
-            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cLegendChat não encontrado.");
+        boolean hooked_clans = setupSimpleClans();
+        hooked_clans |= setupUltimateClans();
+        if(!hooked_clans) {
+            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cSimpleClans ou UltimateClans não encontrados.");
         }
         if(!setupEconomy()) {
             Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cVault não encontrado.");
         }
         if(!setupPlaceholderAPI()) {
             Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cPlaceholderAPI não encontrado.");
-        }
-    }
-
-    private boolean setupLegendChat() {
-        try {
-            Class.forName("br.com.devpaulo.legendchat.api.events.ChatMessageEvent");
-            getServer().getPluginManager().registerEvents(lc_hook, this);
-            return true;
-        }catch (ClassNotFoundException e) {
-            return false;
         }
     }
 
@@ -297,22 +285,16 @@ public class aEventos extends JavaPlugin {
         return true;
     }
 
-    private boolean setupMassiveFactions() {
-        Plugin factions = getServer().getPluginManager().getPlugin("Factions");
-        if(factions == null) return false;
-        hooked_massivefactions = true;
-        return true;
-    }
-
-    private boolean setupyClans() {
-        Plugin yclans = getServer().getPluginManager().getPlugin("yClans");
-        if(yclans == null) return false;
-        hooked_yclans = true;
+    private boolean setupUltimateClans() {
+        Plugin ultimateclans = getServer().getPluginManager().getPlugin("UltimateClans");
+        if(ultimateclans == null) return false;
+        hooked_ultimateclans = true;
         return true;
     }
 
     private boolean setupPlaceholderAPI() {
         if(Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null){
+            TextColor.usingPapi = true;
             new PlaceholderAPIHook(this).register();
             return true;
         }
@@ -346,9 +328,7 @@ public class aEventos extends JavaPlugin {
 
     public static CacheManager getCacheManager() { return cache; }
 
-    public boolean isHookedMassiveFactions() { return this.hooked_massivefactions; }
-
-    public boolean isHookedyClans() { return this.hooked_yclans; }
+    public boolean isHookedUltimateClans() { return this.hooked_ultimateclans; }
 
     public static aEventos getInstance() {
         return (aEventos) Bukkit.getServer().getPluginManager().getPlugin("aEventos");

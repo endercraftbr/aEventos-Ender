@@ -32,7 +32,7 @@ import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.listeners.eventos.QuizListener;
 import com.ars3ne.eventos.utils.Cuboid;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -125,7 +125,7 @@ public class Quiz extends Evento {
         // Mande a mensagem de vitória.
         List<String> broadcast_messages = config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", getConfig().getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", getConfig().getString("Evento.Title"))));
         }
 
         // Adicionar vitória e dar a tag no LegendChat.
@@ -168,7 +168,7 @@ public class Quiz extends Evento {
         // Mande a mensagem de vitória para o servidor.
         List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
         }
 
     }
@@ -197,13 +197,13 @@ public class Quiz extends Evento {
             // Mande a pergunta para todos os participantes.
             for (Player player : getPlayers()) {
                 for(String s : question_broadcast) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question_values.get(current_question)).replace("@name", this.config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question_values.get(current_question)).replace("@name", this.config.getString("Evento.Title"))));
                 }
             }
 
             for (Player player : getSpectators()) {
                 for(String s : question_broadcast) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question_values.get(current_question)).replace("@name", this.config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question_values.get(current_question)).replace("@name", this.config.getString("Evento.Title"))));
                 }
             }
 
@@ -218,7 +218,7 @@ public class Quiz extends Evento {
                     for (Player p : getPlayers()) {
                         if (!true_cuboid.isInWithMargeY(p, 6) && !false_cuboid.isInWithMargeY(p, 6)) {
                             // Remova o jogador do evento e envie a mensagem de eliminação.
-                            p.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+                            p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
                             eliminate.add(p);
                             PlayerLoseEvent lose = new PlayerLoseEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
                             Bukkit.getPluginManager().callEvent(lose);
@@ -236,7 +236,7 @@ public class Quiz extends Evento {
                             for(Player p: getPlayers()) {
                                 if (false_cuboid.isInWithMargeY(p, 6)) {
                                     // Remova o jogador do evento e envie a mensagem de eliminação.
-                                    p.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+                                    p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
                                     eliminate.add(p);
                                     PlayerLoseEvent lose = new PlayerLoseEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
                                     Bukkit.getPluginManager().callEvent(lose);
@@ -249,7 +249,7 @@ public class Quiz extends Evento {
                             for(Player p: getPlayers()) {
                                 if (true_cuboid.isInWithMargeY(p, 6)) {
                                     // Remova o jogador do evento e envie a mensagem de eliminação.
-                                    p.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+                                    p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
                                     eliminate.add(p);
                                     PlayerLoseEvent lose = new PlayerLoseEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
                                     Bukkit.getPluginManager().callEvent(lose);
@@ -261,7 +261,7 @@ public class Quiz extends Evento {
 
                     // Elimine os jogadores.
                     for(Player p: eliminate) {
-                        remove(p);
+                        eliminateToSpectator(p);
                     }
                     eliminate.clear();
 
@@ -270,13 +270,13 @@ public class Quiz extends Evento {
                     // Mande a mensagem de início da próxima pergunta para todos os participantes.
                     for (Player player : getPlayers()) {
                         for(String s : next_question) {
-                            player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(delay)).replace("@name", config.getString("Evento.Title"))));
+                            player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(delay)).replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 
                     for (Player player : getSpectators()) {
                         for(String s : next_question) {
-                            player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(delay)).replace("@name", config.getString("Evento.Title"))));
+                            player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(delay)).replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 

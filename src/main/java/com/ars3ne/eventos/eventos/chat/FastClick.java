@@ -30,10 +30,9 @@ package com.ars3ne.eventos.eventos.chat;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.EventoChat;
 import com.ars3ne.eventos.utils.NumberFormatter;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
-import net.md_5.bungee.api.ChatColor;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.TextComponent;
+import com.ars3ne.eventos.utils.TextColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
@@ -73,7 +72,7 @@ public class FastClick extends EventoChat {
         // Pare o evento sem vencedores.
         List<String> broadcast_messages = config.getStringList("Messages.No winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
         }
 
         stop();
@@ -91,7 +90,7 @@ public class FastClick extends EventoChat {
         // Mande a mensagem de vitória.
         List<String> broadcast_messages = config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title")).replace("@winner", p.getName())));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title")).replace("@winner", p.getName())));
         }
 
         // Adicionar vitória e dar a tag no LegendChat.
@@ -119,7 +118,7 @@ public class FastClick extends EventoChat {
             return;
         }
 
-        s = IridiumColorAPI.process(s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@reward", NumberFormatter.parse(this.reward)));
+        s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@reward", NumberFormatter.parse(this.reward));
 
         for(int i = 1; i <= total_lines; i++) {
 
@@ -127,7 +126,7 @@ public class FastClick extends EventoChat {
 
                 s = s.replace("@line" + i, "");
 
-                TextComponent component = new TextComponent(TextComponent.fromLegacyText(IridiumColorAPI.process(ChatColor.translateAlternateColorCodes('&', s))));
+                Component component = TextColor.parse(s);
 
                 for(int z = 1; z <= config.getInt("Evento.Quantity"); z++) {
 
@@ -139,21 +138,19 @@ public class FastClick extends EventoChat {
                         p += not_clickable;
                     }
 
-                    TextComponent click = new TextComponent(TextComponent.fromLegacyText(ChatColor.translateAlternateColorCodes('&', p)));
+                    Component click = TextColor.parse(p).clickEvent(ClickEvent.runCommand("/evento " + i + " " + z));
 
-                    click.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/evento " + i + " " + z));
-
-                    component.addExtra(click);
+                    component = component.append(click);
                 }
 
-                if(this.isHappening()) aEventos.getInstance().getServer().spigot().broadcast(component);
+                if(this.isHappening()) org.bukkit.Bukkit.broadcast(component);
                 return;
 
             }
 
         }
 
-        if(this.isHappening()) aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s));
+        if(this.isHappening()) org.bukkit.Bukkit.broadcast(TextColor.parse(s));
 
     }
 
@@ -173,11 +170,11 @@ public class FastClick extends EventoChat {
             if(line == correct_line && index == correct_index) {
                 winner(p);
             }else {
-                p.sendMessage(IridiumColorAPI.process(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                p.sendMessage(TextColor.parse(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
             }
 
         }catch(NumberFormatException ignored) {
-            p.sendMessage(IridiumColorAPI.process(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+            p.sendMessage(TextColor.parse(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
         }
     }
 }

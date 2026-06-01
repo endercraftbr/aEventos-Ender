@@ -85,21 +85,21 @@ Rewards:
   Commands: []
 Locations:
   Lobby:
-    world: Eventos
+    world: EventosGladMap
     x: -133.5
     y: 83.0
     z: 681.5
     yaw: -0.15007594
     pitch: 1.4999986
   Entrance:
-    world: Eventos
+    world: EventosGladMap
     x: -133.5
     y: 83.0
     z: 681.5
     yaw: -0.15007594
     pitch: 1.4999986
   Spectator:
-    world: Eventos
+    world: EventosGladMap
     x: -133.57681509342532
     y: 83.0
     z: 675.5126059774375
@@ -113,22 +113,22 @@ Locations:
     yaw: -179.99959
     pitch: 0.5999922
   Pos1:
-    world: Eventos
+    world: EventosGladMap
     x: -126
     y: 88
     z: 700
   Pos2:
-    world: Eventos
+    world: EventosGladMap
     x: -130
     y: 82
     z: 695
   Pos3:
-    world: Eventos
+    world: EventosGladMap
     x: -138
     y: 88
     z: 700
   Pos4:
-    world: Eventos
+    world: EventosGladMap
     x: -142
     y: 82
     z: 695

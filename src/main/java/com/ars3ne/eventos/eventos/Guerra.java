@@ -32,14 +32,12 @@ import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.api.events.PlayerJoinEvent;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.hooks.BungeecordHook;
+import com.ars3ne.eventos.hooks.clans.ClanEventSession;
+import com.ars3ne.eventos.hooks.clans.ClanHooks;
+import com.ars3ne.eventos.hooks.clans.ClanMember;
 import com.ars3ne.eventos.listeners.eventos.GuerraListener;
 import com.cryptomorin.xseries.XItemStack;
-import com.cryptomorin.xseries.messages.ActionBar;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
-import com.massivecraft.factions.entity.Faction;
-import com.massivecraft.factions.entity.MPlayer;
-import net.sacredlabyrinth.phaed.simpleclans.Clan;
-import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.WorldBorder;
@@ -48,7 +46,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.potion.PotionEffect;
-import yclans.api.yClansAPI;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -58,16 +55,11 @@ public class Guerra extends Evento {
     private final YamlConfiguration config;
     private final GuerraListener listener = new GuerraListener();
 
-    private yClansAPI yclans_api;
+    private final ClanEventSession clan_session = ClanHooks.createSession();
 
     private final int enable_pvp, pickup_time, min_guilds, max_players;
     private boolean pvp_enabled, ended = false;
     private final boolean actionbar_enabled, border_enabled, ffa, defined_items;
-    private final String hook;
-
-    private final HashMap<ClanPlayer, Clan> simpleclans_clan_participants = new HashMap<>();
-    private final HashMap<MPlayer, Faction> massivefactions_factions_participants = new HashMap<>();
-    private final HashMap<yclans.model.ClanPlayer, yclans.model.Clan> yclans_clan_participants = new HashMap<>();
 
     private final HashMap<OfflinePlayer, Integer> kills = new HashMap<>();
 
@@ -85,7 +77,6 @@ public class Guerra extends Evento {
         this.border_enabled = config.getBoolean("Border.Enabled");
         this.defined_items = config.getBoolean("Itens.Enabled");
         this.ffa = config.getBoolean("Evento.FFA");
-        this.hook = aEventos.getInstance().getConfig().getString("Hook");
         this.min_guilds = config.getInt("Evento.Minimum guilds");
         this.max_players = config.getInt("Evento.Maximum per guild");
         this.border_size = config.getInt("Border.Size");
@@ -94,10 +85,6 @@ public class Guerra extends Evento {
         this.border_damage = config.getInt("Border.Damage");
 
         this.border = Bukkit.getWorld(config.getString("Locations.Entrance.world")).getWorldBorder();
-
-        if(hook.equalsIgnoreCase("yclans")) {
-            yclans_api = yClansAPI.yclansapi;
-        }
 
     }
 
@@ -108,61 +95,20 @@ public class Guerra extends Evento {
         aEventos.getInstance().getServer().getPluginManager().registerEvents(listener, aEventos.getInstance());
         listener.setEvento();
 
-        // Se o servidor tiver SimpleClans, então ative o friendly fire.
-        if(hook.equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            for(Player p: getPlayers()) {
-                if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) != null) {
-                    simpleclans_clan_participants.put(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p), aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).getClan());
-                    if(ffa) aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(true);
-                }
+        this.clan_session.trackAll(getPlayers(), ffa);
+
+        if(getTotalGuilds() < this.min_guilds) {
+
+            if(aEventos.getInstance().getConfig().getBoolean("Bungeecord.Enabled") && config.getString("Locations.Server") != null){
+                BungeecordHook.stopEvento("noguilds");
             }
 
-            // Se a quantidade de clans for menor do que o mínimo, então cancele o evento.
-            if(getTotalGuilds() < this.min_guilds) {
-
-                if(aEventos.getInstance().getConfig().getBoolean("Bungeecord.Enabled") && config.getString("Locations.Server") != null){
-                    BungeecordHook.stopEvento("noguilds");
-                }
-
-                List<String> no_guild = config.getStringList("Messages.No guilds");
-                for(String s : no_guild) {
-                    Bukkit.broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                }
-                stop();
-                return;
+            List<String> no_guild = config.getStringList("Messages.No guilds");
+            for(String s : no_guild) {
+                Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
             }
-        }
-
-        // Se o servidor tiver MassiveFactions, então verifique a quantidade de facções.
-        if(hook.equalsIgnoreCase("massivefactions") && aEventos.getInstance().isHookedMassiveFactions()) {
-
-            for(Player p: getPlayers()) {
-                    massivefactions_factions_participants.put(MPlayer.get(p), MPlayer.get(p).getFaction());
-                    if(ffa) aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(true);
-            }
-
-            if(getTotalGuilds() < this.min_guilds) {
-                List<String> no_guild = config.getStringList("Messages.No guilds");
-                for(String s : no_guild) {
-                    Bukkit.broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                }
-                stop();
-                return;
-            }
-
-        }
-
-        // Se o servidor tiver yClans, então verifique a quantidade de clãs.
-        if(hook.equalsIgnoreCase("yclans") && aEventos.getInstance().isHookedyClans()) {
-
-            for(Player p: getPlayers()) {
-                if(yclans_api == null || yclans_api.getPlayer(p) == null) continue;
-                yclans.model.ClanPlayer clan_player = yclans_api.getPlayer(p);
-                if(!clan_player.hasClan()) continue;
-                yclans_clan_participants.put(clan_player, clan_player.getClan());
-                if(ffa) clan_player.getClan().setFriendlyFireAlly(true);
-                if(ffa) clan_player.getClan().setFriendlyFireMember(true);
-            }
+            stop();
+            return;
         }
 
         // Se os itens setados estão ativados, então os obtenha.
@@ -185,13 +131,13 @@ public class Guerra extends Evento {
 
         for (Player player : getPlayers()) {
             for(String s : starting_st) {
-                player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(enable_pvp)).replace("@name", config.getString("Evento.Title"))));
+                player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(enable_pvp)).replace("@name", config.getString("Evento.Title"))));
             }
         }
 
         for (Player player : getSpectators()) {
             for(String s : starting_st) {
-                player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(enable_pvp)).replace("@name", config.getString("Evento.Title"))));
+                player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(enable_pvp)).replace("@name", config.getString("Evento.Title"))));
             }
         }
 
@@ -210,14 +156,14 @@ public class Guerra extends Evento {
                 if (player_iterator.hasNext()) {
                     do {
                         Player player = player_iterator.next();
-                        ActionBar.sendActionBar(player, IridiumColorAPI.process(config.getString("Actionbar.Enabling PvP").replace("&", "§").replace("@time", String.valueOf(enable_pvp - run))));
+                        player.sendActionBar(TextColor.parse(config.getString("Actionbar.Enabling PvP").replace("&", "§").replace("@time", String.valueOf(enable_pvp - run))));
                     } while (player_iterator.hasNext());
                 }
                 Iterator<Player> spectator_iterator = getSpectators().iterator();
                 if (spectator_iterator.hasNext()) {
                     do {
                         Player player = spectator_iterator.next();
-                        ActionBar.sendActionBar(player, IridiumColorAPI.process(config.getString("Actionbar.Enabling PvP").replace("&", "§").replace("@time", String.valueOf(enable_pvp - run))));
+                        player.sendActionBar(TextColor.parse(config.getString("Actionbar.Enabling PvP").replace("&", "§").replace("@time", String.valueOf(enable_pvp - run))));
                     } while (spectator_iterator.hasNext());
                 }
 
@@ -238,13 +184,13 @@ public class Guerra extends Evento {
 
             for (Player player : getPlayers()) {
                 for(String s : enabled_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
             }
 
             for (Player player : getSpectators()) {
                 for(String s : enabled_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
             }
 
@@ -257,11 +203,11 @@ public class Guerra extends Evento {
                 if(!isPvPEnabled()) Bukkit.getScheduler().cancelTask(task2);
 
                 for(Player player: getPlayers()) {
-                    ActionBar.sendActionBar(player, IridiumColorAPI.process(config.getString("Actionbar.Normal").replace("&", "§").replace("@guilds", String.valueOf(getTotalGuilds())).replace("@enemies", String.valueOf(getEnemiesTotal(player))).replace("@remeaning", String.valueOf(getPlayers().size()))));
+                    player.sendActionBar(TextColor.parse(config.getString("Actionbar.Normal").replace("&", "§").replace("@guilds", String.valueOf(getTotalGuilds())).replace("@enemies", String.valueOf(getEnemiesTotal(player))).replace("@remeaning", String.valueOf(getPlayers().size()))));
                 }
 
                 for(Player player: getSpectators()) {
-                    ActionBar.sendActionBar(player, IridiumColorAPI.process(config.getString("Actionbar.Spectator").replace("&", "§").replace("@guilds", String.valueOf(getTotalGuilds())).replace("@enemies", String.valueOf(getEnemiesTotal(player))).replace("@remeaning", String.valueOf(getPlayers().size()))));
+                    player.sendActionBar(TextColor.parse(config.getString("Actionbar.Spectator").replace("&", "§").replace("@guilds", String.valueOf(getTotalGuilds())).replace("@enemies", String.valueOf(getEnemiesTotal(player))).replace("@remeaning", String.valueOf(getPlayers().size()))));
                 }
 
             }, 0L, 40L);
@@ -289,36 +235,20 @@ public class Guerra extends Evento {
             BungeecordHook.joinEvento(p.getName());
         }
 
-        // Se o clã do jogador já bateu o limite de jogadores máximo, retorne.
-        if(getTotalGuildPlayers(p) > this.max_players) {
-            p.sendMessage(IridiumColorAPI.process(config.getString("Messages.Maximum").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+        if(!this.clan_session.hasClan(p)) {
+            p.sendMessage(TextColor.parse(config.getString("Messages.No guild").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
             return;
         }
 
-        // Se o jogador não está em um clan ou facção, retorne.
-        if(hook.equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) == null) {
-                p.sendMessage(IridiumColorAPI.process(config.getString("Messages.No guild").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                return;
-            }
-        }
-
-        if(hook.equalsIgnoreCase("massivefactions")) {
-            if(!MPlayer.get(p).hasFaction()) {
-                p.sendMessage(IridiumColorAPI.process(config.getString("Messages.No guild").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                return;
-            }
-        }
-
-        if(hook.equalsIgnoreCase("yclans")) {
-            if(yclans_api == null || yclans_api.getPlayer(p) == null || !yclans_api.getPlayer(p).hasClan()) {
-                p.sendMessage(IridiumColorAPI.process(config.getString("Messages.No guild").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                return;
-            }
+        // Se o clã do jogador já bateu o limite de jogadores máximo, retorne.
+        if(getTotalGuildPlayers(p) >= this.max_players) {
+            p.sendMessage(TextColor.parse(config.getString("Messages.Maximum").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+            return;
         }
 
         p.setFoodLevel(20);
         getPlayers().add(p);
+        this.clan_session.track(p, false);
         teleport(p, "lobby");
 
         for(PotionEffect potion: p.getActivePotionEffects()) {
@@ -326,11 +256,11 @@ public class Guerra extends Evento {
         }
 
         for (Player player : getPlayers()) {
-            player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
+            player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
         }
 
         for (Player player : getSpectators()) {
-            player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
+            player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
         }
 
         PlayerJoinEvent join = new PlayerJoinEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
@@ -343,10 +273,10 @@ public class Guerra extends Evento {
 
         if(getPlayers().contains(p)) {
             for (Player player : getPlayers()) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
         }
 
@@ -356,26 +286,7 @@ public class Guerra extends Evento {
 
     public void eliminate(Player p) {
 
-        // Desative o friendly-fire do jogador.
-        if(hook.equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            if(simpleclans_clan_participants.containsKey(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p))) {
-                simpleclans_clan_participants.remove(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p));
-                if(ffa) aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(false);
-            }
-        }
-
-        if(hook.equalsIgnoreCase("massivefactions") && aEventos.getInstance().isHookedMassiveFactions()) {
-            if(ffa) aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(false);
-            massivefactions_factions_participants.remove(MPlayer.get(p));
-        }
-
-        if(hook.equalsIgnoreCase("yclans") && aEventos.getInstance().isHookedyClans()) {
-            if(yclans_api == null || yclans_api.getPlayer(p) == null) return;
-            yclans.model.ClanPlayer clan_player = yclans_api.getPlayer(p);
-            yclans_clan_participants.remove(clan_player);
-            if(ffa) clan_player.getClan().setFriendlyFireAlly(false);
-            if(ffa) clan_player.getClan().setFriendlyFireMember(false);
-        }
+        this.clan_session.remove(p);
 
         PlayerLoseEvent lose = new PlayerLoseEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
         Bukkit.getPluginManager().callEvent(lose);
@@ -389,7 +300,7 @@ public class Guerra extends Evento {
             p.getInventory().setBoots(null);
         }
 
-        this.remove(p);
+        this.eliminateToSpectator(p);
 
         // Se sobrou apenas uma facção ou clan, então encerre o evento.
         if(getTotalGuilds() == 1) {
@@ -407,29 +318,22 @@ public class Guerra extends Evento {
 
         // Adicionar vitória e dar a tag no LegendChat.
 
-        String winner_guild = null;
-
-        if(hook.equalsIgnoreCase("simpleclans")) {
-            this.setWinners(simpleclans_clan_participants.values().stream().findFirst().get().getTag(), this.kills);
-            winner_guild = simpleclans_clan_participants.values().stream().findFirst().get().getTag();
+        ClanMember winner_clan = this.clan_session.getFirstClan().orElse(null);
+        if(winner_clan == null) {
+            this.stop();
+            return;
         }
 
-        if(hook.equalsIgnoreCase("massivefactions")) {
-            this.setWinners(massivefactions_factions_participants.values().stream().findFirst().get().getName(), this.kills);
-            winner_guild = massivefactions_factions_participants.values().stream().findFirst().get().getName();
-        }
-
-        if(hook.equalsIgnoreCase("yclans")) {
-            this.setWinners(yclans_clan_participants.values().stream().findFirst().get().getTag(), this.kills);
-            winner_guild = yclans_clan_participants.values().stream().findFirst().get().getTag();
-        }
+        String winner_guild = winner_clan.getClanName();
+        Set<UUID> winner_guild_members = this.clan_session.getKnownPlayerIds(winner_clan.getClanId());
+        this.setWinners(winner_guild, this.kills);
 
         // Mande a mensagem da coleta de itens.
         List<String> pickup_st = config.getStringList("Messages.Pickup");
         for(Player p: getPlayers()) {
 
             for(String s: pickup_st) {
-                p.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@time", String.valueOf(pickup_time)).replace("@name", config.getString("Evento.Title"))));
+                p.sendMessage(TextColor.parse(s.replace("&", "§").replace("@time", String.valueOf(pickup_time)).replace("@name", config.getString("Evento.Title"))));
             }
 
             // Adicione o nome á lista de vencedores.
@@ -439,8 +343,7 @@ public class Guerra extends Evento {
         // Mande a mensagem de vitória para o servidor.
         List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            assert winner_guild != null;
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@guild", winner_guild).replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@guild", winner_guild).replace("@name", config.getString("Evento.Title"))));
         }
 
         // Mande a actionbar para os jogadores e espectadores.
@@ -454,7 +357,7 @@ public class Guerra extends Evento {
                 if(!actionbar_enabled) Bukkit.getScheduler().cancelTask(task3);
 
                 for(Player player: getPlayers()) {
-                    ActionBar.sendActionBar(player, IridiumColorAPI.process(config.getString("Actionbar.Pickup").replace("&", "§").replace("@time", String.valueOf(pickup_time - run))));
+                    player.sendActionBar(TextColor.parse(config.getString("Actionbar.Pickup").replace("&", "§").replace("@time", String.valueOf(pickup_time - run))));
                 }
 
                 run+=1;
@@ -488,29 +391,7 @@ public class Guerra extends Evento {
             HashMap<OfflinePlayer, Integer> sorted = kills.entrySet().stream().sorted(Map.Entry.comparingByValue()).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
 
             if(top_kills_commands.getBoolean("Winner guild")) {
-
-                for(OfflinePlayer p: sorted.keySet()) {
-
-                    if(hook.equalsIgnoreCase("simpleclans")) {
-                        if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).getClan() != simpleclans_clan_participants.values().toArray()[0]) {
-                            sorted.remove(p);
-                        }
-                    }
-
-                    if(hook.equalsIgnoreCase("massivefactions")) {
-                        if(MPlayer.get(p).getFaction() != massivefactions_factions_participants.values().toArray()[0]) {
-                            sorted.remove(p);
-                        }
-                    }
-
-                    if(hook.equalsIgnoreCase("yclans")) {
-                        if(yclans_api == null || yclans_api.getPlayer((Player) p) == null || !yclans_api.getPlayer((Player) p).hasClan()) continue;
-                        if(yclans_api.getPlayer((Player) p).getClan() != yclans_clan_participants.values().toArray()[0]) {
-                            sorted.remove(p);
-                        }
-                    }
-                }
-
+                sorted.entrySet().removeIf(entry -> !winner_guild_members.contains(entry.getKey().getUniqueId()));
             }
 
             for(int i = 0; i < sorted.size(); i++) {
@@ -545,20 +426,7 @@ public class Guerra extends Evento {
             }
         }
 
-        // Desative o friendly-fire dos jogadores.
-        for (ClanPlayer p : simpleclans_clan_participants.keySet()) {
-            p.setFriendlyFire(false);
-        }
-
-        for(yclans.model.ClanPlayer p: yclans_clan_participants.keySet()) {
-            if(!ffa) continue;
-            yclans_clan_participants.get(p).setFriendlyFireMember(false);
-            yclans_clan_participants.get(p).setFriendlyFireAlly(false);
-        }
-
-        simpleclans_clan_participants.clear();
-        massivefactions_factions_participants.clear();
-        yclans_clan_participants.clear();
+        this.clan_session.clear();
 
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
@@ -570,80 +438,15 @@ public class Guerra extends Evento {
     public HashMap<OfflinePlayer, Integer> getKills() { return this.kills; }
 
     private int getEnemiesTotal(Player p) {
-
-        if(hook.equalsIgnoreCase("simpleclans")) {
-            if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) == null) return 0;
-            return (int) simpleclans_clan_participants.keySet()
-                    .stream()
-                    .filter(map -> map.getClan() != aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).getClan())
-                    .count();
-        }
-
-        if(hook.equalsIgnoreCase("massivefactions")) {
-            if(MPlayer.get(p).getFaction() == null) return 0;
-            return (int) massivefactions_factions_participants.keySet()
-                    .stream()
-                    .filter(map -> map.getFaction() != MPlayer.get(p).getFaction())
-                    .count();
-        }
-
-        if(hook.equalsIgnoreCase("yclans")) {
-            if(yclans_api.getPlayer(p) == null || !yclans_api.getPlayer(p).hasClan()) return 0;
-            return (int) yclans_clan_participants.keySet()
-                    .stream()
-                    .filter(map -> map.getClan() != yclans_api.getPlayer(p).getClan())
-                    .count();
-        }
-
-        return -1;
+        return this.clan_session.countEnemies(p);
     }
 
     private int getTotalGuilds() {
-
-
-        if(hook.equalsIgnoreCase("simpleclans")) {
-            return (int) simpleclans_clan_participants.values().stream().distinct().count();
-        }
-
-        if(hook.equalsIgnoreCase("massivefactions")) {
-            return (int) massivefactions_factions_participants.values().stream().distinct().count();
-        }
-
-        if(hook.equalsIgnoreCase("yclans")) {
-            return (int) yclans_clan_participants.values().stream().distinct().count();
-        }
-
-        return -1;
-
+        return this.clan_session.countClans();
     }
 
     private int getTotalGuildPlayers(Player p) {
-
-        if(hook.equalsIgnoreCase("simpleclans")) {
-            if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) == null) return 0;
-            return (int) simpleclans_clan_participants.keySet()
-                    .stream()
-                    .filter(map -> map.getClan() == aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).getClan())
-                    .count();
-        }
-
-        if(hook.equalsIgnoreCase("massivefactions")) {
-            if(MPlayer.get(p).getFaction() == null) return 0;
-            return (int) massivefactions_factions_participants.keySet()
-                    .stream()
-                    .filter(map -> map.getFaction() == MPlayer.get(p).getFaction())
-                    .count();
-        }
-
-        if(hook.equalsIgnoreCase("yclans")) {
-            if(yclans_api.getPlayer(p) == null || !yclans_api.getPlayer(p).hasClan()) return 0;
-            return (int) yclans_clan_participants.keySet()
-                    .stream()
-                    .filter(map -> map.getClan() == yclans_api.getPlayer(p).getClan())
-                    .count();
-        }
-
-        return -1;
+        return this.clan_session.countClanMembers(p);
     }
 
 }

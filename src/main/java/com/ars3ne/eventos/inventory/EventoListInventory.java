@@ -30,6 +30,7 @@ package com.ars3ne.eventos.inventory;
 import com.ars3ne.eventos.inventory.utils.SimpleItemParser;
 import com.ars3ne.eventos.manager.InventoryManager;
 import com.ars3ne.eventos.utils.MenuConfigFile;
+import com.ars3ne.eventos.utils.TextColor;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
 import com.henryfabio.minecraft.inventoryapi.inventory.impl.paged.PagedInventory;
 import com.henryfabio.minecraft.inventoryapi.item.InventoryItem;
@@ -58,7 +59,7 @@ public final class EventoListInventory extends PagedInventory {
     @Override
     protected void configureViewer(PagedViewer viewer) {
         ViewerConfigurationImpl.Paged configuration = viewer.getConfiguration();
-        configuration.titleInventory(config.getString("Menu.Name").replace("@jogador", viewer.getName()).replace("&", "§"));
+        configuration.titleInventory(TextColor.legacy(config.getString("Menu.Name").replace("@jogador", viewer.getName())));
         configuration.inventorySize(config.getInt("Menu.Size"));
         configuration.nextPageSlot(config.getInt("Menu.Next page slot"));
         configuration.previousPageSlot(config.getInt("Menu.Previous page slot"));

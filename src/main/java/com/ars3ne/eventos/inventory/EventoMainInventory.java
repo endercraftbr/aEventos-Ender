@@ -32,6 +32,7 @@ import com.ars3ne.eventos.inventory.utils.SimpleItemParser;
 import com.ars3ne.eventos.manager.InventoryManager;
 import com.ars3ne.eventos.utils.EventoConfigFile;
 import com.ars3ne.eventos.utils.MenuConfigFile;
+import com.ars3ne.eventos.utils.TextColor;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
 import com.henryfabio.minecraft.inventoryapi.inventory.impl.simple.SimpleInventory;
 import com.henryfabio.minecraft.inventoryapi.item.InventoryItem;
@@ -62,7 +63,7 @@ public final class EventoMainInventory extends SimpleInventory {
     @Override
     protected void configureViewer(SimpleViewer viewer) {
         ViewerConfiguration configuration = viewer.getConfiguration();
-        configuration.titleInventory(config.getString("Menu.Name").replace("@jogador", viewer.getName()).replace("&", "§"));
+        configuration.titleInventory(TextColor.legacy(config.getString("Menu.Name").replace("@jogador", viewer.getName())));
         configuration.inventorySize(config.getInt("Menu.Size"));
     }
 
@@ -114,14 +115,14 @@ public final class EventoMainInventory extends SimpleInventory {
 
                         if(config.getBoolean("Eventos.Only with wins") && wins == 0 && participations == 0) continue;
                         has_win_or_victory = true;
-                        lore.add(config.getString("Eventos.Format").replace("@evento_name", separated[1]).replace("@evento_wins", String.valueOf(wins)).replace("@evento_participations", String.valueOf(participations)).replace("&", "§"));
+                        lore.add(TextColor.legacy(config.getString("Eventos.Format").replace("@evento_name", separated[1]).replace("@evento_wins", String.valueOf(wins)).replace("@evento_participations", String.valueOf(participations))));
 
                     }
 
                 }
 
                 if(!has_win_or_victory) {
-                    lore.add(config.getString("Eventos.Empty").replace("&", "§"));
+                    lore.add(TextColor.legacy(config.getString("Eventos.Empty")));
                 }
 
                 if(config.getBoolean("Eventos.New line")) lore.add("");

@@ -6,9 +6,11 @@ author: Ars3ne
 website: ${project.url}
 
 main: com.ars3ne.eventos.aEventos
-softdepend: [LegendChat, SimpleClans, Vault, MassiveFactions, yClans, PlaceholderAPI]
-api-version: 1.13
+softdepend: [SimpleClans, Vault, UltimateClans, PlaceholderAPI]
+api-version: 1.21
 
 commands:
   evento:
     description: Comando principal do plugin.
+  sair:
+    description: Sair do evento.

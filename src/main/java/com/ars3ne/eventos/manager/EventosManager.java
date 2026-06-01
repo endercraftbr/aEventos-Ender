@@ -31,7 +31,7 @@ import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.api.EventoType;
 import com.ars3ne.eventos.eventos.*;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -136,11 +136,11 @@ public class EventosManager {
 
                 if(!config.getBoolean("Evento.Empty inventory")) {
 
-                    Bukkit.getConsoleSender().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
+                    Bukkit.getConsoleSender().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
 
                     for(Player p: Bukkit.getOnlinePlayers()) {
                         if(!p.hasPermission("aeventos.admin")) continue;
-                        p.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
+                        p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
                     }
 
                     return false;
@@ -153,11 +153,11 @@ public class EventosManager {
 
             if(config.getBoolean("Itens.Enabled") && !config.getBoolean("Evento.Empty inventory")) {
 
-                Bukkit.getConsoleSender().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
+                Bukkit.getConsoleSender().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
 
                 for(Player p: Bukkit.getOnlinePlayers()) {
                     if(!p.hasPermission("aeventos.admin")) continue;
-                    p.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
+                    p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Require empty inventory")));
                 }
 
                 return false;

@@ -29,13 +29,14 @@ package com.ars3ne.eventos.listeners.eventos;
 
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.eventos.Nexus;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
@@ -71,7 +72,7 @@ public class NexusListener implements Listener {
                 if(evento.getBlueTeam().containsKey(player)) {
                     List<String> same_hit = evento.getConfig().getStringList("Messages.Same hit");
                     for(String s: same_hit) {
-                        player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+                        player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
                     }
                     return;
                 }
@@ -85,7 +86,7 @@ public class NexusListener implements Listener {
                 }else {
                     // Se não, então atualize o nome e a vida do nexus.
                     evento.setBlueNexusHealth(new_health);
-                    crystal.setCustomName(IridiumColorAPI.process(evento.getNexusName().replace("&", "§").replace("@team_color", "§9").replace("@team_uppercase", evento.getBlueTeamName().toUpperCase()).replace("@team", evento.getBlueTeamName()).replace("@health", String.valueOf(new_health))));
+                    crystal.customName(TextColor.parse(evento.getNexusName().replace("&", "§").replace("@team_color", "§9").replace("@team_uppercase", evento.getBlueTeamName().toUpperCase()).replace("@team", evento.getBlueTeamName()).replace("@health", String.valueOf(new_health))));
                 }
 
             }else {
@@ -94,7 +95,7 @@ public class NexusListener implements Listener {
                 if(evento.getRedTeam().containsKey(player)) {
                     List<String> same_hit = evento.getConfig().getStringList("Messages.Same hit");
                     for(String s: same_hit) {
-                        player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+                        player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
                     }
                     return;
                 }
@@ -108,7 +109,7 @@ public class NexusListener implements Listener {
                 }else {
                     // Se não, então atualize o nome e a vida do nexus.
                     evento.setRedNexusHealth(new_health);
-                    crystal.setCustomName(IridiumColorAPI.process(evento.getNexusName().replace("&", "§").replace("@team_color", "§c").replace("@team_uppercase", evento.getRedTeamName().toUpperCase()).replace("@team", evento.getRedTeamName()).replace("@health", String.valueOf(new_health))));
+                    crystal.customName(TextColor.parse(evento.getNexusName().replace("&", "§").replace("@team_color", "§c").replace("@team_uppercase", evento.getRedTeamName().toUpperCase()).replace("@team", evento.getRedTeamName()).replace("@health", String.valueOf(new_health))));
                 }
 
             }
@@ -178,19 +179,24 @@ public class NexusListener implements Listener {
         e.setCancelled(true);
     }
 
-    @EventHandler
-    public void onDeath(PlayerDeathEvent e) {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onLethalDamage(EntityDamageEvent e) {
 
         if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getEntity()) || evento.getDeadPlayers().contains(e.getEntity()) || evento.getInvinciblePlayers().contains(e.getEntity())) return;
+        if(!(e.getEntity() instanceof Player)) return;
 
-        if(e.getEntity().getKiller() != null) {
-            if (!evento.getPlayers().contains(e.getEntity().getKiller())) return;
-            if (evento.getDeadPlayers().contains(e.getEntity().getKiller())) return;
-            if (evento.getInvinciblePlayers().contains(e.getEntity().getKiller())) return;
+        Player player = (Player) e.getEntity();
+        if(!evento.getPlayers().contains(player) || evento.getDeadPlayers().contains(player) || evento.getInvinciblePlayers().contains(player)) return;
+        if(player.getHealth() - e.getFinalDamage() > 0) return;
+
+        if(e instanceof EntityDamageByEntityEvent && ((EntityDamageByEntityEvent) e).getDamager() instanceof Player) {
+            Player killer = (Player) ((EntityDamageByEntityEvent) e).getDamager();
+            if(evento.getPlayers().contains(killer)
+                    && (evento.getDeadPlayers().contains(killer) || evento.getInvinciblePlayers().contains(killer))) return;
         }
 
-        evento.eliminate(e.getEntity());
+        e.setCancelled(true);
+        evento.eliminate(player);
 
     }
 

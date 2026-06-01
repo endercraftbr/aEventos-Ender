@@ -64,7 +64,7 @@ public class InventoryConfigFile {
 
             List<String> broadcast_messages = evento_config.getStringList("Messages.Cancelled");
             for(String s : broadcast_messages) {
-                aEventos.getInstance().getServer().broadcastMessage(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title")));
+                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title"))));
             }
 
         }
@@ -100,7 +100,7 @@ public class InventoryConfigFile {
 
             List<String> broadcast_messages = evento_config.getStringList("Messages.Cancelled");
             for(String s : broadcast_messages) {
-                aEventos.getInstance().getServer().broadcastMessage(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title")));
+                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title"))));
             }
 
         }

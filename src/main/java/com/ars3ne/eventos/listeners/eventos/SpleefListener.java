@@ -31,7 +31,7 @@ import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.eventos.Spleef;
 import com.cryptomorin.xseries.XMaterial;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -65,11 +65,11 @@ public class SpleefListener implements Listener {
         if(evento == null) return;
         if(!evento.getPlayers().contains(e.getPlayer())) return;
 
-        if(e.getTo().getBlock().getType() == Material.WATER || (!XMaterial.supports(13) && e.getTo().getBlock().getType() == Material.STATIONARY_WATER)) {
+        if(e.getTo().getBlock().getType() == Material.WATER) {
 
             // Se o jogador entrou na água, então o elimine.
-            e.getPlayer().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-            evento.remove(e.getPlayer());
+            e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+            evento.eliminateToSpectator(e.getPlayer());
             evento.notifyLeave(e.getPlayer());
             last_move.remove(e.getPlayer());
             PlayerLoseEvent lose = new PlayerLoseEvent(e.getPlayer(), evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());

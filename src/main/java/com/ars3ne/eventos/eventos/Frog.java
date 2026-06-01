@@ -34,7 +34,7 @@ import com.ars3ne.eventos.utils.Cuboid;
 import com.cryptomorin.xseries.XMaterial;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -145,7 +145,7 @@ public class Frog extends Evento {
         // Mande a mensagem de vitória.
         List<String> broadcast_messages = config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title"))));
         }
 
         // Adicionar vitória e dar a tag no LegendChat.
@@ -174,7 +174,6 @@ public class Frog extends Evento {
         for(Block block: deleted_blocks.keySet()) {
             Map<Material, Byte> hash = deleted_blocks.get(block);
             block.setType((Material) hash.keySet().toArray()[0]);
-            if(!XMaterial.isNewVersion()) block.setData((Byte) hash.values().toArray()[0]);
         }
 
         // Remova o listener do evento e chame a função cancel.
@@ -229,7 +228,6 @@ public class Frog extends Evento {
             List<Block> deleted_blocks_array = new ArrayList<>(deleted_blocks.keySet());
             wool_block = deleted_blocks_array.get(random.nextInt(deleted_blocks_array.size()));
             wool_block.setType(XMaterial.RED_WOOL.parseMaterial());
-            if(!XMaterial.isNewVersion()) wool_block.setData(XMaterial.RED_WOOL.getData());
             listener.setWool();
 
             // Troque os outros blocos deletados por neve.
@@ -242,13 +240,13 @@ public class Frog extends Evento {
             List<String> wool_st = config.getStringList("Messages.Wool");
             for (Player player : getPlayers()) {
                 for(String s : wool_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
             }
 
             for (Player player : getSpectators()) {
                 for(String s : wool_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
             }
 

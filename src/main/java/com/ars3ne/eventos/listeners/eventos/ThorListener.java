@@ -30,29 +30,34 @@ package com.ars3ne.eventos.listeners.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.eventos.Thor;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 
 public class ThorListener implements Listener {
 
     private Thor evento;
 
-    @EventHandler
-    public void onDeath(PlayerDeathEvent e) {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent e) {
 
         if(evento == null) return;
-        if (!evento.getPlayers().contains(e.getEntity())) return;
+        if(!(e.getEntity() instanceof Player)) return;
+
+        Player player = (Player) e.getEntity();
+        if (!evento.getPlayers().contains(player)) return;
+        if(player.getHealth() - e.getFinalDamage() > 0) return;
         // if(!(e.getEntity().getLastDamageCause().getCause() == EntityDamageEvent.DamageCause.LIGHTNING || e.getEntity().getLastDamageCause().getCause() == EntityDamageEvent.DamageCause.FIRE)) return;
 
-        // Remova o jogador do evento.
-        e.getEntity().sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-        evento.remove(e.getEntity());
-        evento.leaveBungeecord(e.getEntity());
-        PlayerLoseEvent lose = new PlayerLoseEvent(e.getEntity(), evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
+        e.setCancelled(true);
+        player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+        evento.eliminateToSpectator(player);
+        evento.notifyLeave(player);
+        PlayerLoseEvent lose = new PlayerLoseEvent(player, evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
         Bukkit.getPluginManager().callEvent(lose);
     }
 

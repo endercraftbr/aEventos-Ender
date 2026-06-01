@@ -52,7 +52,7 @@ public class BatataQuenteListener implements Listener {
 
         if (!evento.getPlayers().contains(damager) || !evento.getPlayers().contains(damaged)) return;
         if(evento.getPotatoHolder() != damager) return;
-        if(damager.getItemInHand().getType() != XMaterial.POTATO.parseMaterial()) return;
+        if(damager.getInventory().getItemInMainHand().getType() != XMaterial.POTATO.parseMaterial()) return;
 
         // Mude o holder da batata e limpe o inventário do anterior.
         evento.setHolder(damaged, evento.getPotatoHolderChanges());

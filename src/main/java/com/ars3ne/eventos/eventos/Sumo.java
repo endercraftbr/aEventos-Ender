@@ -30,22 +30,16 @@ package com.ars3ne.eventos.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
+import com.ars3ne.eventos.hooks.clans.ClanEventSession;
+import com.ars3ne.eventos.hooks.clans.ClanHooks;
 import com.ars3ne.eventos.listeners.eventos.SumoListener;
 import com.cryptomorin.xseries.XItemStack;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
-import com.massivecraft.factions.entity.Faction;
-import com.massivecraft.factions.entity.MFlag;
-import com.massivecraft.factions.entity.MPlayer;
-import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
-import yclans.api.yClansAPI;
-import yclans.model.Clan;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class Sumo extends Evento {
@@ -53,11 +47,7 @@ public class Sumo extends Evento {
     private final YamlConfiguration config;
     private final SumoListener listener = new SumoListener();
 
-    private yClansAPI yclans_api;
-
-    private final ArrayList<ClanPlayer> simpleclans_clans = new ArrayList<>();
-    private final HashMap<MPlayer, Faction> massivefactions_factions = new HashMap<>();
-    private final HashMap<yclans.model.ClanPlayer, Clan> yclans_clans = new HashMap<>();
+    private final ClanEventSession clan_session = ClanHooks.createSession();
 
     private final boolean defined_items;
     public Sumo(YamlConfiguration config) {
@@ -65,10 +55,6 @@ public class Sumo extends Evento {
         super(config);
         this.config = config;
         this.defined_items = config.getBoolean("Itens.Enabled");
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans")) {
-            yclans_api = yClansAPI.yclansapi;
-        }
 
     }
 
@@ -80,32 +66,7 @@ public class Sumo extends Evento {
         listener.setEvento();
 
         // Se o servidor tiver SimpleClans, então ative o friendly fire.
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            for (Player p : getPlayers()) {
-                if (aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) != null) {
-                    simpleclans_clans.add(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p));
-                    aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(true);
-                }
-            }
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("massivefactions") && aEventos.getInstance().isHookedMassiveFactions()) {
-            for (Player p : getPlayers()) {
-                massivefactions_factions.put(MPlayer.get(p), MPlayer.get(p).getFaction());
-                MPlayer.get(p).getFaction().setFlag(MFlag.ID_FRIENDLYFIRE, true);
-            }
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans") && aEventos.getInstance().isHookedyClans()) {
-            for(Player p: getPlayers()) {
-                if(yclans_api == null || yclans_api.getPlayer(p) == null) continue;
-                yclans.model.ClanPlayer clan_player = yclans_api.getPlayer(p);
-                if(!clan_player.hasClan()) continue;
-                yclans_clans.put(clan_player, clan_player.getClan());
-                clan_player.getClan().setFriendlyFireAlly(true);
-                clan_player.getClan().setFriendlyFireMember(true);
-            }
-        }
+        clan_session.trackAll(getPlayers(), true);
 
         // Se os itens setados estão ativados, então os obtenha.
         if(defined_items) {
@@ -129,33 +90,15 @@ public class Sumo extends Evento {
     public void leave(Player p) {
         if(getPlayers().contains(p)) {
             for (Player player : getPlayers()) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
         }
 
         // Desative o friendly-fire do jogador.
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            simpleclans_clans.remove(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p));
-            if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) != null) aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(false);
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("massivefactions") && aEventos.getInstance().isHookedMassiveFactions()) {
-            massivefactions_factions.remove(MPlayer.get(p));
-            if(getClanMembers(p) < 1) MPlayer.get(p).getFaction().setFlag(MFlag.ID_FRIENDLYFIRE, false);
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans") && aEventos.getInstance().isHookedyClans() && !isOpen()) {
-            if(yclans_api == null || yclans_api.getPlayer(p) == null || isOpen()) return;
-            yclans.model.ClanPlayer clan_player = yclans_api.getPlayer(p);
-            if(getClanMembers(p) < 1) {
-                yclans_clans.get(clan_player).setFriendlyFireMember(false);
-                yclans_clans.get(clan_player).setFriendlyFireAlly(false);
-                yclans_clans.remove(clan_player);
-            }
-        }
+        clan_session.remove(p);
 
         // Se os itens forem setados, então limpe o inventário do jogador.
         if(defined_items) {
@@ -178,7 +121,7 @@ public class Sumo extends Evento {
         // Mande a mensagem de vitória.
         List<String> broadcast_messages = config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", getConfig().getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", getConfig().getString("Evento.Title"))));
         }
 
         // Adicionar vitória e dar a tag no LegendChat.
@@ -199,18 +142,7 @@ public class Sumo extends Evento {
     public void stop() {
 
         // Desative o friendly-fire dos jogadores.
-        for (ClanPlayer p : simpleclans_clans) {
-            p.setFriendlyFire(false);
-        }
-
-        for(MPlayer p: massivefactions_factions.keySet()) {
-            p.getFaction().setFlag(MFlag.ID_FRIENDLYFIRE, false);
-        }
-
-        for(yclans.model.ClanPlayer p: yclans_clans.keySet()) {
-            p.getClan().setFriendlyFireMember(false);
-            p.getClan().setFriendlyFireAlly(false);
-        }
+        clan_session.clear();
 
         // Se o evento for de itens setados, limpe o inventário dos jogadores.
         if(defined_items) {
@@ -227,25 +159,6 @@ public class Sumo extends Evento {
         HandlerList.unregisterAll(listener);
         this.removePlayers();
 
-    }
-
-    private int getClanMembers(Player p) {
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("massivefactions")) {
-            return (int) massivefactions_factions.keySet()
-                    .stream()
-                    .filter(map -> map.getFaction() == MPlayer.get(p).getFaction())
-                    .count();
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans")) {
-            return (int) yclans_clans.keySet()
-                    .stream()
-                    .filter(map -> map.getClan() == yclans_api.getPlayer(p).getClan())
-                    .count();
-        }
-
-        return -1;
     }
 
 }

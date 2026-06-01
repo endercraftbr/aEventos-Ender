@@ -30,12 +30,10 @@ package com.ars3ne.eventos.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
+import com.ars3ne.eventos.hooks.clans.ClanEventSession;
+import com.ars3ne.eventos.hooks.clans.ClanHooks;
 import com.ars3ne.eventos.listeners.eventos.HunterListener;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
-import com.massivecraft.factions.entity.Faction;
-import com.massivecraft.factions.entity.MFlag;
-import com.massivecraft.factions.entity.MPlayer;
-import net.sacredlabyrinth.phaed.simpleclans.ClanPlayer;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.*;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
@@ -46,8 +44,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import yclans.api.yClansAPI;
-import yclans.model.Clan;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -69,8 +65,6 @@ public class Hunter extends Evento {
     private int blue_points = 0;
     private int red_points = 0;
 
-    private yClansAPI yclans_api;
-
     private final int enable_pvp;
     private final int kill_points;
     private final int max_points;
@@ -81,9 +75,7 @@ public class Hunter extends Evento {
     private final String red_name;
     private boolean pvp_enabled, team_selected = false;
 
-    private final ArrayList<ClanPlayer> simpleclans_clans = new ArrayList<>();
-    private final HashMap<MPlayer, Faction> massivefactions_factions = new HashMap<>();
-    private final HashMap<yclans.model.ClanPlayer, Clan> yclans_clans = new HashMap<>();
+    private final ClanEventSession clan_session = ClanHooks.createSession();
 
     public Hunter(YamlConfiguration config) {
 
@@ -100,10 +92,6 @@ public class Hunter extends Evento {
         World world = aEventos.getInstance().getServer().getWorld(config.getString("Locations.Pos1.world"));
         this.blue = new Location(world, config.getDouble("Locations.Pos1.x"), config.getDouble("Locations.Pos1.y"), config.getDouble("Locations.Pos1.z"), config.getLong("Locations.Pos1.Yaw"), config.getLong("Locations.Pos1.Pitch"));
         this.red = new Location(world, config.getDouble("Locations.Pos2.x"), config.getDouble("Locations.Pos2.y"), config.getDouble("Locations.Pos2.z"), config.getLong("Locations.Pos2.Yaw"), config.getLong("Locations.Pos2.Pitch"));
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans")) {
-            yclans_api = yClansAPI.yclansapi;
-        }
 
     }
 
@@ -128,8 +116,8 @@ public class Hunter extends Evento {
 
         ItemStack bow = new ItemStack(Material.BOW, 1);
         ItemMeta meta = bow.getItemMeta();
-        meta.addEnchant(Enchantment.ARROW_INFINITE, 1, true);
-        meta.addEnchant(Enchantment.DURABILITY, 5, true);
+        meta.addEnchant(Enchantment.INFINITY, 1, true);
+        meta.addEnchant(Enchantment.UNBREAKING, 5, true);
         bow.setItemMeta(meta);
 
         // De itens aos jogadores.
@@ -137,7 +125,7 @@ public class Hunter extends Evento {
 
             if(blue_team.containsKey(p)) {
                 for(String s: team_st) {
-                    p.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@team", "§9" + blue_name).replace("@time", String.valueOf(enable_pvp))));
+                    p.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@team", "§9" + blue_name).replace("@time", String.valueOf(enable_pvp))));
                 }
                 ItemStack helmet = new ItemStack(Material.LEATHER_HELMET, 1);
                 LeatherArmorMeta bl = (LeatherArmorMeta) helmet.getItemMeta();
@@ -166,7 +154,7 @@ public class Hunter extends Evento {
 
             if(red_team.containsKey(p)) {
                 for(String s: team_st) {
-                    p.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@team", "§c" + red_name).replace("@time", String.valueOf(enable_pvp))));
+                    p.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@team", "§c" + red_name).replace("@time", String.valueOf(enable_pvp))));
                 }
                 ItemStack helmet = new ItemStack(Material.LEATHER_HELMET, 1);
                 LeatherArmorMeta bl = (LeatherArmorMeta) helmet.getItemMeta();
@@ -198,32 +186,7 @@ public class Hunter extends Evento {
         }
 
         // Se o servidor tiver SimpleClans, então ative o friendly fire.
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            for (Player p : getPlayers()) {
-                if (aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) != null) {
-                    simpleclans_clans.add(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p));
-                    aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(true);
-                }
-            }
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("massivefactions") && aEventos.getInstance().isHookedMassiveFactions()) {
-            for (Player p : getPlayers()) {
-                massivefactions_factions.put(MPlayer.get(p), MPlayer.get(p).getFaction());
-                MPlayer.get(p).getFaction().setFlag(MFlag.ID_FRIENDLYFIRE, true);
-            }
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans") && aEventos.getInstance().isHookedyClans()) {
-            for(Player p: getPlayers()) {
-                if(yclans_api == null || yclans_api.getPlayer(p) == null) continue;
-                yclans.model.ClanPlayer clan_player = yclans_api.getPlayer(p);
-                if(!clan_player.hasClan()) continue;
-                yclans_clans.put(clan_player, clan_player.getClan());
-                clan_player.getClan().setFriendlyFireAlly(true);
-                clan_player.getClan().setFriendlyFireMember(true);
-            }
-        }
+        clan_session.trackAll(getPlayers(), true);
 
         // Depois do tempo especificado na config, ative o PvP.
         aEventos.getInstance().getServer().getScheduler().scheduleSyncDelayedTask(aEventos.getInstance(), () -> {
@@ -233,12 +196,12 @@ public class Hunter extends Evento {
             List<String> enabled_st = config.getStringList("Messages.Enabled");
             for (Player player : getPlayers()) {
                 for(String s : enabled_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
             }
             for (Player player : getSpectators()) {
                 for(String s : enabled_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
             }
         }, enable_pvp * 20L);
@@ -257,10 +220,10 @@ public class Hunter extends Evento {
         if(team.equals("blue")) {
 
             for (Player player : getPlayers()) {
-                player.sendMessage(IridiumColorAPI.process(config.getString("Messages.Win").replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
+                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(IridiumColorAPI.process(config.getString("Messages.Win").replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
+                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
             }
 
             // Adicionar vitória e dar a tag no LegendChat.
@@ -280,10 +243,10 @@ public class Hunter extends Evento {
         }else {
 
             for (Player player : getPlayers()) {
-                player.sendMessage(IridiumColorAPI.process(config.getString("Messages.Win").replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
+                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(IridiumColorAPI.process(config.getString("Messages.Win").replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
+                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
             }
 
             // Adicionar vitória e dar a tag no LegendChat.
@@ -305,7 +268,7 @@ public class Hunter extends Evento {
         // Mande a mensagem de vitória para o servidor.
         List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
         for(String s : broadcast_messages) {
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
         }
 
 
@@ -316,33 +279,15 @@ public class Hunter extends Evento {
 
         if(getPlayers().contains(p)) {
             for (Player player : getPlayers()) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
         }
 
         // Desative o friendly-fire do jogador.
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("simpleclans") && aEventos.getInstance().getSimpleClans() != null) {
-            simpleclans_clans.remove(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p));
-            if(aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p) != null) aEventos.getInstance().getSimpleClans().getClanManager().getClanPlayer(p).setFriendlyFire(false);
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("massivefactions") && aEventos.getInstance().isHookedMassiveFactions()) {
-            massivefactions_factions.remove(MPlayer.get(p));
-            if(getClanMembers(p) < 1) MPlayer.get(p).getFaction().setFlag(MFlag.ID_FRIENDLYFIRE, false);
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans") && aEventos.getInstance().isHookedyClans() && !isOpen()) {
-            if(yclans_api == null || yclans_api.getPlayer(p) == null || isOpen()) return;
-            yclans.model.ClanPlayer clan_player = yclans_api.getPlayer(p);
-            if(getClanMembers(p) < 1) {
-                yclans_clans.get(clan_player).setFriendlyFireMember(false);
-                yclans_clans.get(clan_player).setFriendlyFireAlly(false);
-                yclans_clans.remove(clan_player);
-            }
-        }
+        clan_session.remove(p);
 
         blue_team.remove(p);
         red_team.remove(p);
@@ -370,26 +315,11 @@ public class Hunter extends Evento {
             p.getInventory().setLeggings(null);
             p.getInventory().setBoots(null);
             p.removePotionEffect(PotionEffectType.BLINDNESS);
-            p.removePotionEffect(PotionEffectType.SLOW);
+            p.removePotionEffect(PotionEffectType.SLOWNESS);
         }
 
         // Desative o friendly-fire dos jogadores.
-        for (ClanPlayer p : simpleclans_clans) {
-            p.setFriendlyFire(false);
-        }
-
-        for(MPlayer p: massivefactions_factions.keySet()) {
-            p.getFaction().setFlag(MFlag.ID_FRIENDLYFIRE, false);
-        }
-
-        for(yclans.model.ClanPlayer p: yclans_clans.keySet()) {
-            p.getClan().setFriendlyFireMember(false);
-            p.getClan().setFriendlyFireAlly(false);
-        }
-
-        simpleclans_clans.clear();
-        massivefactions_factions.clear();
-        yclans_clans.clear();
+        clan_session.clear();
 
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
@@ -400,7 +330,7 @@ public class Hunter extends Evento {
 
         // Mude a armadura do capturado e o paralize.
         captured_players.add(captured);
-        captured.addPotionEffect((new PotionEffect(PotionEffectType.SLOW, 500000, 500)));
+        captured.addPotionEffect((new PotionEffect(PotionEffectType.SLOWNESS, 500000, 500)));
         captured.addPotionEffect((new PotionEffect(PotionEffectType.BLINDNESS, 500000, 500)));
 
         ItemStack helmet = new ItemStack(Material.JACK_O_LANTERN, 1);
@@ -440,12 +370,12 @@ public class Hunter extends Evento {
         if(blue_team.containsKey(captured)) {
             for (Player player : getPlayers()) {
                 for(String s: eliminated_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§9" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§9" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
                 }
             }
             for (Player player : getSpectators()) {
                 for(String s: eliminated_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§9" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§9" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
                 }
             }
         }
@@ -453,18 +383,18 @@ public class Hunter extends Evento {
         if(red_team.containsKey(captured)) {
             for (Player player : getPlayers()) {
                 for(String s: eliminated_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§c" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§c" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
                 }
             }
             for (Player player : getSpectators()) {
                 for(String s: eliminated_st) {
-                    player.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§c" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@player", "§c" + captured.getName()).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points)));
                 }
             }
         }
 
         for(String s: capturated_st) {
-            captured.sendMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points).replace("@time", String.valueOf(this.capture_time))));
+            captured.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points).replace("@time", String.valueOf(this.capture_time))));
         }
 
         // Verifique se algum time obteve os pontos necessários para a vitória.
@@ -508,7 +438,7 @@ public class Hunter extends Evento {
                 captured.getInventory().setBoots(boots2);
 
                 captured.removePotionEffect(PotionEffectType.BLINDNESS);
-                captured.removePotionEffect(PotionEffectType.SLOW);
+                captured.removePotionEffect(PotionEffectType.SLOWNESS);
 
                 captured.teleport(blue);
 
@@ -537,7 +467,7 @@ public class Hunter extends Evento {
                 captured.getInventory().setBoots(boots2);
 
                 captured.removePotionEffect(PotionEffectType.BLINDNESS);
-                captured.removePotionEffect(PotionEffectType.SLOW);
+                captured.removePotionEffect(PotionEffectType.SLOWNESS);
 
                 captured.teleport(red);
             }
@@ -563,24 +493,5 @@ public class Hunter extends Evento {
     public int getBluePoints() { return this.blue_points; }
     public int getRedPoints() { return this.red_points; }
     public boolean isPvPEnabled() { return this.pvp_enabled; }
-
-    private int getClanMembers(Player p) {
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("massivefactions")) {
-            return (int) massivefactions_factions.keySet()
-                    .stream()
-                    .filter(map -> map.getFaction() == MPlayer.get(p).getFaction())
-                    .count();
-        }
-
-        if(aEventos.getInstance().getConfig().getString("Hook").equalsIgnoreCase("yclans")) {
-            return (int) yclans_clans.keySet()
-                    .stream()
-                    .filter(map -> map.getClan() == yclans_api.getPlayer(p).getClan())
-                    .count();
-        }
-
-        return -1;
-    }
 
 }

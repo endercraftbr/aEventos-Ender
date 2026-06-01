@@ -30,6 +30,7 @@ package com.ars3ne.eventos.hooks;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.EventoType;
 import com.ars3ne.eventos.utils.EventoConfigFile;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -95,21 +96,21 @@ public class BungeecordHook implements PluginMessageListener {
                     if(reason.equals("cancelled")) {
                         List<String> broadcast_messages = config.getStringList("Messages.Cancelled");
                         for(String s : broadcast_messages) {
-                            aEventos.getInstance().getServer().broadcastMessage(s.replace("&", "§").replace("@name", config.getString("Evento.Title")));
+                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 
                     if(reason.equals("noplayers")) {
                         List<String> broadcast_messages = config.getStringList("Messages.No players");
                         for(String s : broadcast_messages) {
-                            aEventos.getInstance().getServer().broadcastMessage(s.replace("&", "§").replace("@name", config.getString("Evento.Title")));
+                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 
                     if(reason.equals("noguilds")) {
                         List<String> no_guild = config.getStringList("Messages.No guilds");
                         for(String s : no_guild) {
-                            aEventos.getInstance().getServer().broadcastMessage(s.replace("&", "§").replace("@name", config.getString("Evento.Title")));
+                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                         }
                     }
 

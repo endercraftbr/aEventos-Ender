@@ -34,7 +34,7 @@ import com.ars3ne.eventos.hooks.BungeecordHook;
 import com.ars3ne.eventos.manager.InventoryManager;
 import com.ars3ne.eventos.manager.InventorySerializer;
 import com.ars3ne.eventos.utils.NumberFormatter;
-import com.iridium.iridiumcolorapi.IridiumColorAPI;
+import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.*;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -47,9 +47,16 @@ import java.util.*;
 
 public class Evento implements EventoInterface{
 
+    private static final String SPECTATOR_ACTIONBAR = "&cPara sair, use /sair";
+    private static final String ELIMINATED_SUBTITLE = "&cEliminado";
+
     private final List<Player> players = new ArrayList<>();
     private final List<Player> spectators = new ArrayList<>();
     private final List<Player> win = new ArrayList<>();
+    private final Map<UUID, GameMode> previousGameModes = new HashMap<>();
+    private final Set<UUID> eliminatedSpectators = new HashSet<>();
+    private final Set<UUID> inventoryRestoreSpectators = new HashSet<>();
+    private int spectatorActionbarTask = -1;
     
     private final EventoType type;
     private boolean happening;
@@ -143,7 +150,7 @@ public class Evento implements EventoInterface{
                     List<String> formattedMessages = new ArrayList<>();
                     for(String s : broadcast_messages) {
                         formattedMessages.add(s.replace("@players", String.valueOf(Evento.this.players.size())).replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@money", NumberFormatter.letterFormat(money)));
-                        aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@players", String.valueOf(Evento.this.players.size())).replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title"))).replace("@money", NumberFormatter.letterFormat(money)));
+                        org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@players", String.valueOf(Evento.this.players.size())).replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@money", NumberFormatter.letterFormat(money))));
                     }
                     SyncVelocity.sendMessageVelocity(formattedMessages);
 
@@ -158,7 +165,7 @@ public class Evento implements EventoInterface{
                         List<String> formattedMessages = new ArrayList<>();
                         for (String s : broadcast_messages) {
                             formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                         }
                         SyncVelocity.sendMessageVelocity(formattedMessages);
 
@@ -185,7 +192,7 @@ public class Evento implements EventoInterface{
                         List<String> formattedMessages = new ArrayList<>();
                         for(String s : broadcast_messages) {
                             formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                         }
                         SyncVelocity.sendMessageVelocity(formattedMessages);
 
@@ -208,7 +215,7 @@ public class Evento implements EventoInterface{
                 List<String> formattedMessages = new ArrayList<>();
                 for(String s : broadcast_messages) {
                     formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                    aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
                 SyncVelocity.sendMessageVelocity(formattedMessages);
 
@@ -228,7 +235,7 @@ public class Evento implements EventoInterface{
                 List<String> formattedMessages = new ArrayList<>();
                 for(String s : broadcast_messages) {
                     formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                    aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                    org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
                 }
                 SyncVelocity.sendMessageVelocity(formattedMessages);
 
@@ -252,7 +259,7 @@ public class Evento implements EventoInterface{
         List<String> formattedMessages = new ArrayList<>();
         for(String s : broadcast_messages) {
             formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-            aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
         }
         SyncVelocity.sendMessageVelocity(formattedMessages);
 
@@ -403,11 +410,13 @@ public class Evento implements EventoInterface{
             this.teleport(player, "exit");
         }
 
-        for (Player player : spectators) {
+        for (Player player : new ArrayList<>(spectators)) {
             // TODO: Corrigir erro.
             //player.getInventory().clear();
-            this.teleport(player, "exit");
+            removeSpectator(player, false);
         }
+
+        stopSpectatorActionbar();
 
         EventoStopEvent stop = new EventoStopEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(stop);
@@ -436,11 +445,11 @@ public class Evento implements EventoInterface{
         }
 
         for (Player player : players) {
-            player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
+            player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
         }
 
         for (Player player : spectators) {
-            player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
+            player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Joined").replace("&", "§").replace("@player", p.getName())));
         }
 
         PlayerJoinEvent join = new PlayerJoinEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
@@ -454,21 +463,16 @@ public class Evento implements EventoInterface{
         if(players.contains(p)) {
 
             for (Player player : players) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
 
             for (Player player : spectators) {
-                player.sendMessage(IridiumColorAPI.process(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
+                player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Leave").replace("&", "§").replace("@player", p.getName())));
             }
         }
 
         if(spectators.contains(p)) {
-            spectators.remove(p);
-            p.getInventory().clear();
-            if(aEventos.getInstance().getConfig().getBoolean("Spectator gamemode")) {
-                p.setGameMode(GameMode.SURVIVAL);
-            }
-            this.teleport(p, "exit");
+            removeSpectator(p, true);
             return;
         }
 
@@ -496,12 +500,7 @@ public class Evento implements EventoInterface{
     public void remove(Player p) {
 
         if(spectators.contains(p)) {
-            spectators.remove(p);
-            p.getInventory().clear();
-            if(aEventos.getInstance().getConfig().getBoolean("Spectator gamemode")) {
-                p.setGameMode(GameMode.SURVIVAL);
-            }
-            this.teleport(p, "exit");
+            removeSpectator(p, false);
             return;
         }
 
@@ -529,7 +528,7 @@ public class Evento implements EventoInterface{
             List<String> formattedMessages = new ArrayList<>();
             for(String s : broadcast_messages) {
                 formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
             }
             SyncVelocity.sendMessageVelocity(formattedMessages);
             this.stop();
@@ -540,12 +539,7 @@ public class Evento implements EventoInterface{
     public void remove(Player p, boolean leaved) {
 
         if(spectators.contains(p)) {
-            spectators.remove(p);
-            p.getInventory().clear();
-            if(aEventos.getInstance().getConfig().getBoolean("Spectator gamemode")) {
-                p.setGameMode(GameMode.SURVIVAL);
-            }
-            this.teleport(p, "exit");
+            removeSpectator(p, leaved);
             return;
         }
 
@@ -573,7 +567,7 @@ public class Evento implements EventoInterface{
             List<String> formattedMessages = new ArrayList<>();
             for(String s : broadcast_messages) {
                 formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                aEventos.getInstance().getServer().broadcastMessage(IridiumColorAPI.process(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
             }
             SyncVelocity.sendMessageVelocity(formattedMessages);
             this.stop();
@@ -584,11 +578,43 @@ public class Evento implements EventoInterface{
     public void spectate(Player p) {
         p.getInventory().clear();
         p.setFoodLevel(20);
-        if(aEventos.getInstance().getConfig().getBoolean("Spectator gamemode")) {
-            p.setGameMode(GameMode.SPECTATOR);
-        }
-        spectators.add(p);
+        setSpectatorGameMode(p);
+        if(!spectators.contains(p)) spectators.add(p);
+        startSpectatorActionbar();
         this.teleport(p, "spectator");
+    }
+
+    public void eliminateToSpectator(Player p) {
+        if(!players.contains(p)) return;
+
+        Location location = p.getLocation().clone();
+        players.remove(p);
+
+        if(this.empty_inventory) {
+            p.getInventory().clear();
+            inventoryRestoreSpectators.add(p.getUniqueId());
+        }
+
+        for(PotionEffect potion: p.getActivePotionEffects()) {
+            p.removePotionEffect(potion.getType());
+        }
+
+        if(p.isDead()) p.spigot().respawn();
+        try {
+            p.setHealth(p.getMaxHealth());
+        } catch (IllegalArgumentException ignored) {
+        }
+        p.setFoodLevel(20);
+        p.setFireTicks(0);
+
+        setSpectatorGameMode(p);
+        if(!spectators.contains(p)) spectators.add(p);
+        eliminatedSpectators.add(p.getUniqueId());
+        startSpectatorActionbar();
+        p.teleport(location);
+        sendEliminatedSubtitle(p);
+
+        checkEliminationEnd();
     }
 
     public void spectateBungeecord(Player p) {
@@ -607,6 +633,94 @@ public class Evento implements EventoInterface{
             aEventos.getInstance().getServer().dispatchCommand(aEventos.getInstance().getServer().getConsoleSender(), command);
         }
 
+    }
+
+    private void removeSpectator(Player p, boolean leaved) {
+        spectators.remove(p);
+
+        UUID uuid = p.getUniqueId();
+        boolean eliminated = eliminatedSpectators.remove(uuid);
+        boolean restoreInventory = inventoryRestoreSpectators.remove(uuid);
+
+        if(restoreInventory) {
+            p.getInventory().clear();
+            if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
+                if(p.isDead()) p.spigot().respawn();
+                InventorySerializer.deserialize(p, this.identifier, leaved);
+            }
+        }else if(!eliminated) {
+            p.getInventory().clear();
+        }
+
+        restoreGameMode(p);
+        this.teleport(p, "exit");
+
+        if(spectators.isEmpty()) stopSpectatorActionbar();
+    }
+
+    private void setSpectatorGameMode(Player p) {
+        previousGameModes.putIfAbsent(p.getUniqueId(), p.getGameMode());
+        p.setGameMode(GameMode.SPECTATOR);
+    }
+
+    private void restoreGameMode(Player p) {
+        GameMode previous = previousGameModes.remove(p.getUniqueId());
+        if(previous != null) {
+            p.setGameMode(previous);
+        }
+    }
+
+    private void startSpectatorActionbar() {
+        if(spectatorActionbarTask != -1) return;
+
+        spectatorActionbarTask = Bukkit.getScheduler().scheduleSyncRepeatingTask(aEventos.getInstance(), () -> {
+            if(spectators.isEmpty() || (!isHappening() && !isOpen())) {
+                stopSpectatorActionbar();
+                return;
+            }
+
+            for(Player player : spectators) {
+                if(player == null || !player.isOnline()) continue;
+                player.sendActionBar(TextColor.parse(SPECTATOR_ACTIONBAR.replace("&", "§")));
+            }
+        }, 0L, 20L);
+    }
+
+    private void stopSpectatorActionbar() {
+        if(spectatorActionbarTask == -1) return;
+        Bukkit.getScheduler().cancelTask(spectatorActionbarTask);
+        spectatorActionbarTask = -1;
+    }
+
+    private void sendEliminatedSubtitle(Player p) {
+        String subtitle = TextColor.legacy(ELIMINATED_SUBTITLE.replace("&", "§"));
+
+        try {
+            Player.class.getMethod("sendTitle", String.class, String.class, int.class, int.class, int.class).invoke(p, "", subtitle, 5, 40, 10);
+        } catch (NoSuchMethodException ignored) {
+            try {
+                Player.class.getMethod("sendTitle", String.class, String.class).invoke(p, "", subtitle);
+            } catch (ReflectiveOperationException ignoredToo) {
+            }
+        } catch (ReflectiveOperationException ignored) {
+        }
+    }
+
+    private void checkEliminationEnd() {
+        if(!this.open && this.elimination && players.size() == 1) {
+            this.winner(players.get(0));
+        }
+
+        if(!this.open && players.size() == 0) {
+            List<String> broadcast_messages = config.getStringList("Messages.No winner");
+            List<String> formattedMessages = new ArrayList<>();
+            for(String s : broadcast_messages) {
+                formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
+                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+            }
+            SyncVelocity.sendMessageVelocity(formattedMessages);
+            this.stop();
+        }
     }
 
     public YamlConfiguration getConfig() {
