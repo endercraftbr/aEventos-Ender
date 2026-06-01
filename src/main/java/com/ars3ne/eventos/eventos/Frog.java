@@ -95,12 +95,12 @@ public class Frog extends Evento {
 
             if(block.getType() != Material.AIR && block.getType() != Material.SNOW_BLOCK) {
 
-                if(!XMaterial.isNewVersion() && block.getType() == XMaterial.RED_WOOL.parseMaterial() && block.getData() == XMaterial.RED_WOOL.getData()) continue;
-                else if(XMaterial.isNewVersion() && block.getType() == XMaterial.RED_WOOL.parseMaterial()) continue;
+                if(!XMaterial.supports(13) && block.getType() == XMaterial.RED_WOOL.parseMaterial() && block.getData() == XMaterial.RED_WOOL.getData()) continue;
+                else if(XMaterial.supports(13) && block.getType() == XMaterial.RED_WOOL.parseMaterial()) continue;
 
                 current_blocks.put(block, block.getType());
 
-                if(remeaning_materials.containsKey(block.getType()) && !XMaterial.isNewVersion()) {
+                if(remeaning_materials.containsKey(block.getType()) && !XMaterial.supports(13)) {
 
                     boolean exists = false;
 
@@ -111,11 +111,11 @@ public class Frog extends Evento {
                    if(!exists) remeaning_materials.put(block.getType(), block.getData());
                    continue;
 
-                }else if(!XMaterial.isNewVersion()){
+                }else if(!XMaterial.supports(13)){
                     remeaning_materials.put(block.getType(), block.getData());
                 }
 
-                if(XMaterial.isNewVersion() && !remeaning_materials.containsKey(block.getType())) remeaning_materials.put(block.getType(), (byte) 0);
+                if(XMaterial.supports(13) && !remeaning_materials.containsKey(block.getType())) remeaning_materials.put(block.getType(), (byte) 0);
 
             }else {
                 block.setType(Material.SNOW_BLOCK);

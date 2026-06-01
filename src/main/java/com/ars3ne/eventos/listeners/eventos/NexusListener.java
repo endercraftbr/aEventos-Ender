@@ -32,6 +32,7 @@ import com.ars3ne.eventos.eventos.Nexus;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -53,20 +54,26 @@ public class NexusListener implements Listener {
         if(e.getEntity() instanceof EnderCrystal) {
 
             EnderCrystal crystal = (EnderCrystal) e.getEntity();
-            if(!crystal.hasMetadata("Nexus")) return;
+            if(evento == null) {
+                if(!crystal.hasMetadata("Nexus")) return;
+                e.setCancelled(true);
+                return;
+            }
+
+            boolean blue_nexus = isBlueNexus(crystal);
+            boolean red_nexus = isRedNexus(crystal);
+            if(!blue_nexus && !red_nexus) return;
             e.setCancelled(true);
 
             // Se o dano foi para um EnderCrystal, então verifique se o mesmo é um nexus.
-            if(!(e.getDamager() instanceof Player)) return;
+            Player player = getDamager(e);
 
-            Player player = (Player) e.getDamager();
-
-            if(evento == null) return;
+            if(player == null) return;
             if(!evento.isPvPEnabled()) return;
             if(!evento.getPlayers().contains(player)) return;
 
             // Se o nexus possuir o metadata "Blue", significa que é do time Azul.
-            if(crystal.hasMetadata("Blue")) {
+            if(blue_nexus) {
 
                 // Se um jogador está batendo no nexus do seu time, retorne.
                 if(evento.getBlueTeam().containsKey(player)) {
@@ -202,5 +209,26 @@ public class NexusListener implements Listener {
 
     public void setEvento() {
         evento = (Nexus) aEventos.getEventoManager().getEvento();
+    }
+
+    private Player getDamager(EntityDamageByEntityEvent e) {
+
+        if(e.getDamager() instanceof Player) return (Player) e.getDamager();
+
+        if(e.getDamager() instanceof Projectile) {
+            Projectile projectile = (Projectile) e.getDamager();
+            if(projectile.getShooter() instanceof Player) return (Player) projectile.getShooter();
+        }
+
+        return null;
+
+    }
+
+    private boolean isBlueNexus(EnderCrystal crystal) {
+        return crystal.getUniqueId().equals(evento.getBlueNexus().getUniqueId());
+    }
+
+    private boolean isRedNexus(EnderCrystal crystal) {
+        return crystal.getUniqueId().equals(evento.getRedNexus().getUniqueId());
     }
 }

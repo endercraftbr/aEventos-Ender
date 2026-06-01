@@ -30,7 +30,10 @@ package com.ars3ne.eventos.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.listeners.eventos.ThorListener;
+import com.ars3ne.eventos.utils.Cuboid;
 import com.ars3ne.eventos.utils.TextColor;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -40,7 +43,6 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class Thor extends Evento {
 
@@ -49,17 +51,22 @@ public class Thor extends Evento {
 
     private final int time;
     private final int delay;
+    private final Cuboid cuboid;
 
     private BukkitTask runnable;
+    private long lightningStartedAt;
     private final BukkitScheduler scheduler = aEventos.getInstance().getServer().getScheduler();
-
-    private final Random random  = new Random();
 
     public Thor(YamlConfiguration config) {
         super(config);
         this.config = config;
         this.time = config.getInt("Evento.Time");
         this.delay = config.getInt("Evento.Delay");
+
+        World world = aEventos.getInstance().getServer().getWorld(config.getString("Locations.Pos1.world"));
+        Location pos1 = new Location(world, config.getDouble("Locations.Pos1.x"), config.getDouble("Locations.Pos1.y"), config.getDouble("Locations.Pos1.z"));
+        Location pos2 = new Location(world, config.getDouble("Locations.Pos2.x"), config.getDouble("Locations.Pos2.y"), config.getDouble("Locations.Pos2.z"));
+        this.cuboid = new Cuboid(pos1, pos2);
     }
 
     @Override
@@ -85,15 +92,25 @@ public class Thor extends Evento {
 
 
         // Depois do tempo da config, inicie o evento.
+        lightningStartedAt = 0L;
         runnable = scheduler.runTaskTimer(aEventos.getInstance(), () -> {
 
-            if(!isHappening()) runnable.cancel();
+            if(!isHappening()) {
+                runnable.cancel();
+                return;
+            }
 
             if(getPlayers().size() > 1) {
 
-                // Invoque um raio em cima de um jogador aleatório.
-                Player p = getPlayers().get(random.nextInt(getPlayers().size()));
-                p.getWorld().spawnEntity(p.getLocation(), EntityType.LIGHTNING_BOLT);
+                // Invoque raios em locais aleatórios da arena.
+                if(lightningStartedAt == 0L) lightningStartedAt = System.currentTimeMillis();
+                int elapsed_minutes = (int) ((System.currentTimeMillis() - lightningStartedAt) / 60000L);
+                int lightnings_per_round = 1 + elapsed_minutes;
+
+                for(int i = 0; i < lightnings_per_round; i++) {
+                    Location location = cuboid.getRandomLocation();
+                    location.getWorld().spawnEntity(location, EntityType.LIGHTNING_BOLT);
+                }
 
             }else {
                 win();

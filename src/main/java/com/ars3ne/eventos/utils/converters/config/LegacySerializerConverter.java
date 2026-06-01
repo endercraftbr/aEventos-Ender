@@ -53,7 +53,7 @@ public class LegacySerializerConverter {
             List<String> normal_items = new ArrayList<>();
             for (String s : config.getStringList("Items.Normal.Inventory")) {
                 String[] separated = s.split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 separated[0] = replace.toString();
                 normal_items.add(String.join("-", separated));
@@ -62,7 +62,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Normal.Armor.Helmet") != null) {
                 String[] separated = config.getString("Items.Normal.Armor.Helmet").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Normal.Armor.Helmet.Material", replace.toString());
             }else {
@@ -72,7 +72,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Normal.Armor.Chestplate") != null) {
                 String[] separated = config.getString("Items.Normal.Armor.Chestplate").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Normal.Armor.Chestplate.Material", replace.toString());
             }else {
@@ -82,7 +82,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Normal.Armor.Legging") != null) {
                 String[] separated = config.getString("Items.Normal.Armor.Legging").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Normal.Armor.Legging.Material", replace.toString());
             }else {
@@ -92,7 +92,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Normal.Armor.Boots") != null) {
                 String[] separated = config.getString("Items.Normal.Armor.Boots").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Normal.Armor.Boots.Material", replace.toString());
             }else {
@@ -104,7 +104,7 @@ public class LegacySerializerConverter {
             List<String> last_items = new ArrayList<>();
             for (String s : config.getStringList("Items.Last fight.Inventory")) {
                 String[] separated = s.split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 separated[0] = replace.toString();
                 last_items.add(String.join("-", separated));
@@ -113,7 +113,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Last fight.Armor.Helmet") != null) {
                 String[] separated = config.getString("Items.Last fight.Armor.Helmet").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Last fight.Armor.Helmet.Material", replace.toString());
             }else {
@@ -123,7 +123,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Last fight.Armor.Chestplate") != null) {
                 String[] separated = config.getString("Items.Last fight.Armor.Chestplate").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Last fight.Armor.Chestplate.Material", replace.toString());
             }else {
@@ -133,7 +133,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Last fight.Armor.Legging") != null) {
                 String[] separated = config.getString("Items.Last fight.Armor.Legging").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Last fight.Armor.Legging.Material", replace.toString());
             }else {
@@ -143,7 +143,7 @@ public class LegacySerializerConverter {
 
             if (config.getString("Items.Last fight.Armor.Boots") != null) {
                 String[] separated = config.getString("Items.Last fight.Armor.Boots").split("-");
-                Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                 assert replace != null;
                 config.set("Items.Last fight.Armor.Boots.Material", replace.toString());
             }else {
@@ -177,7 +177,7 @@ public class LegacySerializerConverter {
                 List<String> new_items = new ArrayList<>();
                 for(String item: items) {
                     String[] separated = item.split("-");
-                    Material replace = XMaterial.matchXMaterial(Integer.parseInt(separated[0]), (byte) 0).get().parseMaterial();
+                    Material replace = matchLegacyMaterial(Integer.parseInt(separated[0]));
                     assert replace != null;
                     separated[0] = replace.toString();
                     new_items.add(String.join("-", separated));
@@ -196,6 +196,22 @@ public class LegacySerializerConverter {
 
         }
 
+    }
+
+    private static Material matchLegacyMaterial(int id) {
+        for(XMaterial material: XMaterial.values()) {
+            if(material.getId() == id && material.getData() == 0) {
+                return material.parseMaterial();
+            }
+        }
+
+        for(XMaterial material: XMaterial.values()) {
+            if(material.getId() == id) {
+                return material.parseMaterial();
+            }
+        }
+
+        throw new IllegalArgumentException("Unknown legacy material id: " + id);
     }
 
 }

@@ -60,6 +60,7 @@ public class Anvil extends Evento {
     private final Cuboid cuboid;
 
     private BukkitTask runnable;
+    private long fallingStartedAt;
     private final BukkitScheduler scheduler = aEventos.getInstance().getServer().getScheduler();
 
     public Anvil(YamlConfiguration config) {
@@ -119,24 +120,30 @@ public class Anvil extends Evento {
         }
 
         // Depois do tempo da config, inicie o evento.
+        fallingStartedAt = 0L;
         runnable = scheduler.runTaskTimer(aEventos.getInstance(), () -> {
 
-            if(!isHappening()) runnable.cancel();
+            if(!isHappening()) {
+                runnable.cancel();
+                return;
+            }
 
-            if(anvil.size() < cuboid.getTotalBlockSize() - 1) {
+            int max_anvils = cuboid.getTotalBlockSize() - 1;
+            if(anvil.size() < max_anvils) {
 
-                // Obtenha um bloco aleatório do cuboid.
-                Block anvil_block = cuboid.getRandomLocation().getBlock().getRelative(0, 1,0);
-                if (anvil_block.getType() != Material.AIR || anvil.contains(anvil_block)) {
-                    for(int i = 0; i < cuboid.getTotalBlockSize() - 1; i++) {
-                        anvil_block = cuboid.getRandomLocation().getBlock().getRelative(0, 1,0);
-                        if(anvil_block.getType() == Material.AIR && !anvil.contains(anvil_block)) break;
-                    }
+                if(fallingStartedAt == 0L) fallingStartedAt = System.currentTimeMillis();
+                int elapsed_minutes = (int) ((System.currentTimeMillis() - fallingStartedAt) / 60000L);
+                int anvils_per_round = 1 + (elapsed_minutes * 2);
+                int anvils_to_spawn = Math.min(anvils_per_round, max_anvils - anvil.size());
+
+                for(int i = 0; i < anvils_to_spawn; i++) {
+                    Block anvil_block = getAvailableAnvilBlock(max_anvils);
+                    if(anvil_block == null) break;
+
+                    anvil.add(anvil_block);
+                    FallingBlock falling_anvil = anvil_block.getWorld().spawnFallingBlock(anvil_block.getLocation().add(0, height, 0), Material.ANVIL, (byte) 0);
+                    falling_anvil.setDropItem(false);
                 }
-
-                anvil.add(anvil_block);
-                FallingBlock falling_anvil = anvil_block.getWorld().spawnFallingBlock(anvil_block.getLocation().add(0, height, 0), Material.ANVIL, (byte) 0);
-                falling_anvil.setDropItem(false);
 
             }else {
                 win();
@@ -145,6 +152,21 @@ public class Anvil extends Evento {
 
         }, time * 20L, delay * 20L);
 
+    }
+
+    private Block getAvailableAnvilBlock(int max_attempts) {
+
+        for(int i = 0; i < max_attempts; i++) {
+            Block anvil_block = cuboid.getRandomLocation().getBlock().getRelative(0, 1,0);
+            if(anvil_block.getType() == Material.AIR && !anvil.contains(anvil_block)) return anvil_block;
+        }
+
+        for(Block block: cuboid.getBlocks()) {
+            Block anvil_block = block.getRelative(0, 1, 0);
+            if(anvil_block.getType() == Material.AIR && !anvil.contains(anvil_block)) return anvil_block;
+        }
+
+        return null;
     }
 
     public void win() {
