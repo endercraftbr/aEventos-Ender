@@ -16,7 +16,7 @@ Messages:
   Broadcast:
     - ''
     - ' &8» <#ff8c00>O evento <white>@name</white> começou!'
-    - ' &8» <gray>Digite um número de <white>0 a @max</white> no chat.'
+    - ' &8» <gray>Digite <white>/evento apostar numero</white> entre <white>0 e @max</white>.'
     - ' &8» <gray>Prêmio: <white>@reward</white>'
     - ' &8» <gray>Custo da aposta: <#3cff19>$@cost'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
@@ -37,7 +37,7 @@ Messages:
     - ''
   No money: '<red>Você não possui saldo suficiente para tentar na loteria. <gray>Custo por tentativa: <white>@cost</white>'
   Lose: '<red>Você apostou no número <white>@number</white>, mas infelizmente não venceu.'
-  Invalid: '<red>Uso correto: <white>/evento número entre 0 e @max</white>'
+  Invalid: '<red>Uso correto: <white>/evento apostar numero entre 0 e @max</white>'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

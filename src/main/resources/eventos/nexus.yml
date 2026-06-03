@@ -19,6 +19,8 @@ Evento:
   Damage: 5 # A quantidade de dano que um Nexus receberá por hit.
   Nexus name: "&d&lNEXUS &f- @team_color&l@team_uppercase &f(&aHP: &f@health&f)" # O nome do Nexus. Caso queira o nome do time seja case sensitive, use a variável @team.
 
+Actionbar: "&dNexus &8» &fVida do seu Nexus: &a@health"
+
 Itens: # Itens do evento. A armadura não será colocada.
   Inventory:
     '0':

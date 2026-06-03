@@ -29,7 +29,6 @@ package com.ars3ne.eventos.manager;
 
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.utils.InventoryConfigFile;
-import com.ars3ne.eventos.utils.TextColor;
 import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -37,7 +36,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
-import java.util.List;
 
 public class InventorySerializer {
 
@@ -84,10 +82,8 @@ public class InventorySerializer {
             evento_config = aEventos.getEventoManager().getEvento().getConfig();
             aEventos.getEventoManager().getEvento().stop();
 
-            List<String> broadcast_messages = evento_config.getStringList("Messages.Cancelled");
-            for(String s : broadcast_messages) {
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title"))));
-            }
+            GlobalBroadcastPublisher.broadcast(evento_config, "Messages.Cancelled", GlobalBroadcastPublisher.placeholders(
+                    "@name", evento_config.getString("Evento.Title")));
 
         }
 

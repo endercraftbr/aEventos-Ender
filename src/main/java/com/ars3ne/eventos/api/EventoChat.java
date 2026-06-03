@@ -32,7 +32,8 @@ import com.ars3ne.eventos.api.events.EventoStartedEvent;
 import com.ars3ne.eventos.api.events.EventoStartingEvent;
 import com.ars3ne.eventos.api.events.EventoStopEvent;
 import com.ars3ne.eventos.api.events.PlayerWinEvent;
-import com.ars3ne.eventos.utils.TextColor;
+import com.ars3ne.eventos.manager.EventPlaceholderState;
+import com.ars3ne.eventos.manager.GlobalBroadcastPublisher;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -114,6 +115,7 @@ public class EventoChat implements EventoInterface{
                         return;
                     }
 
+                    EventPlaceholderState.setCallsRemaining(calls);
                     List<String> broadcast_messages = config.getStringList("Messages.Broadcast");
                     for(String s : broadcast_messages) {
                         parseMessage(s, calls);
@@ -123,6 +125,7 @@ public class EventoChat implements EventoInterface{
                 }else if(EventoChat.this.happening){
 
                     cancel();
+                    EventPlaceholderState.clearCalls();
                     start();
 
                     EventoStartedEvent start = new EventoStartedEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
@@ -139,6 +142,7 @@ public class EventoChat implements EventoInterface{
 
     public void forceStart() {
 
+        EventPlaceholderState.clearCalls();
         start();
 
         EventoStartedEvent start = new EventoStartedEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
@@ -180,6 +184,7 @@ public class EventoChat implements EventoInterface{
     public void removePlayers() {
 
         this.happening = false;
+        EventPlaceholderState.clearCalls();
 
         EventoStopEvent stop = new EventoStopEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(stop);
@@ -230,6 +235,18 @@ public class EventoChat implements EventoInterface{
         return filename;
     }
 
+    protected void broadcast(String path, String... placeholders) {
+        GlobalBroadcastPublisher.broadcast(config, path, GlobalBroadcastPublisher.placeholders(placeholders));
+    }
+
+    protected void broadcastFormatted(String message) {
+        GlobalBroadcastPublisher.broadcastFormatted(message);
+    }
+
+    protected void publishGlobalFormatted(String message) {
+        GlobalBroadcastPublisher.publishFormatted(message);
+    }
+
     public void join(Player p) {
     }
 
@@ -250,7 +267,9 @@ public class EventoChat implements EventoInterface{
     }
 
     public void parseMessage(String s, int calls) {
-        org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title"))));
+        GlobalBroadcastPublisher.broadcast(java.util.Collections.singletonList(s), GlobalBroadcastPublisher.placeholders(
+                "@broadcasts", String.valueOf(calls),
+                "@name", config.getString("Evento.Title")));
     }
 
     public void parseCommand(Player p, String[] args) {

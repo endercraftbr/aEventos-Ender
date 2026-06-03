@@ -28,6 +28,7 @@
 package com.ars3ne.eventos.utils;
 
 import com.ars3ne.eventos.aEventos;
+import com.ars3ne.eventos.manager.GlobalBroadcastPublisher;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -62,10 +63,8 @@ public class InventoryConfigFile {
             evento_config = aEventos.getEventoManager().getEvento().getConfig();
             aEventos.getEventoManager().getEvento().stop();
 
-            List<String> broadcast_messages = evento_config.getStringList("Messages.Cancelled");
-            for(String s : broadcast_messages) {
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title"))));
-            }
+            GlobalBroadcastPublisher.broadcast(evento_config, "Messages.Cancelled", GlobalBroadcastPublisher.placeholders(
+                    "@name", evento_config.getString("Evento.Title")));
 
         }
     }
@@ -98,10 +97,8 @@ public class InventoryConfigFile {
             evento_config = aEventos.getEventoManager().getEvento().getConfig();
             aEventos.getEventoManager().getEvento().stop();
 
-            List<String> broadcast_messages = evento_config.getStringList("Messages.Cancelled");
-            for(String s : broadcast_messages) {
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", evento_config.getString("Evento.Title"))));
-            }
+            GlobalBroadcastPublisher.broadcast(evento_config, "Messages.Cancelled", GlobalBroadcastPublisher.placeholders(
+                    "@name", evento_config.getString("Evento.Title")));
 
         }
     }

@@ -44,6 +44,8 @@ import java.util.List;
 
 public class Semaforo extends Evento {
 
+    private static final int PREPARATION_SECONDS = 5;
+
     private final YamlConfiguration config;
     private final SemaforoListener listener = new SemaforoListener();
 
@@ -83,6 +85,7 @@ public class Semaforo extends Evento {
         // Registre o listener do evento
         aEventos.getInstance().getServer().getPluginManager().registerEvents(listener, aEventos.getInstance());
         listener.setEvento();
+        prepareStart();
 
         runnable = scheduler.runTaskTimer(aEventos.getInstance(), () -> {
 
@@ -99,10 +102,7 @@ public class Semaforo extends Evento {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", p.getName(), "@name", config.getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);
@@ -123,6 +123,36 @@ public class Semaforo extends Evento {
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
         this.removePlayers();
+    }
+
+    private void prepareStart() {
+        denyWalking();
+        this.semaforo_happening = true;
+
+        for(int second = PREPARATION_SECONDS; second >= 1; second--) {
+            final int remaining = second;
+            scheduler.runTaskLater(aEventos.getInstance(), () -> {
+                if(!isHappening()) return;
+                sendPreparationMessage(remaining);
+            }, (PREPARATION_SECONDS - second) * 20L);
+        }
+
+        scheduler.runTaskLater(aEventos.getInstance(), () -> {
+            if(!isHappening()) return;
+            semaforo();
+        }, PREPARATION_SECONDS * 20L);
+    }
+
+    private void sendPreparationMessage(int remaining) {
+        String message = config.getString("Messages.Prepare", " &8» <#d919ff>Prepare-se! O evento comeca em <white>@time</white>s.");
+
+        for (Player player : getPlayers()) {
+            player.sendMessage(TextColor.parse(message.replace("&", "§").replace("@time", String.valueOf(remaining)).replace("@name", config.getString("Evento.Title"))));
+        }
+
+        for (Player player : getSpectators()) {
+            player.sendMessage(TextColor.parse(message.replace("&", "§").replace("@time", String.valueOf(remaining)).replace("@name", config.getString("Evento.Title"))));
+        }
     }
 
     private void semaforo() {
@@ -252,6 +282,10 @@ public class Semaforo extends Evento {
         // Finalize o ciclo.
         aEventos.getInstance().getServer().getScheduler().runTaskLater(aEventos.getInstance(), () -> this.semaforo_happening = false, (green + yellow + red) * 20L);
 
+    }
+
+    public void resetToStart(Player p) {
+        this.teleport(p, "entrance");
     }
 
     public boolean canWalk() { return this.can_walk; }

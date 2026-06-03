@@ -38,6 +38,7 @@ import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -75,6 +76,9 @@ public class SignListener implements Listener {
                     if(!sign.getLine(i).equals(victory.get(i).replace("&", "§"))) return;
                 }
 
+                e.setCancelled(true);
+                e.setUseInteractedBlock(Event.Result.DENY);
+                e.setUseItemInHand(Event.Result.DENY);
                 evento.winner(e.getPlayer());
                 return;
 
@@ -91,6 +95,9 @@ public class SignListener implements Listener {
                 }
 
                 // Salve o checkpoint.
+                e.setCancelled(true);
+                e.setUseInteractedBlock(Event.Result.DENY);
+                e.setUseItemInHand(Event.Result.DENY);
                 checkpoints.put(e.getPlayer(), e.getClickedBlock().getLocation());
                 e.getPlayer().sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Checkpoint saved").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
 

@@ -62,10 +62,7 @@ public class Palavra extends EventoChat {
     public void start() {
 
         // Pare o evento sem vencedores.
-        List<String> broadcast_messages = config.getStringList("Messages.No winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.No winner", "@name", config.getString("Evento.Title"));
 
         stop();
 
@@ -80,10 +77,9 @@ public class Palavra extends EventoChat {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title")).replace("@winner", p.getName())));
-        }
+        broadcast("Messages.Winner",
+                "@winner", p.getName(),
+                "@name", config.getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);
@@ -105,7 +101,7 @@ public class Palavra extends EventoChat {
     @Override
     public void parseMessage(String s, int calls) {
         s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@word", word).replace("@name", config.getString("Evento.Title")).replace("@reward", NumberFormatter.parse(this.reward));
-        org.bukkit.Bukkit.broadcast(TextColor.parse(s));
+        broadcastFormatted(s);
     }
 
     @Override

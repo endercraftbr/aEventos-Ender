@@ -28,22 +28,30 @@
 package com.ars3ne.eventos.commands;
 
 import com.ars3ne.eventos.aEventos;
+import com.ars3ne.eventos.api.EventoChat;
 import com.ars3ne.eventos.api.EventoType;
 import com.ars3ne.eventos.endermod.SyncVelocity;
+import com.ars3ne.eventos.eventos.chat.Bolao;
+import com.ars3ne.eventos.eventos.chat.FastClick;
+import com.ars3ne.eventos.eventos.chat.Loteria;
+import com.ars3ne.eventos.eventos.chat.Sorteio;
+import com.ars3ne.eventos.eventos.chat.Votacao;
 import com.ars3ne.eventos.hooks.BungeecordHook;
+import com.ars3ne.eventos.manager.EventPlaceholderState;
+import com.ars3ne.eventos.manager.GlobalBroadcastPublisher;
 import com.ars3ne.eventos.manager.InventoryManager;
 import com.ars3ne.eventos.manager.InventorySerializer;
 import com.ars3ne.eventos.utils.EventoConfigFile;
 import com.ars3ne.eventos.utils.NumberFormatter;
+import com.ars3ne.eventos.utils.TextColor;
 import com.ars3ne.eventos.utils.Utils;
 import com.cryptomorin.xseries.XItemStack;
-import com.ars3ne.eventos.utils.TextColor;
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.arguments.Argument;
 import dev.jorel.commandapi.arguments.ArgumentSuggestions;
-import dev.jorel.commandapi.arguments.GreedyStringArgument;
+import dev.jorel.commandapi.arguments.IntegerArgument;
+import dev.jorel.commandapi.arguments.PlayerArgument;
 import dev.jorel.commandapi.arguments.StringArgument;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -54,7 +62,14 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class EventoCommand {
@@ -66,34 +81,72 @@ public class EventoCommand {
             "hunter", "quiz", "anvil", "loteria", "bolao", "gladiador", "matematica",
             "palavra", "fastclick", "nexus", "sorteio", "thor", "battleroyale"
     );
-    private static final List<String> SETUP_ARGUMENTS = Arrays.asList(
-            "entrada", "saida", "espera", "fila", "lobby", "camarote", "assistir",
-            "pos", "pos1", "pos2", "pos3", "pos4", "kit", "item", "itens", "sair"
-    );
 
     public void register() {
         new CommandAPICommand("evento")
                 .withAliases("aeventos")
                 .executes((sender, args) -> {
-                    executeEvento(sender, new String[0]);
+                    handleJoin(sender);
                 })
-                .withSubcommand(simpleSubcommand("sair", null, "sair"))
-                .withSubcommand(simpleSubcommand("assistir", "aeventos.spectator", "assistir"))
-                .withSubcommand(simpleSubcommand("camarote", "aeventos.spectator", "camarote"))
-                .withSubcommand(simpleSubcommand("parar", "aeventos.admin", "parar"))
-                .withSubcommand(simpleSubcommand("cancelar", "aeventos.admin", "cancelar"))
-                .withSubcommand(simpleSubcommand("reload", "aeventos.admin", "reload"))
-                .withSubcommand(simpleSubcommand("forcestart", "aeventos.admin", "forcestart"))
-                .withSubcommand(simpleSubcommand("ajuda", null, "ajuda"))
-                .withSubcommand(simpleSubcommand("help", null, "help"))
+                .withSubcommand(new CommandAPICommand("sair")
+                        .executes((sender, args) -> {
+                            handleLeave(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("assistir")
+                        .withPermission("aeventos.spectator")
+                        .executes((sender, args) -> {
+                            handleSpectate(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("camarote")
+                        .withPermission("aeventos.spectator")
+                        .executes((sender, args) -> {
+                            handleSpectate(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("parar")
+                        .withAliases("cancelar")
+                        .withPermission("aeventos.admin")
+                        .executes((sender, args) -> {
+                            handleStop(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("reload")
+                        .withPermission("aeventos.admin")
+                        .executes((sender, args) -> {
+                            handleReload(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("forcestart")
+                        .withPermission("aeventos.admin")
+                        .executes((sender, args) -> {
+                            handleForceStart(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("ajuda")
+                        .withAliases("help")
+                        .executes((sender, args) -> {
+                            handleHelp(sender);
+                        }))
                 .withSubcommand(iniciarSubcommand())
                 .withSubcommand(kickSubcommand())
                 .withSubcommand(criarConfigSubcommand())
                 .withSubcommand(setupSubcommand())
-                .withOptionalArguments(new GreedyStringArgument("payload").replaceSuggestions(ArgumentSuggestions.strings()))
-                .executes((sender, args) -> {
-                    executePayload(sender, (String) args.get("payload"));
-                })
+                .withSubcommand(new CommandAPICommand("entrar")
+                        .executes((sender, args) -> {
+                            handleChatEnter(sender);
+                        }))
+                .withSubcommand(new CommandAPICommand("apostar")
+                        .withArguments(new IntegerArgument("numero"))
+                        .executes((sender, args) -> {
+                            handleChatBet(sender, (Integer) args.get("numero"));
+                        }))
+                .withSubcommand(new CommandAPICommand("votar")
+                        .withArguments(new IntegerArgument("alternativa"))
+                        .executes((sender, args) -> {
+                            handleChatVote(sender, (Integer) args.get("alternativa"));
+                        }))
+                .withSubcommand(new CommandAPICommand("clicar")
+                        .withArguments(new IntegerArgument("linha"))
+                        .withArguments(new IntegerArgument("indice"))
+                        .executes((sender, args) -> {
+                            handleChatClick(sender, (Integer) args.get("linha"), (Integer) args.get("indice"));
+                        }))
                 .register();
 
         new CommandAPICommand("sair")
@@ -103,38 +156,22 @@ public class EventoCommand {
                 .register();
     }
 
-    private CommandAPICommand simpleSubcommand(String name, String permission, String... args) {
-        CommandAPICommand command = new CommandAPICommand(name)
-                .executes((sender, commandArgs) -> {
-                    executeEvento(sender, args);
-                });
-        if(permission != null) {
-            command.withPermission(permission);
-        }
-        return command;
-    }
-
     private CommandAPICommand iniciarSubcommand() {
         return new CommandAPICommand("iniciar")
                 .withPermission("aeventos.admin")
                 .withArguments(eventNameArgument("evento"))
                 .withOptionalArguments(new StringArgument("recompensa"))
                 .executes((sender, args) -> {
-                    String eventName = (String) args.get("evento");
-                    String reward = (String) args.get("recompensa");
-                    executeEvento(sender, reward == null
-                            ? new String[]{"iniciar", eventName}
-                            : new String[]{"iniciar", eventName, reward});
+                    handleStart(sender, (String) args.get("evento"), (String) args.get("recompensa"));
                 });
     }
 
     private CommandAPICommand kickSubcommand() {
         return new CommandAPICommand("kick")
                 .withPermission("aeventos.admin")
-                .withArguments(new StringArgument("jogador").replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                        Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList()))))
+                .withArguments(new PlayerArgument("jogador"))
                 .executes((sender, args) -> {
-                    executeEvento(sender, new String[]{"kick", (String) args.get("jogador")});
+                    handleKick(sender, (Player) args.get("jogador"));
                 });
     }
 
@@ -143,7 +180,7 @@ public class EventoCommand {
                 .withPermission("aeventos.admin")
                 .withArguments(new StringArgument("evento").replaceSuggestions(ArgumentSuggestions.stringCollection(info -> defaultEventConfigSuggestions())))
                 .executes((sender, args) -> {
-                    executeEvento(sender, new String[]{"criarconfig", (String) args.get("evento")});
+                    handleCreateConfig(sender, (String) args.get("evento"));
                 });
     }
 
@@ -151,36 +188,75 @@ public class EventoCommand {
         return new CommandAPICommand("setup")
                 .withPermission("aeventos.admin")
                 .executes((sender, args) -> {
-                    executeEvento(sender, new String[]{"setup"});
+                    handleSetupRoot(sender);
                 })
-                .withOptionalArguments(new StringArgument("arg").replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                        senderSetupSuggestions(info.sender()))))
-                .withOptionalArguments(new StringArgument("kit").replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
-                        setupKitSuggestions(info.sender()))))
+                .withSubcommand(new CommandAPICommand("editar")
+                        .withArguments(eventNameArgument("evento"))
+                        .executes((sender, args) -> {
+                            handleSetupEdit(sender, (String) args.get("evento"));
+                        }))
+                .withSubcommand(new CommandAPICommand("entrada")
+                        .executes((sender, args) -> {
+                            handleSetupLocation(sender, "Locations.Entrance", "");
+                        }))
+                .withSubcommand(new CommandAPICommand("saida")
+                        .executes((sender, args) -> {
+                            handleSetupLocation(sender, "Locations.Exit", "");
+                        }))
+                .withSubcommand(new CommandAPICommand("espera")
+                        .withAliases("fila", "lobby")
+                        .executes((sender, args) -> {
+                            handleSetupLocation(sender, "Locations.Lobby", "");
+                        }))
+                .withSubcommand(new CommandAPICommand("camarote")
+                        .withAliases("assistir")
+                        .executes((sender, args) -> {
+                            handleSetupLocation(sender, "Locations.Spectator", "");
+                        }))
+                .withSubcommand(new CommandAPICommand("pos")
+                        .executes((sender, args) -> {
+                            handleSetupPositionTool(sender);
+                        }))
+                .withSubcommand(setupPositionSubcommand("pos1", "Pos1"))
+                .withSubcommand(setupPositionSubcommand("pos2", "Pos2"))
+                .withSubcommand(setupPositionSubcommand("pos3", "Pos3"))
+                .withSubcommand(setupPositionSubcommand("pos4", "Pos4"))
+                .withSubcommand(setupKitSubcommand())
+                .withSubcommand(new CommandAPICommand("sair")
+                        .executes((sender, args) -> {
+                            handleSetupExit(sender);
+                        }));
+    }
+
+    private CommandAPICommand setupPositionSubcommand(String name, String position) {
+        return new CommandAPICommand(name)
                 .executes((sender, args) -> {
-                    String arg = (String) args.get("arg");
-                    String kit = (String) args.get("kit");
-                    if(arg == null) {
-                        executeEvento(sender, new String[]{"setup"});
-                    }else if(kit == null) {
-                        executeEvento(sender, new String[]{"setup", arg});
-                    }else {
-                        executeEvento(sender, new String[]{"setup", arg, kit});
-                    }
+                    handleSetupPosition(sender, position);
                 });
+    }
+
+    private CommandAPICommand setupKitSubcommand() {
+        return new CommandAPICommand("kit")
+                .withAliases("item", "itens")
+                .executes((sender, args) -> {
+                    handleSetupKit(sender, null);
+                })
+                .withSubcommand(new CommandAPICommand("normal")
+                        .executes((sender, args) -> {
+                            handleSetupKit(sender, "normal");
+                        }))
+                .withSubcommand(new CommandAPICommand("last")
+                        .executes((sender, args) -> {
+                            handleSetupKit(sender, "last");
+                        }))
+                .withSubcommand(new CommandAPICommand("lastfight")
+                        .executes((sender, args) -> {
+                            handleSetupKit(sender, "lastfight");
+                        }));
     }
 
     private Argument<String> eventNameArgument(String nodeName) {
         return new StringArgument(nodeName).replaceSuggestions(ArgumentSuggestions.stringCollection(info -> configuredEventNames()));
-    }
-
-    private void executePayload(CommandSender sender, String payload) {
-        String trimmed = payload == null ? "" : payload.trim();
-        if(trimmed.isEmpty()) {
-            executeEvento(sender, new String[0]);
-            return;
-        }
-        executeEvento(sender, trimmed.split("\\s+"));
     }
 
     private Collection<String> configuredEventNames() {
@@ -219,864 +295,578 @@ public class EventoCommand {
         return false;
     }
 
-    private Collection<String> senderSetupSuggestions(CommandSender sender) {
-        if(sender instanceof Player && setup.containsKey((Player) sender)) {
-            return SETUP_ARGUMENTS;
+    private void handleJoin(CommandSender sender) {
+        if(aEventos.getEventoManager().getEvento() == null) {
+            sendConfigMessage(sender, "Messages.No event");
+            return;
         }
-        return configuredEventNames();
-    }
 
-    private Collection<String> setupKitSuggestions(CommandSender sender) {
-        if(!(sender instanceof Player)) return Collections.emptyList();
+        Player p = requirePlayer(sender);
+        if(p == null) return;
 
-        YamlConfiguration settings = setup.get((Player) sender);
-        if(settings == null || !settings.isSet("Itens.Normal")) return Collections.emptyList();
-
-        return Arrays.asList("normal", "last", "lastfight");
-    }
-
-    private boolean executeEvento(CommandSender sender, String[] args) {
-
-            if(args.length == 0) {
-
-                // Se não está acontecendo um evento, mande um erro.
-                if(aEventos.getEventoManager().getEvento() == null) {
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-                    return true;
-                }
-
-                // Se tem um evento ocorrendo, então entre nele.
-
-                // Se o executor não é um player, mande um erro.
-                if (!(sender instanceof Player)) {
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-                    return true;
-                }
-                Player p = (Player) sender;
-
-                // Se o evento está fechado, retorne um erro.
-                if(!aEventos.getEventoManager().getEvento().isOpen()) {
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Closed").replace("&", "§")));
-                    return true;
-                }
-
-                // Se o jogador não tem a permissão para participar do evento, retorne um erro.
-                if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not allowed").replace("&", "§")));
-                    return true;
-                }
-
-                // Se o usuário já está no evento, retorne um erro.
-                if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already joined").replace("&", "§")));
-                    return true;
-                }
-
-                // Se o usuário já está no modo espectador, retorne um erro.
-                if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already spectator").replace("&", "§")));
-                    return true;
-                }
-
-
-                boolean inventoryBypassWorld = isInventoryBypassWorld(p);
-                boolean inventoryFull = Utils.isInventoryFull(p);
-
-                // Se o evento requer um inventário vazio, e o usuário possui itens no inventário, retorne um erro.
-                if(aEventos.getEventoManager().getEvento().requireEmptyInventory()) {
-
-                    if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
-                        InventorySerializer.serialize(p, aEventos.getEventoManager().getEvento().getIdentifier());
-                        inventoryFull = false;
-                    }else if(inventoryFull && inventoryBypassWorld) {
-                        aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
-                        inventoryFull = false;
-                    }else if(inventoryFull) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
-                        return true;
-                    }
-
-                }
-
-                // double verification, always check if player inventory is empty
-                if(inventoryFull) {
-                    if(inventoryBypassWorld) {
-                        aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
-                    }else {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
-                        return true;
-                    }
-                }
-
-                // Entre no evento.
-                aEventos.getEventoManager().getEvento().joinBungeecord(p);
-            }
-
-            if(args.length >= 1) {
-
-                if(args[0].equalsIgnoreCase("sair")) {
-
-                    // Se o executor não é um player, mande um erro.
-                    if (!(sender instanceof Player)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-                        return true;
-                    }
-                    Player p = (Player) sender;
-
-                    // Se não está acontecendo um evento, mande um erro.
-                    if(aEventos.getEventoManager().getEvento() == null) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o usuário não está no evento, retorne um erro.
-                    if(!aEventos.getEventoManager().getEvento().getPlayers().contains(p) && !aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not joined").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Saia do evento
-                    aEventos.getEventoManager().getEvento().leaveBungeecord(p);
-
-                }
-
-                else if(args[0].equalsIgnoreCase("assistir") || args[0].equalsIgnoreCase("camarote")) {
-
-                    // Se o executor não é um player, mande um erro.
-                    if (!(sender instanceof Player)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-                        return true;
-                    }
-                    Player p = (Player) sender;
-
-                    // Se não está acontecendo um evento, mande um erro.
-                    if(aEventos.getEventoManager().getEvento() == null) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o jogador não tem a permissão para assistir no modo espectador, retorne um erro.
-                    if(!p.hasPermission("aeventos.spectator")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o jogador não tem a permissão para participar do evento, retorne um erro.
-                    if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not allowed").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o modo espectador está desativado no evento, retorne um erro.
-                    if(!aEventos.getEventoManager().getEvento().isSpectatorAllowed()) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No spectator").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o usuário já está no evento, retorne um erro.
-                    if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already joined").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o usuário já está no modo espectador, retorne um erro.
-                    if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already spectator").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o usuário não está com o inventário vazio, retorne um erro.
-                    if(Utils.isInventoryFull(p)) {
-                        if(isInventoryBypassWorld(p)) {
-                            aEventos.getEventoManager().getEvento().saveSpectatorInventoryForRestore(p);
-                        }else {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
-                            return true;
-                        }
-                    }
-
-                    // Entre no modo espectador.
-                    aEventos.getEventoManager().getEvento().spectateBungeecord(p);
-
-                }
-
-                else if(args[0].equalsIgnoreCase("parar") || args[0].equalsIgnoreCase("cancelar")) {
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if(!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se não está acontecendo um evento, mande um erro.
-                    if(aEventos.getEventoManager().getEvento() == null && aEventos.getEventoChatManager().getEvento() == null) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Mande a mensagem de cancelamento e pare o evento.
-                    YamlConfiguration config;
-
-                    if(aEventos.getEventoManager().getEvento() != null) {
-                        config = aEventos.getEventoManager().getEvento().getConfig();
-                        aEventos.getEventoManager().getEvento().stop();
-
-                        if(aEventos.getInstance().getConfig().getBoolean("Bungeecord.Enabled") && config.getString("Locations.Server") != null){
-                            BungeecordHook.stopEvento("cancelled");
-                        }
-
-                    }else {
-                        config = aEventos.getEventoChatManager().getEvento().getConfig();
-                        aEventos.getEventoChatManager().getEvento().stop();
-                    }
-
-                    List<String> broadcast_messages = config.getStringList("Messages.Cancelled");
-                    SyncVelocity.sendStopSignal();
-
-                    List<String> formattedMessages = new ArrayList<>();
-                    for(String s : broadcast_messages) {
-                        formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                        org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                    }
-                    SyncVelocity.sendMessageVelocity(formattedMessages);
-
-                    return true;
-
-                }
-
-                else if(args[0].equalsIgnoreCase("reload")) {
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if(!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    aEventos.getInstance().reloadConfig();
-                    aEventos.updateTags();
-                    aEventos.getCacheManager().updateCache();
-                    InventoryManager.reload();
-
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Reloaded").replace("&", "§")));
-                    return true;
-
-                }
-                // Dois argumentos.
-
-                else if(args[0].equalsIgnoreCase("iniciar")) {
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if(!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se existe apenas um argumento, mande um erro.
-                    if(args.length == 1) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Missing arguments").replace("&", "§").replace("@args", "iniciar <evento>")));
-                        return true;
-                    }
-
-                    // Se já está acontecendo um evento, mande um erro.
-                    if(aEventos.getEventoManager().getEvento() != null || aEventos.getEventoChatManager().getEvento() != null) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already happening").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Tente obter o evento para ser iniciado. Se for inválido, mande um erro.
-                    if(!EventoConfigFile.exists(args[1].toLowerCase())) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Invalid event").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Inicie o evento.
-                    YamlConfiguration config = EventoConfigFile.get(args[1].toLowerCase());
-
-                    // Se existem três argumentos, então inicie o evento com o valor especificado.
-                    double reward = -1;
-                    if(args.length == 3) {
-                        reward = NumberFormatter.parseLetter(args[2]);
-                    }
-
-                    if(EventoType.isEventoChat(EventoType.getEventoType(config.getString("Evento.Type")))) {
-
-                        boolean started = aEventos.getEventoChatManager().startEvento(EventoType.getEventoType(config.getString("Evento.Type")), config, reward);
-                        if(!started) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Missing dependency").replace("&", "§").replace("@dependency", "Vault")));
-                        }
-
-                    }else {
-                        boolean started = aEventos.getEventoManager().startEvento(EventoType.getEventoType(config.getString("Evento.Type")), config, reward);
-                        if(!started) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not configurated").replace("&", "§").replace("@name", args[1].toLowerCase())));
-                        }
-                    }
-
-                    return true;
-
-                }else if(args[0].equalsIgnoreCase("forcestart")) {
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if (!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se não está acontecendo um evento, mande um erro.
-                    if(aEventos.getEventoManager().getEvento() == null) {
-
-                        // Se não estiver acontecendo um evento em chat no momento, retorne.
-                        if(aEventos.getEventoChatManager().getEvento() == null) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-                        }else {
-                            // Inicie o evento em chat.
-                            aEventos.getEventoChatManager().getEvento().forceStart();
-                        }
-                        return true;
-
-                    }
-
-                    // Se o evento está fechado, retorne um erro.
-                    if(!aEventos.getEventoManager().getEvento().isOpen()) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Closed").replace("&", "§")));
-                        return true;
-                    }
-
-
-                    // Force a inicialização do evento.
-                    aEventos.getEventoManager().getEvento().forceStart();
-
-                    return true;
-
-                }else if(args[0].equalsIgnoreCase("ajuda") || args[0].equalsIgnoreCase("help")) {
-
-                    // Se tiver a permissão de admin, então mande os comandos de admin.
-                    if(sender.hasPermission("aeventos.admin")) {
-                        List<String> broadcast_messages = aEventos.getInstance().getConfig().getStringList("Messages.DefaultAdmin");
-                        for(String s : broadcast_messages) {
-                            sender.sendMessage(TextColor.parse(s.replace("&", "§")));
-                        }
-                    }else {
-                        List<String> broadcast_messages = aEventos.getInstance().getConfig().getStringList("Messages.Default");
-                        for(String s : broadcast_messages) {
-                            sender.sendMessage(TextColor.parse(s.replace("&", "§")));
-                        }
-                    }
-
-                    return true;
-
-                }else if(args[0].equalsIgnoreCase("kick")) {
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if(!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se existe apenas um argumento, mande um erro.
-                    if(args.length == 1) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Missing arguments").replace("&", "§").replace("@args", "kick <jogador>")));
-                        return true;
-                    }
-
-                    // Se o jogador alvo não está online, retorne.
-                    Player target = Bukkit.getPlayerExact(args[1]);
-                    if(target == null) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Offline").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se não está acontecendo um evento, mande um erro.
-                    if(aEventos.getEventoManager().getEvento() == null) {
-
-                        // Se não estiver acontecendo um evento em chat no momento, retorne.
-                        if(aEventos.getEventoChatManager().getEvento() == null) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-                        }else {
-
-                            // Se o jogador não está no evento, retorne.
-                            if (!aEventos.getEventoChatManager().getEvento().getPlayers().contains(target)) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Player not joined").replace("&", "§")));
-                                return true;
-                            }
-
-                            // Expulse o jogador do evento.
-                            aEventos.getEventoChatManager().getEvento().leave(target);
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Player kicked").replace("&", "§")));
-                            target.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Kicked").replace("&", "§")));
-                            return true;
-
-                        }
-
-                    }else {
-
-                        // Se o jogador não está no evento, retorne.
-                        if (!aEventos.getEventoManager().getEvento().getPlayers().contains(target)) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Player not joined").replace("&", "§")));
-                            return true;
-                        }
-
-                        // Expulse o jogador do evento.
-                        aEventos.getEventoManager().getEvento().leave(target);
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Player kicked").replace("&", "§")));
-                        target.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Kicked").replace("&", "§")));
-
-                    }
-                    return true;
-
-                }else if(args[0].equalsIgnoreCase("criarconfig")) {
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if (!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se existe apenas um argumento, mande um erro.
-                    if (args.length == 1) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Missing arguments").replace("&", "§").replace("@args", "criarconfig <evento>")));
-                        return true;
-                    }
-
-                    // Se a resource não existir, mande um erro.
-                    if (aEventos.getInstance().getResource("eventos/" + args[1].toLowerCase() + ".yml") == null) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Invalid event").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o arquivo de configuração já existir, mande um erro.
-                    if (EventoConfigFile.exists(args[1].toLowerCase())) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Configuration already exists").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Crie o arquivo de configuração e atualize as tags.
-                    EventoConfigFile.create(args[1].toLowerCase());
-                    aEventos.updateTags();
-
-                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Configuration created").replace("&", "§").replace("@file", args[1].toLowerCase() + ".yml")));
-                    return true;
-
-                }else if(args[0].equalsIgnoreCase("setup")) {
-
-                    // Se o executor não é um player, mande um erro.
-                    if (!(sender instanceof Player)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-                        return true;
-                    }
-                    Player p = (Player) sender;
-
-                    // Se o usuário não tem a permissão, mande um erro.
-                    if(!sender.hasPermission("aeventos.admin")) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No permission").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se existe apenas um argumento, mande um erro.
-                    if(args.length == 1) {
-
-                        if(setup.containsKey(p)) {
-                            List<String> broadcast_messages = aEventos.getInstance().getConfig().getStringList("Messages.Setup");
-                            for(String s : broadcast_messages) {
-                                sender.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", setup.get(p).getString("Evento.Title"))));
-                            }
-                        }else {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Missing arguments").replace("@args", "setup <evento>").replace("&", "§")));
-                        }
-
-                        return true;
-                    }
-
-                    // Se o usuário já está configurando um evento, então verifique o argumento.
-                    if(setup.containsKey(p)) {
-
-                        YamlConfiguration settings = setup.get(p);
-
-                        if(args[1].equalsIgnoreCase("entrada")) {
-                            // Defina a entrada do evento para a localização do usuário.
-                            settings.set("Locations.Entrance.world", p.getLocation().getWorld().getName());
-                            settings.set("Locations.Entrance.x", p.getLocation().getX());
-                            settings.set("Locations.Entrance.y", p.getLocation().getY());
-                            settings.set("Locations.Entrance.z", p.getLocation().getZ());
-                            settings.set("Locations.Entrance.Yaw", p.getLocation().getYaw());
-                            settings.set("Locations.Entrance.Pitch", p.getLocation().getPitch());
-
-                            try {
-                                EventoConfigFile.save(settings);
-                                setup.replace(p, settings);
-                            } catch (IOException e) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                                e.printStackTrace();
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                            return true;
-                        }
-
-                        else if(args[1].equalsIgnoreCase("saida")) {
-                            // Defina a entrada do evento para a localização do usuário.
-                            settings.set("Locations.Exit.world", p.getLocation().getWorld().getName());
-                            settings.set("Locations.Exit.x", p.getLocation().getX());
-                            settings.set("Locations.Exit.y", p.getLocation().getY());
-                            settings.set("Locations.Exit.z", p.getLocation().getZ());
-                            settings.set("Locations.Exit.Yaw", p.getLocation().getYaw());
-                            settings.set("Locations.Exit.Pitch", p.getLocation().getPitch());
-
-                            try {
-                                EventoConfigFile.save(settings);
-                                setup.replace(p, settings);
-                            } catch (IOException e) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                                e.printStackTrace();
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                            return true;
-                        }
-
-                        else if(args[1].equalsIgnoreCase("espera") || args[1].equalsIgnoreCase("fila") || args[1].equalsIgnoreCase("lobby")) {
-                            // Defina a entrada do evento para a localização do usuário.
-                            settings.set("Locations.Lobby.world", p.getLocation().getWorld().getName());
-                            settings.set("Locations.Lobby.x", p.getLocation().getX());
-                            settings.set("Locations.Lobby.y", p.getLocation().getY());
-                            settings.set("Locations.Lobby.z", p.getLocation().getZ());
-                            settings.set("Locations.Lobby.Yaw", p.getLocation().getYaw());
-                            settings.set("Locations.Lobby.Pitch", p.getLocation().getPitch());
-
-                            try {
-                                EventoConfigFile.save(settings);
-                                setup.replace(p, settings);
-                            } catch (IOException e) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                                e.printStackTrace();
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                            return true;
-                        }
-
-                        else if(args[1].equalsIgnoreCase("camarote") || args[1].equalsIgnoreCase("assistir")) {
-                            // Defina a entrada do evento para a localização do usuário.
-                            settings.set("Locations.Spectator.world", p.getLocation().getWorld().getName());
-                            settings.set("Locations.Spectator.x", p.getLocation().getX());
-                            settings.set("Locations.Spectator.y", p.getLocation().getY());
-                            settings.set("Locations.Spectator.z", p.getLocation().getZ());
-                            settings.set("Locations.Spectator.Yaw", p.getLocation().getYaw());
-                            settings.set("Locations.Spectator.Pitch", p.getLocation().getPitch());
-
-                            try {
-                                EventoConfigFile.save(settings);
-                                setup.replace(p, settings);
-                            } catch (IOException e) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                                e.printStackTrace();
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                            return true;
-                        }
-
-                        else if(args[1].equalsIgnoreCase("pos")) {
-
-                            // Se o evento não possui as configurações de pos, retorne um erro.
-                            if(!setup.get(p).isSet("Locations.Pos1") && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not needed").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
-                                return true;
-                            }
-
-                            // De um machado para o jogador definir as posições.
-                            ItemStack axe = new ItemStack(Material.STONE_AXE, 1);
-                            ItemMeta meta = axe.getItemMeta();
-
-                            meta.setDisplayName("§6Machado de Posições");
-                            ArrayList<String> lore = new ArrayList<>();
-                            lore.add("§7* Clique esquerdo para definir a primeira posição.");
-                            lore.add("§7* Clique direito para definir a segunda posição.");
-                            meta.setLore(lore);
-
-                            axe.setItemMeta(meta);
-                            p.getInventory().addItem(axe);
-
-                            if(setup.get(p).isSet("Locations.Pos3") && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
-                                // De uma enxada para o jogador definir as posições.
-                                ItemStack hoe = new ItemStack(Material.STONE_HOE, 1);
-                                ItemMeta meta2 = hoe.getItemMeta();
-
-                                meta2.setDisplayName("§6Enxada de Posições");
-                                ArrayList<String> lore2 = new ArrayList<>();
-                                lore2.add("§7* Clique esquerdo para definir a terceira posição.");
-                                lore2.add("§7* Clique direito para definir a quarta posição.");
-                                meta2.setLore(lore2);
-
-                                hoe.setItemMeta(meta2);
-                                p.getInventory().addItem(hoe);
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Give axe").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
-                            return true;
-
-                        }
-
-                        else if(args[1].toLowerCase(Locale.ROOT).startsWith("pos")) {
-
-                            String position = "Pos" + args[1].toLowerCase(Locale.ROOT).replace("pos", "");
-
-                            // Se o evento não possui as configurações de pos, retorne um erro.
-                            if(!setup.get(p).isSet("Locations." + position) && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not needed").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
-                                return true;
-                            }
-
-                            settings.set("Locations." + position, "");
-                            settings.set("Locations." + position + ".world", p.getLocation().getWorld().getName());
-                            settings.set("Locations." + position + ".x", p.getLocation().getX());
-                            settings.set("Locations." + position + ".y", p.getLocation().getY());
-                            settings.set("Locations." + position + ".z", p.getLocation().getZ());
-                            settings.set("Locations." + position + ".Yaw", p.getLocation().getYaw());
-                            settings.set("Locations." + position + ".Pitch", p.getLocation().getPitch());
-
-                            try {
-                                EventoConfigFile.save(settings);
-                                setup.replace(p, settings);
-                            } catch (IOException e) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                                e.printStackTrace();
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", position + " ")));
-                            return true;
-
-                        }
-
-                        else if(args[1].equalsIgnoreCase("kit") || args[1].equalsIgnoreCase("item") || args[1].equalsIgnoreCase("itens")) {
-
-                            // Se o evento não possui itens, retorne.
-
-                            if(!setup.get(p).isSet("Itens")) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not needed kit").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
-                                return true;
-                            }
-
-                            if(args.length == 2) {
-                                if(setup.get(p).isSet("Itens.Normal")) {
-                                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Multiple kits").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
-                                    return true;
-                                }
-                            }
-
-
-                            if(args.length >= 3) {
-
-                                if(setup.get(p).isSet("Itens.Normal")) {
-
-                                    if(args[2].equalsIgnoreCase("normal")) {
-
-                                        // O serializer não aceita uma section vazia por algum motivo, então eu sou obrigado a definir algo temporário apenas para não ficar vazia.
-                                        settings.set("Itens.Normal.Armor.Helmet", "");
-                                        settings.set("Itens.Normal.Armor.Helmet.a", "shaark");
-                                        settings.set("Itens.Normal.Armor.Chestplate", "");
-                                        settings.set("Itens.Normal.Armor.Chestplate.a", "shaark");
-                                        settings.set("Itens.Normal.Armor.Leggings", "");
-                                        settings.set("Itens.Normal.Armor.Leggings.a", "shaark");
-                                        settings.set("Itens.Normal.Armor.Boots", "");
-                                        settings.set("Itens.Normal.Armor.Boots.a", "shaark");
-
-                                        if(p.getInventory().getHelmet() != null) XItemStack.serialize(p.getInventory().getHelmet(), settings.getConfigurationSection("Itens.Normal.Armor.Helmet"));
-                                        if(p.getInventory().getChestplate() != null) XItemStack.serialize(p.getInventory().getChestplate(), settings.getConfigurationSection("Itens.Normal.Armor.Chestplate"));
-                                        if(p.getInventory().getLeggings() != null) XItemStack.serialize(p.getInventory().getLeggings(), settings.getConfigurationSection("Itens.Normal.Armor.Leggings"));
-                                        if(p.getInventory().getBoots() != null) XItemStack.serialize(p.getInventory().getBoots(), settings.getConfigurationSection("Itens.Normal.Armor.Boots"));
-
-                                        settings.set("Itens.Normal.Armor.Helmet.a", null);
-                                        settings.set("Itens.Normal.Armor.Chestplate.a", null);
-                                        settings.set("Itens.Normal.Armor.Leggings.a", null);
-                                        settings.set("Itens.Normal.Armor.Boots.a", null);
-
-                                        settings.set("Itens.Normal.Armor.Inventory", "");
-
-                                        for(int i = 0; i < 36; i++) {
-                                            if(p.getInventory().getItem(i) == null) continue;
-                                            settings.set("Itens.Normal.Inventory." + i + ".a", "shaark");
-                                            XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection("Itens.Normal.Inventory." + i));
-                                            settings.set("Itens.Normal.Inventory." + i + ".a", null);
-                                        }
-
-                                    }
-
-                                    if(args[2].equalsIgnoreCase("last") || args[2].equalsIgnoreCase("lastfight")) {
-
-                                        // O serializer não aceita uma section vazia por algum motivo, então eu sou obrigado a definir algo temporário apenas para não ficar vazia.
-                                        settings.set("Itens.Last fight.Armor.Helmet", "");
-                                        settings.set("Itens.Last fight.Armor.Helmet.a", "shaark");
-                                        settings.set("Itens.Last fight.Armor.Chestplate", "");
-                                        settings.set("Itens.Last fight.Armor.Chestplate.a", "shaark");
-                                        settings.set("Itens.Last fight.Armor.Leggings", "");
-                                        settings.set("Itens.Last fight.Armor.Leggings.a", "shaark");
-                                        settings.set("Itens.Last fight.Armor.Boots", "");
-                                        settings.set("Itens.Last fight.Armor.Boots.a", "shaark");
-
-                                        if(p.getInventory().getHelmet() != null) XItemStack.serialize(p.getInventory().getHelmet(), settings.getConfigurationSection("Itens.Last fight.Armor.Helmet"));
-                                        if(p.getInventory().getChestplate() != null) XItemStack.serialize(p.getInventory().getChestplate(), settings.getConfigurationSection("Itens.Last fight.Armor.Chestplate"));
-                                        if(p.getInventory().getLeggings() != null) XItemStack.serialize(p.getInventory().getLeggings(), settings.getConfigurationSection("Itens.Last fight.Armor.Leggings"));
-                                        if(p.getInventory().getBoots() != null) XItemStack.serialize(p.getInventory().getBoots(), settings.getConfigurationSection("Itens.Last fight.Armor.Boots"));
-
-                                        settings.set("Itens.Last fight.Armor.Helmet.a", null);
-                                        settings.set("Itens.Last fight.Armor.Chestplate.a", null);
-                                        settings.set("Itens.Last fight.Armor.Leggings.a", null);
-                                        settings.set("Itens.Last fight.Armor.Boots.a", null);
-
-                                        settings.set("Itens.Last fight.Armor.Inventory", "");
-
-                                        for(int i = 0; i < 36; i++) {
-                                            if(p.getInventory().getItem(i) == null) continue;
-                                            settings.set("Itens.Last fight.Inventory." + i + ".a", "shaark");
-                                            XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection("Itens.Last fight.Inventory." + i));
-                                            settings.set("Itens.Last fight.Inventory." + i + ".a", null);
-                                        }
-
-                                    }
-
-                                }
-
-                            }else {
-
-                                // Se o evento não for de times, então salve a armadura.
-                                switch(EventoType.getEventoType(settings.getString("Evento.Type"))) {
-                                    case PAINTBALL: case HUNTER: case NEXUS:
-                                        break;
-                                    default:
-                                        // O serializer não aceita uma section vazia por algum motivo, então eu sou obrigado a definir algo temporário apenas para não ficar vazia.
-                                        settings.set("Itens.Helmet", "");
-                                        settings.set("Itens.Helmet.a", "shaark");
-                                        settings.set("Itens.Chestplate", "");
-                                        settings.set("Itens.Chestplate.a", "shaark");
-                                        settings.set("Itens.Leggings", "");
-                                        settings.set("Itens.Leggings.a", "shaark");
-                                        settings.set("Itens.Boots", "");
-                                        settings.set("Itens.Boots.a", "shaark");
-
-                                        if(p.getInventory().getHelmet() != null) XItemStack.serialize(p.getInventory().getHelmet(), settings.getConfigurationSection("Itens.Helmet"));
-                                        if(p.getInventory().getChestplate() != null) XItemStack.serialize(p.getInventory().getChestplate(), settings.getConfigurationSection("Itens.Chestplate"));
-                                        if(p.getInventory().getLeggings() != null) XItemStack.serialize(p.getInventory().getLeggings(), settings.getConfigurationSection("Itens.Leggings"));
-                                        if(p.getInventory().getBoots() != null) XItemStack.serialize(p.getInventory().getBoots(), settings.getConfigurationSection("Itens.Boots"));
-
-                                        settings.set("Itens.Helmet.a", null);
-                                        settings.set("Itens.Chestplate.a", null);
-                                        settings.set("Itens.Leggings.a", null);
-                                        settings.set("Itens.Boots.a", null);
-
-                                        break;
-
-                                }
-
-                                settings.set("Itens.Inventory", "");
-
-                                for(int i = 0; i < 36; i++) {
-                                    if(p.getInventory().getItem(i) == null) continue;
-                                    settings.set("Itens.Inventory." + i + ".a", "shaark");
-                                    XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection("Itens.Inventory." + i));
-                                    settings.set("Itens.Inventory." + i + ".a", null);
-                                }
-
-                            }
-
-                            try {
-                                EventoConfigFile.save(settings);
-                                setup.replace(p, settings);
-                            } catch (IOException e) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Error").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "")));
-                                e.printStackTrace();
-                            }
-
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Saved kit").replace("&", "§").replace("@name", settings.getString("Evento.Title")).replace("@pos", "pos4 ")));
-                            return true;
-                            
-                        }
-
-                        else if(args[1].equalsIgnoreCase("sair")) {
-                            // Remova o usuário da lista de setup.
-                            setup.remove(p);
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Exit setup").replace("&", "§").replace("@name", settings.getString("Evento.Title"))));
-                            return true;
-                        }
-
-                        else {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Unknown argument").replace("&", "§")));
-                            return true;
-                        }
-
-                    }else {
-                        // Se não, tente achar o evento e adicione o usuário á lista. Se for inválido, mande um erro.
-                        if(!EventoConfigFile.exists(args[1].toLowerCase())) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Invalid event").replace("&", "§")));
-                            return true;
-                        }
-
-                        // Obtenha a configuração do evento, adicione o usuário a lista e mostre a mensagem com os comandos.
-                        YamlConfiguration config = EventoConfigFile.get(args[1].toLowerCase());
-                        setup.put(p, config);
-
-                        List<String> broadcast_messages = aEventos.getInstance().getConfig().getStringList("Messages.Setup");
-                        for(String s : broadcast_messages) {
-                            sender.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                        }
-
-                        return true;
-                    }
-                }
-
-                else {
-
-                    if(aEventos.getEventoChatManager().getEvento() != null) {
-
-                        if (!(sender instanceof Player)) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-                            return true;
-                        }
-
-                        Player p = (Player) sender;
-
-                        // Se o jogador não tem a permissão para participar do evento, retorne um erro.
-                        if(!p.hasPermission(aEventos.getEventoChatManager().getEvento().getPermission())) {
-                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not allowed").replace("&", "§")));
-                            return true;
-                        }
-
-                        aEventos.getEventoChatManager().getEvento().parseCommand(p, args);
-
-                    }else {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Unknown command").replace("&", "§")));
-                    }
-                    return true;
-                }
-
-            }
-
-        return true;
-    }
-
-    private boolean handleLeave(CommandSender sender) {
-        if (!(sender instanceof Player)) {
-            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-            return true;
+        if(!aEventos.getEventoManager().getEvento().isOpen()) {
+            sendConfigMessage(sender, "Messages.Closed");
+            return;
         }
-        Player p = (Player) sender;
+
+        if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
+            sendConfigMessage(sender, "Messages.Not allowed");
+            return;
+        }
+
+        if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
+            sendConfigMessage(sender, "Messages.Already joined");
+            return;
+        }
+
+        if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
+            sendConfigMessage(sender, "Messages.Already spectator");
+            return;
+        }
+
+        boolean inventoryBypassWorld = isInventoryBypassWorld(p);
+        boolean inventoryFull = Utils.isInventoryFull(p);
+
+        if(aEventos.getEventoManager().getEvento().requireEmptyInventory()) {
+            if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
+                InventorySerializer.serialize(p, aEventos.getEventoManager().getEvento().getIdentifier());
+                inventoryFull = false;
+            }else if(inventoryFull && inventoryBypassWorld) {
+                aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
+                inventoryFull = false;
+            }else if(inventoryFull) {
+                sendConfigMessage(sender, "Messages.Empty inventory");
+                return;
+            }
+        }
+
+        if(inventoryFull) {
+            if(inventoryBypassWorld) {
+                aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
+            }else {
+                sendConfigMessage(sender, "Messages.Empty inventory");
+                return;
+            }
+        }
+
+        aEventos.getEventoManager().getEvento().joinBungeecord(p);
+    }
+
+    private void handleLeave(CommandSender sender) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
 
         if(aEventos.getEventoManager().getEvento() == null) {
-            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
-            return true;
+            sendConfigMessage(sender, "Messages.No event");
+            return;
         }
 
         if(!aEventos.getEventoManager().getEvento().getPlayers().contains(p) && !aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
-            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not joined").replace("&", "§")));
-            return true;
+            sendConfigMessage(sender, "Messages.Not joined");
+            return;
         }
 
         aEventos.getEventoManager().getEvento().leaveBungeecord(p);
-        return true;
+    }
+
+    private void handleSpectate(CommandSender sender) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        if(aEventos.getEventoManager().getEvento() == null) {
+            sendConfigMessage(sender, "Messages.No event");
+            return;
+        }
+
+        if(!p.hasPermission("aeventos.spectator")) {
+            sendConfigMessage(sender, "Messages.No permission");
+            return;
+        }
+
+        if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
+            sendConfigMessage(sender, "Messages.Not allowed");
+            return;
+        }
+
+        if(!aEventos.getEventoManager().getEvento().isSpectatorAllowed()) {
+            sendConfigMessage(sender, "Messages.No spectator");
+            return;
+        }
+
+        if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
+            sendConfigMessage(sender, "Messages.Already joined");
+            return;
+        }
+
+        if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
+            sendConfigMessage(sender, "Messages.Already spectator");
+            return;
+        }
+
+        if(Utils.isInventoryFull(p)) {
+            if(isInventoryBypassWorld(p)) {
+                aEventos.getEventoManager().getEvento().saveSpectatorInventoryForRestore(p);
+            }else {
+                sendConfigMessage(sender, "Messages.Empty inventory");
+                return;
+            }
+        }
+
+        aEventos.getEventoManager().getEvento().spectateBungeecord(p);
+    }
+
+    private void handleStop(CommandSender sender) {
+        if(aEventos.getEventoManager().getEvento() == null && aEventos.getEventoChatManager().getEvento() == null) {
+            sendConfigMessage(sender, "Messages.No event");
+            return;
+        }
+
+        YamlConfiguration config;
+
+        if(aEventos.getEventoManager().getEvento() != null) {
+            config = aEventos.getEventoManager().getEvento().getConfig();
+            aEventos.getEventoManager().getEvento().stop();
+
+            if(aEventos.getInstance().getConfig().getBoolean("Bungeecord.Enabled") && config.getString("Locations.Server") != null){
+                BungeecordHook.stopEvento("cancelled");
+            }
+        }else {
+            config = aEventos.getEventoChatManager().getEvento().getConfig();
+            aEventos.getEventoChatManager().getEvento().stop();
+        }
+
+        EventPlaceholderState.clearCalls();
+        SyncVelocity.sendStopSignal();
+        GlobalBroadcastPublisher.broadcast(config, "Messages.Cancelled", GlobalBroadcastPublisher.placeholders(
+                "@name", config.getString("Evento.Title")));
+    }
+
+    private void handleReload(CommandSender sender) {
+        aEventos.getInstance().reloadConfig();
+        aEventos.updateTags();
+        aEventos.getCacheManager().updateCache();
+        InventoryManager.reload();
+
+        sendConfigMessage(sender, "Messages.Reloaded");
+    }
+
+    private void handleStart(CommandSender sender, String eventName, String rewardText) {
+        String eventKey = eventName.toLowerCase(Locale.ROOT);
+
+        if(aEventos.getEventoManager().getEvento() != null || aEventos.getEventoChatManager().getEvento() != null) {
+            sendConfigMessage(sender, "Messages.Already happening");
+            return;
+        }
+
+        if(!EventoConfigFile.exists(eventKey)) {
+            sendConfigMessage(sender, "Messages.Invalid event");
+            return;
+        }
+
+        YamlConfiguration config = EventoConfigFile.get(eventKey);
+        double reward = rewardText == null ? -1 : NumberFormatter.parseLetter(rewardText);
+        EventoType type = EventoType.getEventoType(config.getString("Evento.Type"));
+
+        if(EventoType.isEventoChat(type)) {
+            boolean started = aEventos.getEventoChatManager().startEvento(type, config, reward);
+            if(!started) {
+                sendConfigMessage(sender, "Messages.Missing dependency", "@dependency", "Vault");
+            }
+            return;
+        }
+
+        boolean started = aEventos.getEventoManager().startEvento(type, config, reward);
+        if(!started) {
+            sendConfigMessage(sender, "Messages.Not configurated", "@name", eventKey);
+        }
+    }
+
+    private void handleForceStart(CommandSender sender) {
+        if(aEventos.getEventoManager().getEvento() == null) {
+            if(aEventos.getEventoChatManager().getEvento() == null) {
+                sendConfigMessage(sender, "Messages.No event");
+            }else {
+                aEventos.getEventoChatManager().getEvento().forceStart();
+            }
+            return;
+        }
+
+        if(!aEventos.getEventoManager().getEvento().isOpen()) {
+            sendConfigMessage(sender, "Messages.Closed");
+            return;
+        }
+
+        aEventos.getEventoManager().getEvento().forceStart();
+    }
+
+    private void handleHelp(CommandSender sender) {
+        String path = sender.hasPermission("aeventos.admin") ? "Messages.DefaultAdmin" : "Messages.Default";
+        for(String s : aEventos.getInstance().getConfig().getStringList(path)) {
+            sender.sendMessage(TextColor.parse(s.replace("&", "\u00A7")));
+        }
+    }
+
+    private void handleKick(CommandSender sender, Player target) {
+        if(target == null) {
+            sendConfigMessage(sender, "Messages.Offline");
+            return;
+        }
+
+        if(aEventos.getEventoManager().getEvento() == null) {
+            if(aEventos.getEventoChatManager().getEvento() == null) {
+                sendConfigMessage(sender, "Messages.No event");
+                return;
+            }
+
+            List<Player> players = aEventos.getEventoChatManager().getEvento().getPlayers();
+            if(players == null || !players.contains(target)) {
+                sendConfigMessage(sender, "Messages.Player not joined");
+                return;
+            }
+
+            aEventos.getEventoChatManager().getEvento().leave(target);
+            sendConfigMessage(sender, "Messages.Player kicked");
+            sendConfigMessage(target, "Messages.Kicked");
+            return;
+        }
+
+        if(!aEventos.getEventoManager().getEvento().getPlayers().contains(target)) {
+            sendConfigMessage(sender, "Messages.Player not joined");
+            return;
+        }
+
+        aEventos.getEventoManager().getEvento().leave(target);
+        sendConfigMessage(sender, "Messages.Player kicked");
+        sendConfigMessage(target, "Messages.Kicked");
+    }
+
+    private void handleCreateConfig(CommandSender sender, String eventName) {
+        String eventKey = eventName.toLowerCase(Locale.ROOT);
+
+        if(!hasDefaultEventResource(eventKey)) {
+            sendConfigMessage(sender, "Messages.Invalid event");
+            return;
+        }
+
+        if(EventoConfigFile.exists(eventKey)) {
+            sendConfigMessage(sender, "Messages.Configuration already exists");
+            return;
+        }
+
+        EventoConfigFile.create(eventKey);
+        aEventos.updateTags();
+
+        sendConfigMessage(sender, "Messages.Configuration created", "@file", eventKey + ".yml");
+    }
+
+    private void handleSetupRoot(CommandSender sender) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        if(setup.containsKey(p)) {
+            showSetupHelp(sender, setup.get(p));
+        }else {
+            sendConfigMessage(sender, "Messages.Missing arguments", "@args", "setup editar <evento>");
+        }
+    }
+
+    private void handleSetupEdit(CommandSender sender, String eventName) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        String eventKey = eventName.toLowerCase(Locale.ROOT);
+        if(!EventoConfigFile.exists(eventKey)) {
+            sendConfigMessage(sender, "Messages.Invalid event");
+            return;
+        }
+
+        YamlConfiguration config = EventoConfigFile.get(eventKey);
+        setup.put(p, config);
+        showSetupHelp(sender, config);
+    }
+
+    private void handleSetupLocation(CommandSender sender, String path, String pos) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        YamlConfiguration settings = requireSetup(sender, p);
+        if(settings == null) return;
+
+        settings.set(path + ".world", p.getLocation().getWorld().getName());
+        settings.set(path + ".x", p.getLocation().getX());
+        settings.set(path + ".y", p.getLocation().getY());
+        settings.set(path + ".z", p.getLocation().getZ());
+        settings.set(path + ".Yaw", p.getLocation().getYaw());
+        settings.set(path + ".Pitch", p.getLocation().getPitch());
+
+        saveSetup(sender, p, settings);
+        sendConfigMessage(sender, "Messages.Saved", "@name", settings.getString("Evento.Title"), "@pos", pos);
+    }
+
+    private void handleSetupPositionTool(CommandSender sender) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        YamlConfiguration settings = requireSetup(sender, p);
+        if(settings == null) return;
+
+        if(!settings.isSet("Locations.Pos1") && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
+            sendConfigMessage(sender, "Messages.Not needed", "@name", settings.getString("Evento.Title"));
+            return;
+        }
+
+        ItemStack axe = new ItemStack(Material.STONE_AXE, 1);
+        ItemMeta meta = axe.getItemMeta();
+        meta.setDisplayName("\u00A76Machado de Posi\u00E7\u00F5es");
+        ArrayList<String> lore = new ArrayList<>();
+        lore.add("\u00A77* Clique esquerdo para definir a primeira posi\u00E7\u00E3o.");
+        lore.add("\u00A77* Clique direito para definir a segunda posi\u00E7\u00E3o.");
+        meta.setLore(lore);
+        axe.setItemMeta(meta);
+        p.getInventory().addItem(axe);
+
+        if(settings.isSet("Locations.Pos3") && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
+            ItemStack hoe = new ItemStack(Material.STONE_HOE, 1);
+            ItemMeta meta2 = hoe.getItemMeta();
+            meta2.setDisplayName("\u00A76Enxada de Posi\u00E7\u00F5es");
+            ArrayList<String> lore2 = new ArrayList<>();
+            lore2.add("\u00A77* Clique esquerdo para definir a terceira posi\u00E7\u00E3o.");
+            lore2.add("\u00A77* Clique direito para definir a quarta posi\u00E7\u00E3o.");
+            meta2.setLore(lore2);
+            hoe.setItemMeta(meta2);
+            p.getInventory().addItem(hoe);
+        }
+
+        sendConfigMessage(sender, "Messages.Give axe", "@name", settings.getString("Evento.Title"));
+    }
+
+    private void handleSetupPosition(CommandSender sender, String position) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        YamlConfiguration settings = requireSetup(sender, p);
+        if(settings == null) return;
+
+        if(!settings.isSet("Locations." + position) && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
+            sendConfigMessage(sender, "Messages.Not needed", "@name", settings.getString("Evento.Title"));
+            return;
+        }
+
+        settings.set("Locations." + position, "");
+        settings.set("Locations." + position + ".world", p.getLocation().getWorld().getName());
+        settings.set("Locations." + position + ".x", p.getLocation().getX());
+        settings.set("Locations." + position + ".y", p.getLocation().getY());
+        settings.set("Locations." + position + ".z", p.getLocation().getZ());
+        settings.set("Locations." + position + ".Yaw", p.getLocation().getYaw());
+        settings.set("Locations." + position + ".Pitch", p.getLocation().getPitch());
+
+        saveSetup(sender, p, settings);
+        sendConfigMessage(sender, "Messages.Saved", "@name", settings.getString("Evento.Title"), "@pos", position + " ");
+    }
+
+    private void handleSetupKit(CommandSender sender, String kitType) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        YamlConfiguration settings = requireSetup(sender, p);
+        if(settings == null) return;
+
+        if(!settings.isSet("Itens")) {
+            sendConfigMessage(sender, "Messages.Not needed kit", "@name", settings.getString("Evento.Title"));
+            return;
+        }
+
+        if(kitType == null && settings.isSet("Itens.Normal")) {
+            sendConfigMessage(sender, "Messages.Multiple kits", "@name", settings.getString("Evento.Title"));
+            return;
+        }
+
+        if(kitType != null && settings.isSet("Itens.Normal")) {
+            if(kitType.equalsIgnoreCase("normal")) {
+                saveInventory(p, settings, "Itens.Normal.Armor", "Itens.Normal.Inventory");
+            }else if(kitType.equalsIgnoreCase("last") || kitType.equalsIgnoreCase("lastfight")) {
+                saveInventory(p, settings, "Itens.Last fight.Armor", "Itens.Last fight.Inventory");
+            }else {
+                sendConfigMessage(sender, "Messages.Unknown argument");
+                return;
+            }
+        }else {
+            switch(EventoType.getEventoType(settings.getString("Evento.Type"))) {
+                case PAINTBALL: case HUNTER: case NEXUS:
+                    break;
+                default:
+                    saveArmor(p, settings, "Itens");
+                    break;
+            }
+
+            settings.set("Itens.Inventory", "");
+            for(int i = 0; i < 36; i++) {
+                if(p.getInventory().getItem(i) == null) continue;
+                settings.set("Itens.Inventory." + i + ".a", "shaark");
+                XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection("Itens.Inventory." + i));
+                settings.set("Itens.Inventory." + i + ".a", null);
+            }
+        }
+
+        saveSetup(sender, p, settings);
+        sendConfigMessage(sender, "Messages.Saved kit", "@name", settings.getString("Evento.Title"), "@pos", "pos4 ");
+    }
+
+    private void handleSetupExit(CommandSender sender) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        YamlConfiguration settings = requireSetup(sender, p);
+        if(settings == null) return;
+
+        setup.remove(p);
+        sendConfigMessage(sender, "Messages.Exit setup", "@name", settings.getString("Evento.Title"));
+    }
+
+    private void handleChatEnter(CommandSender sender) {
+        Player p = requireChatPlayer(sender);
+        if(p == null) return;
+
+        EventoChat evento = aEventos.getEventoChatManager().getEvento();
+        if(evento instanceof Bolao) {
+            ((Bolao) evento).enter(p);
+        }else if(evento instanceof Sorteio) {
+            ((Sorteio) evento).enter(p);
+        }else {
+            sendConfigMessage(sender, "Messages.Unknown command");
+        }
+    }
+
+    private void handleChatBet(CommandSender sender, int number) {
+        Player p = requireChatPlayer(sender);
+        if(p == null) return;
+
+        EventoChat evento = aEventos.getEventoChatManager().getEvento();
+        if(evento instanceof Loteria) {
+            ((Loteria) evento).bet(p, number);
+        }else {
+            sendConfigMessage(sender, "Messages.Unknown command");
+        }
+    }
+
+    private void handleChatVote(CommandSender sender, int alternative) {
+        Player p = requireChatPlayer(sender);
+        if(p == null) return;
+
+        EventoChat evento = aEventos.getEventoChatManager().getEvento();
+        if(evento instanceof Votacao) {
+            ((Votacao) evento).vote(p, alternative);
+        }else {
+            sendConfigMessage(sender, "Messages.Unknown command");
+        }
+    }
+
+    private void handleChatClick(CommandSender sender, int line, int index) {
+        Player p = requireChatPlayer(sender);
+        if(p == null) return;
+
+        EventoChat evento = aEventos.getEventoChatManager().getEvento();
+        if(evento instanceof FastClick) {
+            ((FastClick) evento).click(p, line, index);
+        }else {
+            sendConfigMessage(sender, "Messages.Unknown command");
+        }
+    }
+
+    private Player requirePlayer(CommandSender sender) {
+        if(!(sender instanceof Player)) {
+            sendConfigMessage(sender, "Messages.Console");
+            return null;
+        }
+        return (Player) sender;
+    }
+
+    private Player requireChatPlayer(CommandSender sender) {
+        if(aEventos.getEventoChatManager().getEvento() == null) {
+            sendConfigMessage(sender, "Messages.Unknown command");
+            return null;
+        }
+
+        Player p = requirePlayer(sender);
+        if(p == null) return null;
+
+        if(!p.hasPermission(aEventos.getEventoChatManager().getEvento().getPermission())) {
+            sendConfigMessage(sender, "Messages.Not allowed");
+            return null;
+        }
+
+        return p;
+    }
+
+    private YamlConfiguration requireSetup(CommandSender sender, Player p) {
+        YamlConfiguration settings = setup.get(p);
+        if(settings == null) {
+            sendConfigMessage(sender, "Messages.Missing arguments", "@args", "setup editar <evento>");
+        }
+        return settings;
+    }
+
+    private void showSetupHelp(CommandSender sender, YamlConfiguration config) {
+        for(String s : aEventos.getInstance().getConfig().getStringList("Messages.Setup")) {
+            sender.sendMessage(TextColor.parse(s.replace("&", "\u00A7").replace("@name", config.getString("Evento.Title"))));
+        }
+    }
+
+    private void saveSetup(CommandSender sender, Player p, YamlConfiguration settings) {
+        try {
+            EventoConfigFile.save(settings);
+            setup.replace(p, settings);
+        } catch (IOException e) {
+            sendConfigMessage(sender, "Messages.Error", "@name", settings.getString("Evento.Title"), "@pos", "");
+            e.printStackTrace();
+        }
+    }
+
+    private void saveInventory(Player p, YamlConfiguration settings, String armorPath, String inventoryPath) {
+        saveArmor(p, settings, armorPath);
+        settings.set(inventoryPath, "");
+
+        for(int i = 0; i < 36; i++) {
+            if(p.getInventory().getItem(i) == null) continue;
+            settings.set(inventoryPath + "." + i + ".a", "shaark");
+            XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection(inventoryPath + "." + i));
+            settings.set(inventoryPath + "." + i + ".a", null);
+        }
+    }
+
+    private void saveArmor(Player p, YamlConfiguration settings, String armorPath) {
+        settings.set(armorPath + ".Helmet", "");
+        settings.set(armorPath + ".Helmet.a", "shaark");
+        settings.set(armorPath + ".Chestplate", "");
+        settings.set(armorPath + ".Chestplate.a", "shaark");
+        settings.set(armorPath + ".Leggings", "");
+        settings.set(armorPath + ".Leggings.a", "shaark");
+        settings.set(armorPath + ".Boots", "");
+        settings.set(armorPath + ".Boots.a", "shaark");
+
+        if(p.getInventory().getHelmet() != null) XItemStack.serialize(p.getInventory().getHelmet(), settings.getConfigurationSection(armorPath + ".Helmet"));
+        if(p.getInventory().getChestplate() != null) XItemStack.serialize(p.getInventory().getChestplate(), settings.getConfigurationSection(armorPath + ".Chestplate"));
+        if(p.getInventory().getLeggings() != null) XItemStack.serialize(p.getInventory().getLeggings(), settings.getConfigurationSection(armorPath + ".Leggings"));
+        if(p.getInventory().getBoots() != null) XItemStack.serialize(p.getInventory().getBoots(), settings.getConfigurationSection(armorPath + ".Boots"));
+
+        settings.set(armorPath + ".Helmet.a", null);
+        settings.set(armorPath + ".Chestplate.a", null);
+        settings.set(armorPath + ".Leggings.a", null);
+        settings.set(armorPath + ".Boots.a", null);
+    }
+
+    private void sendConfigMessage(CommandSender sender, String path, String... placeholders) {
+        String message = aEventos.getInstance().getConfig().getString(path);
+        if(message == null) return;
+
+        for(int i = 0; i + 1 < placeholders.length; i += 2) {
+            message = message.replace(placeholders[i], placeholders[i + 1] == null ? "" : placeholders[i + 1]);
+        }
+
+        sender.sendMessage(TextColor.parse(message.replace("&", "\u00A7")));
     }
 
     public static Map<Player, YamlConfiguration> getSetupList() {
         return setup;
     }
-
 }

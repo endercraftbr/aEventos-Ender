@@ -27,13 +27,11 @@
 
 package com.ars3ne.eventos.listeners.eventos;
 
-import com.ars3ne.eventos.aEventos;
-import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.eventos.Semaforo;
 import com.ars3ne.eventos.utils.TextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -42,6 +40,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.List;
 
@@ -72,6 +71,9 @@ public class SemaforoListener implements Listener {
                 for(int i = 1; i < 4; i++) {
                     if(!sign.getLine(i).equals(victory.get(i).replace("&", "§"))) return;
                 }
+                e.setCancelled(true);
+                e.setUseInteractedBlock(Event.Result.DENY);
+                e.setUseItemInHand(Event.Result.DENY);
                 evento.winner(e.getPlayer());
 
             }
@@ -85,16 +87,20 @@ public class SemaforoListener implements Listener {
         if(evento == null) return;
         if (!evento.getPlayers().contains(e.getPlayer())) return;
         if(evento.canWalk()) return;
+        if(e instanceof PlayerTeleportEvent) return;
 
-        if (!e.hasChangedBlock()) return;
-        
-        // Remova o jogador do evento.
-        e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-        evento.eliminateToSpectator(e.getPlayer());
-        evento.notifyLeave(e.getPlayer());
-        PlayerLoseEvent lose = new PlayerLoseEvent(e.getPlayer(), evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
-        Bukkit.getPluginManager().callEvent(lose);
+        if (!hasMoved(e)) return;
 
+        e.setTo(e.getFrom());
+        e.getPlayer().sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Back to start", " &8» <red>Voce se mexeu e voltou para o inicio.").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+        evento.resetToStart(e.getPlayer());
+
+    }
+
+    private boolean hasMoved(PlayerMoveEvent e) {
+        if(e.getTo() == null) return false;
+        if(e.getFrom().getWorld() != e.getTo().getWorld()) return true;
+        return e.getFrom().distanceSquared(e.getTo()) > MIN_MOVEMENT_DISTANCE_SQUARED;
     }
 
     @EventHandler

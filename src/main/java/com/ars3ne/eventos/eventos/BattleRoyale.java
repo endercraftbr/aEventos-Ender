@@ -271,10 +271,7 @@ public class BattleRoyale extends Evento {
         this.ended = true;
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", p.getName(), "@name", config.getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);

@@ -61,10 +61,7 @@ public class Sorteio extends EventoChat {
         // Se ninguém apostou no bolão, então encerre o evento sem vencedores.
         if(players.size() == 0) {
 
-            List<String> broadcast_messages = config.getStringList("Messages.No winner");
-            for(String s : broadcast_messages) {
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
+            broadcast("Messages.No winner", "@name", config.getString("Evento.Title"));
 
             stop();
 
@@ -97,10 +94,9 @@ public class Sorteio extends EventoChat {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title")).replace("@winner", p.getName())));
-        }
+        broadcast("Messages.Winner",
+                "@winner", p.getName(),
+                "@name", config.getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         has_winner = true;
@@ -120,11 +116,15 @@ public class Sorteio extends EventoChat {
     @Override
     public void parseMessage(String s, int calls) {
         s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@cost", NumberFormatter.parse(this.cost)).replace("@players", String.valueOf(players.size()));
-        org.bukkit.Bukkit.broadcast(TextColor.parse(s));
+        broadcastFormatted(s);
     }
 
     @Override
     public void parseCommand(Player p, String[] args) {
+        enter(p);
+    }
+
+    public void enter(Player p) {
 
         if(players.contains(p)) {
             p.sendMessage(TextColor.parse(config.getString("Messages.Already joined").replace("&", "§").replace("@name", config.getString("Evento.Title"))));

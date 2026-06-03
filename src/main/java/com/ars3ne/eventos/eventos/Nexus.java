@@ -57,6 +57,8 @@ import java.util.List;
 
 public class Nexus extends Evento {
 
+    private static final int NEXUS_KILL_HEAL = 10;
+
     private final YamlConfiguration config;
     private final NexusListener listener = new NexusListener();
 
@@ -75,12 +77,14 @@ public class Nexus extends Evento {
     private final int respawn_interval;
     private final int damage;
     private final int invincibility_time;
+    private final int nexus_health;
     private final String nexus_name;
     private int blue_nexus_health, red_nexus_health;
 
     private final String blue_name;
     private final String red_name;
     private boolean pvp_enabled, team_selected = false;
+    private int actionbar_task = -1;
 
     public Nexus(YamlConfiguration config) {
 
@@ -90,6 +94,7 @@ public class Nexus extends Evento {
         this.red_name = config.getString("Evento.Red");
         this.enable_pvp = config.getInt("Evento.Enable PvP");
         int health = config.getInt("Evento.Health");
+        this.nexus_health = health;
         this.respawn_interval = config.getInt("Evento.Respawn time");
         this.damage = config.getInt("Evento.Damage");
         this.nexus_name = config.getString("Evento.Nexus name");
@@ -238,6 +243,14 @@ public class Nexus extends Evento {
                 }
             }
         }, enable_pvp * 20L);
+
+        actionbar_task = Bukkit.getScheduler().scheduleSyncRepeatingTask(aEventos.getInstance(), () -> {
+            if(!isHappening()) {
+                Bukkit.getScheduler().cancelTask(actionbar_task);
+                return;
+            }
+            sendNexusActionBar();
+        }, 0L, 20L);
 
     }
 
@@ -426,10 +439,7 @@ public class Nexus extends Evento {
         }
 
         // Mande a mensagem de vitória para o servidor.
-        List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", String.join(", ", winners), "@name", config.getString("Evento.Title"));
 
     }
 
@@ -466,6 +476,8 @@ public class Nexus extends Evento {
     @Override
     public void stop() {
 
+        if(actionbar_task != -1) Bukkit.getScheduler().cancelTask(actionbar_task);
+
         // Remova os nexus.
         blue_nexus.remove();
         red_nexus.remove();
@@ -486,6 +498,42 @@ public class Nexus extends Evento {
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
         this.removePlayers();
+    }
+
+    private void sendNexusActionBar() {
+        String message = config.getString("Actionbar", "&dNexus &8» &fVida do seu Nexus: &a@health");
+        for(Player player: getPlayers()) {
+            int health;
+            if(blue_team.containsKey(player)) {
+                health = blue_nexus_health;
+            }else if(red_team.containsKey(player)) {
+                health = red_nexus_health;
+            }else {
+                continue;
+            }
+            player.sendActionBar(TextColor.parse(message.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@health", String.valueOf(health))));
+        }
+    }
+
+    public void healTeamNexus(Player player) {
+        if(blue_team.containsKey(player)) {
+            if(blue_nexus_health >= nexus_health) return;
+            blue_nexus_health = Math.min(nexus_health, blue_nexus_health + NEXUS_KILL_HEAL);
+            blue_nexus.customName(TextColor.parse(nexus_name.replace("&", "§").replace("@team_color", "§9").replace("@team_uppercase", blue_name.toUpperCase()).replace("@team", blue_name).replace("@health", String.valueOf(blue_nexus_health))));
+            spawnNexusHealParticles(blue_nexus);
+            return;
+        }
+
+        if(red_team.containsKey(player)) {
+            if(red_nexus_health >= nexus_health) return;
+            red_nexus_health = Math.min(nexus_health, red_nexus_health + NEXUS_KILL_HEAL);
+            red_nexus.customName(TextColor.parse(nexus_name.replace("&", "§").replace("@team_color", "§c").replace("@team_uppercase", red_name.toUpperCase()).replace("@team", red_name).replace("@health", String.valueOf(red_nexus_health))));
+            spawnNexusHealParticles(red_nexus);
+        }
+    }
+
+    private void spawnNexusHealParticles(EnderCrystal nexus) {
+        nexus.getWorld().spawnParticle(Particle.HEART, nexus.getLocation().add(0, 1, 0), 8, 0.7, 0.8, 0.7, 0.05);
     }
 
     public HashMap<Player, Integer> getBlueTeam() { return this.blue_team; }

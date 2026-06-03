@@ -61,10 +61,9 @@ public class Loteria extends EventoChat {
     public void start() {
 
         // Pare o evento sem vencedores.
-        List<String> broadcast_messages = config.getStringList("Messages.No winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@number", String.valueOf(this.number))));
-        }
+        broadcast("Messages.No winner",
+                "@name", config.getString("Evento.Title"),
+                "@number", String.valueOf(this.number));
 
         stop();
 
@@ -79,10 +78,10 @@ public class Loteria extends EventoChat {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title")).replace("@number", String.valueOf(this.number))));
-        }
+        broadcast("Messages.Winner",
+                "@winner", p.getName(),
+                "@name", config.getString("Evento.Title"),
+                "@number", String.valueOf(this.number));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);
@@ -104,36 +103,35 @@ public class Loteria extends EventoChat {
     @Override
     public void parseMessage(String s, int calls) {
         s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@reward", NumberFormatter.parse(this.reward)).replace("@cost", NumberFormatter.parse(this.cost)).replace("@max", String.valueOf(this.max_number));
-        org.bukkit.Bukkit.broadcast(TextColor.parse(s));
+        broadcastFormatted(s);
     }
 
     @Override
     public void parseCommand(Player p, String[] args) {
+        try{
+            bet(p, Integer.parseInt(args[0]));
+        }catch(NumberFormatException e) {
+            p.sendMessage(TextColor.parse(config.getString("Messages.Invalid").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@max", String.valueOf(this.max_number))));
+        }
+    }
 
+    public void bet(Player p, int player_number) {
         if(aEventos.getInstance().getEconomy().getBalance(p) < this.cost) {
             p.sendMessage(TextColor.parse(config.getString("Messages.No money").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@cost", NumberFormatter.parse(this.cost))));
             return;
         }
 
-        try{
-
-            int player_number = Integer.parseInt(args[0]);
-
-            if(player_number <= 0 || player_number > this.max_number) {
-                p.sendMessage(TextColor.parse(config.getString("Messages.Invalid").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@max", String.valueOf(this.max_number))));
-                return;
-            }
-
-            aEventos.getInstance().getEconomy().withdrawPlayer(p, this.cost);
-
-            if(player_number == this.number) {
-                winner(p);
-            }else {
-                p.sendMessage(TextColor.parse(config.getString("Messages.Lose").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@number", String.valueOf(player_number))));
-            }
-
-        }catch(NumberFormatException e) {
+        if(player_number <= 0 || player_number > this.max_number) {
             p.sendMessage(TextColor.parse(config.getString("Messages.Invalid").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@max", String.valueOf(this.max_number))));
+            return;
+        }
+
+        aEventos.getInstance().getEconomy().withdrawPlayer(p, this.cost);
+
+        if(player_number == this.number) {
+            winner(p);
+        }else {
+            p.sendMessage(TextColor.parse(config.getString("Messages.Lose").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@number", String.valueOf(player_number))));
         }
 
     }

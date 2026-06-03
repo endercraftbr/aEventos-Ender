@@ -66,7 +66,7 @@ Rewards:
   Commands: # Lista de comandos que serão executados no(s) vencedor(es).
     - "give @winner diamond 1"
 
-# Localizações. Você configurará essa seção usando o comando /evento setup campominado
+# Localizações. Você configurará essa seção usando o comando /evento setup editar campominado
 Locations:
   Lobby: []
   Entrance: []

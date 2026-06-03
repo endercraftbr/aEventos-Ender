@@ -70,10 +70,7 @@ public class FastClick extends EventoChat {
     public void start() {
 
         // Pare o evento sem vencedores.
-        List<String> broadcast_messages = config.getStringList("Messages.No winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.No winner", "@name", config.getString("Evento.Title"));
 
         stop();
 
@@ -88,10 +85,9 @@ public class FastClick extends EventoChat {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", config.getString("Evento.Title")).replace("@winner", p.getName())));
-        }
+        broadcast("Messages.Winner",
+                "@winner", p.getName(),
+                "@name", config.getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);
@@ -127,6 +123,7 @@ public class FastClick extends EventoChat {
                 s = s.replace("@line" + i, "");
 
                 Component component = TextColor.parse(s);
+                String global_message = s;
 
                 for(int z = 1; z <= config.getInt("Evento.Quantity"); z++) {
 
@@ -138,42 +135,44 @@ public class FastClick extends EventoChat {
                         p += not_clickable;
                     }
 
-                    Component click = TextColor.parse(p).clickEvent(ClickEvent.runCommand("/evento " + i + " " + z));
+                    Component click = TextColor.parse(p).clickEvent(ClickEvent.runCommand("/evento clicar " + i + " " + z));
 
                     component = component.append(click);
+                    global_message += p;
                 }
 
-                if(this.isHappening()) org.bukkit.Bukkit.broadcast(component);
+                if(this.isHappening()) {
+                    org.bukkit.Bukkit.broadcast(component);
+                    publishGlobalFormatted(global_message);
+                }
                 return;
 
             }
 
         }
 
-        if(this.isHappening()) org.bukkit.Bukkit.broadcast(TextColor.parse(s));
+        if(this.isHappening()) broadcastFormatted(s);
 
     }
 
     @Override
     public void parseCommand(Player p, String[] args) {
+        try {
+            click(p, Integer.parseInt(args[0]), Integer.parseInt(args[1]));
+        }catch(NumberFormatException ignored) {
+            p.sendMessage(TextColor.parse(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+        }
+    }
 
+    public void click(Player p, int line, int index) {
         if(!this.isHappening()) {
             this.stop();
             return;
         }
 
-        try {
-
-            int line = Integer.parseInt(args[0]);
-            int index = Integer.parseInt(args[1]);
-
-            if(line == correct_line && index == correct_index) {
-                winner(p);
-            }else {
-                p.sendMessage(TextColor.parse(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
-
-        }catch(NumberFormatException ignored) {
+        if(line == correct_line && index == correct_index) {
+            winner(p);
+        }else {
             p.sendMessage(TextColor.parse(config.getString("Messages.Wrong").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
         }
     }

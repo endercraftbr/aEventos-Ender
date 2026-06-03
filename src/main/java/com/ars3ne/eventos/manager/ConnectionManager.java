@@ -65,6 +65,11 @@ public class ConnectionManager {
         }
     }
 
+    private String normalizeJsonObject(String json) {
+        if(json == null || json.trim().isEmpty()) return "{}";
+        return json;
+    }
+
     public void close() {
 
         if(is_sqlite) {
@@ -263,7 +268,7 @@ public class ConnectionManager {
             }
 
             pool.close(is_sqlite, conn, statement, results);
-            return result;
+            return normalizeJsonObject(result);
 
         }catch (SQLException e) {
             logException(e);
@@ -374,7 +379,7 @@ public class ConnectionManager {
             }
 
             pool.close(is_sqlite, conn, statement, results);
-            return result;
+            return normalizeJsonObject(result);
 
         }catch (SQLException e) {
             logException(e);
@@ -397,8 +402,7 @@ public class ConnectionManager {
                     conn = pool.getConnection();
                 }
 
-                String participations = getParticipations(uuid);
-                JSONObject json = (JSONObject) parser.parse( participations == null ? "{}" : participations );
+                JSONObject json = (JSONObject) parser.parse(getParticipations(uuid));
 
                 if(!json.containsKey(name)) json.put(name, 0);
 
@@ -643,7 +647,7 @@ public class ConnectionManager {
 
             if(results.next()) {
 
-                JsonObject jsonObject = (new JsonParser()).parse(results.getString("wins")).getAsJsonObject();
+                JsonObject jsonObject = (new JsonParser()).parse(normalizeJsonObject(results.getString("wins"))).getAsJsonObject();
 
                 Set<Map.Entry<String, JsonElement>> entrySet = jsonObject.entrySet();
                 for(Map.Entry<String,JsonElement> entry : entrySet){
@@ -685,7 +689,7 @@ public class ConnectionManager {
             ResultSet results = statement.executeQuery();
             if(results.next()) {
 
-                JsonObject jsonObject = (new JsonParser()).parse(results.getString("participations")).getAsJsonObject();
+                JsonObject jsonObject = (new JsonParser()).parse(normalizeJsonObject(results.getString("participations"))).getAsJsonObject();
 
                 Set<Map.Entry<String, JsonElement>> entrySet = jsonObject.entrySet();
                 for(Map.Entry<String,JsonElement> entry : entrySet){
@@ -730,7 +734,7 @@ public class ConnectionManager {
                     Map<String, Integer> wins = new HashMap<>();
 
                     OfflinePlayer player = Bukkit.getOfflinePlayer(UUID.fromString(results.getString("uuid")));
-                    JsonObject jsonObject = (new JsonParser()).parse(results.getString("wins")).getAsJsonObject();
+                    JsonObject jsonObject = (new JsonParser()).parse(normalizeJsonObject(results.getString("wins"))).getAsJsonObject();
 
                     Set<Map.Entry<String, JsonElement>> entrySet = jsonObject.entrySet();
                     for(Map.Entry<String,JsonElement> entry : entrySet){
@@ -774,7 +778,7 @@ public class ConnectionManager {
                     Map<String, Integer> participations = new HashMap<>();
 
                     OfflinePlayer player = Bukkit.getOfflinePlayer(UUID.fromString(results.getString("uuid")));
-                    JsonObject jsonObject = (new JsonParser()).parse(results.getString("participations")).getAsJsonObject();
+                    JsonObject jsonObject = (new JsonParser()).parse(normalizeJsonObject(results.getString("participations"))).getAsJsonObject();
 
                     Set<Map.Entry<String, JsonElement>> entrySet = jsonObject.entrySet();
                     for(Map.Entry<String,JsonElement> entry : entrySet){

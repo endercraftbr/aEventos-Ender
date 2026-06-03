@@ -144,10 +144,7 @@ public class Thor extends Evento {
         }
 
         // Mande a mensagem de vitória para o servidor.
-        List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", String.join(", ", winners), "@name", config.getString("Evento.Title"));
 
     }
 

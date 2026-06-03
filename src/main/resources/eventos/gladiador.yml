@@ -141,7 +141,7 @@ Rewards:
     3: # Posição no top kills.
       - "give @topkiller diamond 1"
 
-# Localizações. Você configurará essa seção usando o comando /evento setup gladiador
+# Localizações. Você configurará essa seção usando o comando /evento setup editar gladiador
 Locations:
   Lobby: []
   Entrance: []

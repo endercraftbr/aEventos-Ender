@@ -6,5 +6,6 @@ author: Ars3ne
 website: ${project.url}
 
 main: com.ars3ne.eventos.aEventos
+depend: [EnderPlugin]
 softdepend: [SimpleClans, Vault, UltimateClans, PlaceholderAPI]
 api-version: 1.21

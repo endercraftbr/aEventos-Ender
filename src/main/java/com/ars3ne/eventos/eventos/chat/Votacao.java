@@ -78,10 +78,7 @@ public class Votacao extends EventoChat {
         // Se não houveram votos, então inicie um evento aleatório.
         if(votes.size() == 0) {
 
-            List<String> broadcast_messages = config.getStringList("Messages.No votes");
-            for(String s : broadcast_messages) {
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
+            broadcast("Messages.No votes", "@name", config.getString("Evento.Title"));
 
             Random random = new Random();
             Object[] keyset = valid_alternatives.keySet().toArray();
@@ -109,10 +106,11 @@ public class Votacao extends EventoChat {
             int winner_votes = total_votes.get( (int) Utils.getKeysByValue(valid_alternatives, name).toArray()[0] );
             float percent = (winner_votes * 100.0f) / votes.size();
 
-            List<String> broadcast_messages = config.getStringList("Messages.Winner");
-            for(String s : broadcast_messages) {
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", name).replace("@votes", String.valueOf(winner_votes)).replace("@percentage", String.valueOf(Math.floor(percent))).replace("@name", config.getString("Evento.Title"))));
-            }
+            broadcast("Messages.Winner",
+                    "@winner", name,
+                    "@votes", String.valueOf(winner_votes),
+                    "@percentage", String.valueOf(Math.floor(percent)),
+                    "@name", config.getString("Evento.Title"));
 
             YamlConfiguration config_evento = EventoConfigFile.get(alternatives.getKeys(false).toArray()[Collections.max(total_votes.entrySet(), Comparator.comparingInt(Map.Entry::getValue)).getKey()].toString());
             if(EventoType.isEventoChat(EventoType.getEventoType(config_evento.getString("Evento.Type")))) {
@@ -149,9 +147,10 @@ public class Votacao extends EventoChat {
 
                 Component component = TextColor.parse(s)
                         .hoverEvent(HoverEvent.showText(TextColor.parse(config.getString("Messages.Hover").replace("&", "§").replace("@alternative", (String) valid_alternatives.values().toArray()[i - 1]))))
-                        .clickEvent(ClickEvent.runCommand("/evento " + evento_id));
+                        .clickEvent(ClickEvent.runCommand("/evento votar " + evento_id));
 
                 org.bukkit.Bukkit.broadcast(component);
+                publishGlobalFormatted(s);
                 return;
 
             }
@@ -159,31 +158,31 @@ public class Votacao extends EventoChat {
             s = s.replace("@alternative" + i, (String) valid_alternatives.values().toArray()[i - 1]);
         }
 
-        org.bukkit.Bukkit.broadcast(TextColor.parse(s));
+        broadcastFormatted(s);
     }
 
     @Override
     public void parseCommand(Player p, String[] args) {
+        try{
+            vote(p, Integer.parseInt(args[0]));
+        }catch(NumberFormatException e) {
+            p.sendMessage(TextColor.parse(config.getString("Messages.Invalid").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+        }
+    }
 
+    public void vote(Player p, int vote) {
         if(votes.containsKey(p)) {
             p.sendMessage(TextColor.parse(config.getString("Messages.Already voted").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
             return;
         }
 
-        try{
-            int vote = Integer.parseInt(args[0]);
-
-            if(!valid_alternatives.containsKey(vote)) {
-                p.sendMessage(TextColor.parse(config.getString("Messages.Invalid").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                return;
-            }
-
-            votes.put(p, vote);
-            p.sendMessage(TextColor.parse(config.getString("Messages.Voted").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@alternative", valid_alternatives.get(vote))));
-
-        }catch(NumberFormatException e) {
+        if(!valid_alternatives.containsKey(vote)) {
             p.sendMessage(TextColor.parse(config.getString("Messages.Invalid").replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+            return;
         }
+
+        votes.put(p, vote);
+        p.sendMessage(TextColor.parse(config.getString("Messages.Voted").replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@alternative", valid_alternatives.get(vote))));
 
     }
 

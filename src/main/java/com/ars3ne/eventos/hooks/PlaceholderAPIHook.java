@@ -28,6 +28,7 @@
 package com.ars3ne.eventos.hooks;
 
 import com.ars3ne.eventos.aEventos;
+import com.ars3ne.eventos.manager.EventPlaceholderState;
 import com.ars3ne.eventos.utils.EventoConfigFile;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.entity.Player;
@@ -72,6 +73,26 @@ public class PlaceholderAPIHook extends PlaceholderExpansion {
 
     @Override
     public String onPlaceholderRequest(Player player, @NotNull String identifier){
+
+        if(identifier.equals("event_happening")) {
+            return String.valueOf(EventPlaceholderState.isEventHappening());
+        }
+
+        if(identifier.equals("event_label")) {
+            return EventPlaceholderState.getCurrentLabel();
+        }
+
+        if(identifier.equals("event_announces")) {
+            return EventPlaceholderState.getCurrentCallsRemaining();
+        }
+
+        if(identifier.startsWith("event_comming_")) {
+            return EventPlaceholderState.getUpcomingEvent(parsePosition(identifier, "event_comming_"));
+        }
+
+        if(identifier.startsWith("event_coming_")) {
+            return EventPlaceholderState.getUpcomingEvent(parsePosition(identifier, "event_coming_"));
+        }
 
         if(player == null){
             return "";
@@ -149,5 +170,13 @@ public class PlaceholderAPIHook extends PlaceholderExpansion {
 
 
         return null;
+    }
+
+    private int parsePosition(String identifier, String prefix) {
+        try {
+            return Integer.parseInt(identifier.substring(prefix.length()));
+        }catch(NumberFormatException e) {
+            return -1;
+        }
     }
 }

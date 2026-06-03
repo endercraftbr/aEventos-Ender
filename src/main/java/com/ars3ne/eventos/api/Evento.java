@@ -31,6 +31,8 @@ import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.events.*;
 import com.ars3ne.eventos.endermod.SyncVelocity;
 import com.ars3ne.eventos.hooks.BungeecordHook;
+import com.ars3ne.eventos.manager.EventPlaceholderState;
+import com.ars3ne.eventos.manager.GlobalBroadcastPublisher;
 import com.ars3ne.eventos.manager.InventoryManager;
 import com.ars3ne.eventos.manager.InventorySerializer;
 import com.ars3ne.eventos.utils.NumberFormatter;
@@ -150,14 +152,13 @@ public class Evento implements EventoInterface{
                         return;
                     }
 
-                    List<String> broadcast_messages = config.getStringList("Messages.Broadcast");
+                    EventPlaceholderState.setCallsRemaining(calls);
                     SyncVelocity.sendStartSignal();
-                    List<String> formattedMessages = new ArrayList<>();
-                    for(String s : broadcast_messages) {
-                        formattedMessages.add(s.replace("@players", String.valueOf(Evento.this.players.size())).replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@money", NumberFormatter.letterFormat(money)));
-                        org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@players", String.valueOf(Evento.this.players.size())).replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@money", NumberFormatter.letterFormat(money))));
-                    }
-                    SyncVelocity.sendMessageVelocity(formattedMessages);
+                    GlobalBroadcastPublisher.broadcast(config, "Messages.Broadcast", GlobalBroadcastPublisher.placeholders(
+                            "@players", String.valueOf(Evento.this.players.size()),
+                            "@broadcasts", String.valueOf(calls),
+                            "@name", config.getString("Evento.Title"),
+                            "@money", NumberFormatter.letterFormat(money)));
 
                     calls--;
                 }else if(Evento.this.happening){
@@ -165,14 +166,10 @@ public class Evento implements EventoInterface{
                     if (Evento.this.players.size() >= config.getInt("Evento.Mininum players")){
                         Evento.this.open = false;
 
-                        List<String> broadcast_messages = config.getStringList("Messages.Start");
+                        EventPlaceholderState.clearCalls();
                         SyncVelocity.sendStopSignal();
-                        List<String> formattedMessages = new ArrayList<>();
-                        for (String s : broadcast_messages) {
-                            formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                        }
-                        SyncVelocity.sendMessageVelocity(formattedMessages);
+                        GlobalBroadcastPublisher.broadcast(config, "Messages.Start", GlobalBroadcastPublisher.placeholders(
+                                "@name", config.getString("Evento.Title")));
 
                         for (Player player : players) {
                             Evento.this.teleport(player, "entrance");
@@ -192,14 +189,10 @@ public class Evento implements EventoInterface{
                             BungeecordHook.stopEvento("noplayers");
                         }
 
-                        List<String> broadcast_messages = config.getStringList("Messages.No players");
+                        EventPlaceholderState.clearCalls();
                         SyncVelocity.sendStopSignal();
-                        List<String> formattedMessages = new ArrayList<>();
-                        for(String s : broadcast_messages) {
-                            formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                        }
-                        SyncVelocity.sendMessageVelocity(formattedMessages);
+                        GlobalBroadcastPublisher.broadcast(config, "Messages.No players", GlobalBroadcastPublisher.placeholders(
+                                "@name", config.getString("Evento.Title")));
 
                         Evento.this.stop();
 
@@ -215,14 +208,10 @@ public class Evento implements EventoInterface{
             if (Evento.this.players.size() >= config.getInt("Evento.Mininum players")){
                 Evento.this.open = false;
 
-                List<String> broadcast_messages = config.getStringList("Messages.Start");
+                EventPlaceholderState.clearCalls();
                 SyncVelocity.sendStopSignal();
-                List<String> formattedMessages = new ArrayList<>();
-                for(String s : broadcast_messages) {
-                    formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                    org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                }
-                SyncVelocity.sendMessageVelocity(formattedMessages);
+                GlobalBroadcastPublisher.broadcast(config, "Messages.Start", GlobalBroadcastPublisher.placeholders(
+                        "@name", config.getString("Evento.Title")));
 
                 for (Player player : players) {
                     Evento.this.teleport(player, "entrance");
@@ -235,14 +224,10 @@ public class Evento implements EventoInterface{
 
             } else {
 
-                List<String> broadcast_messages = config.getStringList("Messages.No players");
+                EventPlaceholderState.clearCalls();
                 SyncVelocity.sendStopSignal();
-                List<String> formattedMessages = new ArrayList<>();
-                for(String s : broadcast_messages) {
-                    formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                    org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                }
-                SyncVelocity.sendMessageVelocity(formattedMessages);
+                GlobalBroadcastPublisher.broadcast(config, "Messages.No players", GlobalBroadcastPublisher.placeholders(
+                        "@name", config.getString("Evento.Title")));
 
                 Evento.this.stop();
 
@@ -259,14 +244,10 @@ public class Evento implements EventoInterface{
 
         Evento.this.open = false;
 
-        List<String> broadcast_messages = config.getStringList("Messages.Start");
+        EventPlaceholderState.clearCalls();
         SyncVelocity.sendStopSignal();
-        List<String> formattedMessages = new ArrayList<>();
-        for(String s : broadcast_messages) {
-            formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-        }
-        SyncVelocity.sendMessageVelocity(formattedMessages);
+        GlobalBroadcastPublisher.broadcast(config, "Messages.Start", GlobalBroadcastPublisher.placeholders(
+                "@name", config.getString("Evento.Title")));
 
         for (Player player : players) {
             Evento.this.teleport(player, "entrance");
@@ -393,6 +374,7 @@ public class Evento implements EventoInterface{
 
         this.happening = false;
         this.open = false;
+        EventPlaceholderState.clearCalls();
 
         if(this.bungeecord_enabled && config.getString("Locations.Server") != null && !config.getString("Locations.Server").equals("null")){
             BungeecordHook.stopEvento("ended");
@@ -528,13 +510,8 @@ public class Evento implements EventoInterface{
         }
 
         if(shouldResolveEliminationEnd() && !this.open && players.size() == 0) {
-            List<String> broadcast_messages = config.getStringList("Messages.No winner");
-            List<String> formattedMessages = new ArrayList<>();
-            for(String s : broadcast_messages) {
-                formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
-            SyncVelocity.sendMessageVelocity(formattedMessages);
+            GlobalBroadcastPublisher.broadcast(config, "Messages.No winner", GlobalBroadcastPublisher.placeholders(
+                    "@name", config.getString("Evento.Title")));
             this.stop();
         }
 
@@ -561,13 +538,8 @@ public class Evento implements EventoInterface{
         }
 
         if(shouldResolveEliminationEnd() && !this.open && players.size() == 0) {
-            List<String> broadcast_messages = config.getStringList("Messages.No winner");
-            List<String> formattedMessages = new ArrayList<>();
-            for(String s : broadcast_messages) {
-                formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
-            SyncVelocity.sendMessageVelocity(formattedMessages);
+            GlobalBroadcastPublisher.broadcast(config, "Messages.No winner", GlobalBroadcastPublisher.placeholders(
+                    "@name", config.getString("Evento.Title")));
             this.stop();
         }
 
@@ -680,6 +652,18 @@ public class Evento implements EventoInterface{
         return filename;
     }
 
+    protected void broadcast(String path, String... placeholders) {
+        GlobalBroadcastPublisher.broadcast(config, path, GlobalBroadcastPublisher.placeholders(placeholders));
+    }
+
+    protected void broadcastFormatted(String message) {
+        GlobalBroadcastPublisher.broadcastFormatted(message);
+    }
+
+    protected void publishGlobalFormatted(String message) {
+        GlobalBroadcastPublisher.publishFormatted(message);
+    }
+
     private void restorePlayerInventory(Player p, boolean leaved) {
         if(forcedInventoryRestorePlayers.remove(p.getUniqueId())) {
             p.getInventory().clear();
@@ -779,13 +763,8 @@ public class Evento implements EventoInterface{
         }
 
         if(shouldResolveEliminationEnd() && !this.open && players.size() == 0) {
-            List<String> broadcast_messages = config.getStringList("Messages.No winner");
-            List<String> formattedMessages = new ArrayList<>();
-            for(String s : broadcast_messages) {
-                formattedMessages.add(s.replace("@name", config.getString("Evento.Title")));
-                org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
-            SyncVelocity.sendMessageVelocity(formattedMessages);
+            GlobalBroadcastPublisher.broadcast(config, "Messages.No winner", GlobalBroadcastPublisher.placeholders(
+                    "@name", config.getString("Evento.Title")));
             this.stop();
         }
     }

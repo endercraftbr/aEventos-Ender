@@ -217,6 +217,7 @@ public class Hunter extends Evento {
         if(!team_selected) return;
 
         List<String> winners = new ArrayList<>();
+        List<String> win_st = config.getStringList("Messages.Win");
 
         // Encerre o evento.
         this.stop();
@@ -224,10 +225,14 @@ public class Hunter extends Evento {
         if(team.equals("blue")) {
 
             for (Player player : getPlayers()) {
-                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
+                for(String s : win_st) {
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
+                }
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
+                for(String s : win_st) {
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@team", this.blue_name).replace("@points", String.valueOf(blue_points))));
+                }
             }
 
             // Adicionar vitória e dar a tag no LegendChat.
@@ -247,10 +252,14 @@ public class Hunter extends Evento {
         }else {
 
             for (Player player : getPlayers()) {
-                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
+                for(String s : win_st) {
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
+                }
             }
             for (Player player : getSpectators()) {
-                player.sendMessage(TextColor.parse(config.getString("Messages.Win").replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
+                for(String s : win_st) {
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@team", this.red_name).replace("@points", String.valueOf(red_points))));
+                }
             }
 
             // Adicionar vitória e dar a tag no LegendChat.
@@ -270,10 +279,7 @@ public class Hunter extends Evento {
         }
 
         // Mande a mensagem de vitória para o servidor.
-        List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", String.join(", ", winners), "@name", config.getString("Evento.Title"));
 
 
     }
@@ -536,10 +542,10 @@ public class Hunter extends Evento {
 
         message = message
                 .replace("&", "§")
-                .replace("@blue", this.blue_name)
-                .replace("@red", this.red_name)
                 .replace("@blueteam", "§9" + this.blue_points)
                 .replace("@redteam", "§c" + this.red_points)
+                .replace("@blue", this.blue_name)
+                .replace("@red", this.red_name)
                 .replace("@time", formatTime(this.remaining_time));
 
         for(Player player : getPlayers()) {

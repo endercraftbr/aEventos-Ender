@@ -194,10 +194,7 @@ public class Anvil extends Evento {
         }
 
         // Mande a mensagem de vitória para o servidor.
-        List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", String.join(", ", winners), "@name", config.getString("Evento.Title"));
 
     }
 
@@ -205,10 +202,7 @@ public class Anvil extends Evento {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", getConfig().getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", p.getName(), "@name", getConfig().getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);

@@ -75,6 +75,8 @@ public class PaintballListener implements Listener {
             return;
         }
 
+        p.playHurtAnimation(p.getLocation().getYaw());
+
         if((p.getHealth() - SNOWBALL_DAMAGE) <= 0) {
             evento.eliminate(p);
             return;

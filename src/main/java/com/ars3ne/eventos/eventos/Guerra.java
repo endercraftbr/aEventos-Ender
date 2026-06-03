@@ -103,10 +103,7 @@ public class Guerra extends Evento {
                 BungeecordHook.stopEvento("noguilds");
             }
 
-            List<String> no_guild = config.getStringList("Messages.No guilds");
-            for(String s : no_guild) {
-                Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-            }
+            broadcast("Messages.No guilds", "@name", config.getString("Evento.Title"));
             stop();
             return;
         }
@@ -341,10 +338,10 @@ public class Guerra extends Evento {
         }
 
         // Mande a mensagem de vitória para o servidor.
-        List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@guild", winner_guild).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner",
+                "@winner", String.join(", ", winners),
+                "@guild", winner_guild,
+                "@name", config.getString("Evento.Title"));
 
         // Mande a actionbar para os jogadores e espectadores.
         task3 = Bukkit.getScheduler().scheduleSyncRepeatingTask(aEventos.getInstance(), new Runnable() {

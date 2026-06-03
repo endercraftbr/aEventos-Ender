@@ -107,7 +107,7 @@ public class Quiz extends Evento {
             if(!isHappening()) runnable.cancel();
             if(!question_happening) {
 
-                if(total_questions < max_questions) {
+                if(total_questions < max_questions && !questions.isEmpty()) {
                     question();
                 }else {
                     win();
@@ -123,10 +123,7 @@ public class Quiz extends Evento {
     public void winner(Player p) {
 
         // Mande a mensagem de vitória.
-        List<String> broadcast_messages = config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", p.getName()).replace("@name", getConfig().getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", p.getName(), "@name", getConfig().getString("Evento.Title"));
 
         // Adicionar vitória e dar a tag no LegendChat.
         this.setWinner(p);
@@ -166,10 +163,7 @@ public class Quiz extends Evento {
         }
 
         // Mande a mensagem de vitória para o servidor.
-        List<String> broadcast_messages = this.config.getStringList("Messages.Winner");
-        for(String s : broadcast_messages) {
-            org.bukkit.Bukkit.broadcast(TextColor.parse(s.replace("&", "§").replace("@winner", String.join(", ", winners)).replace("@name", config.getString("Evento.Title"))));
-        }
+        broadcast("Messages.Winner", "@winner", String.join(", ", winners), "@name", config.getString("Evento.Title"));
 
     }
 
@@ -193,17 +187,19 @@ public class Quiz extends Evento {
 
             // Obtenha uma questão aleatória.
             int current_question = new Random().nextInt(question_values.size());
+            String question = question_values.get(current_question);
+            String answer = questions.remove(question);
 
             // Mande a pergunta para todos os participantes.
             for (Player player : getPlayers()) {
                 for(String s : question_broadcast) {
-                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question_values.get(current_question)).replace("@name", this.config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question).replace("@name", this.config.getString("Evento.Title"))));
                 }
             }
 
             for (Player player : getSpectators()) {
                 for(String s : question_broadcast) {
-                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question_values.get(current_question)).replace("@name", this.config.getString("Evento.Title"))));
+                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@currentquestion", String.valueOf(total_questions)).replace("@question", question).replace("@name", this.config.getString("Evento.Title"))));
                 }
             }
 
@@ -226,8 +222,6 @@ public class Quiz extends Evento {
                     }
 
                     // Obtenha a resposta e elimine os jogadores que repsonderam incorretamente.
-                    String answer = questions.get(question_values.get(current_question));
-
                     if(answer != null) {
 
                         if(answer.equalsIgnoreCase("true")) {
@@ -261,6 +255,7 @@ public class Quiz extends Evento {
 
                     // Elimine os jogadores.
                     for(Player p: eliminate) {
+                        p.getWorld().strikeLightningEffect(p.getLocation());
                         eliminateToSpectator(p);
                     }
                     eliminate.clear();

@@ -31,6 +31,9 @@ Event commands:
   Start: []
   End: []
 
+GlobalBroadcast:
+  Servers: ["all"]
+
 # AutoStarter. Aqui você configurará quando o evento irá se iniciar automaticamente. O tempo de início é baseado no tempo do servidor.
 AutoStart:
   Enabled: true
@@ -156,7 +159,7 @@ Messages:
   Saved: "&3[Evento] &bPosição &f@pos&bdefinida com sucesso!"
   Saved kit: "&3[Evento] &bItens definidos com sucesso!"
   Exit setup: "&3[Evento] &bVocê saiu das configurações do evento &f@name&b."
-  Not configurated: "&3[Evento] &bEste evento não está configurado. Utilize o comando &f/evento setup @name"
+  Not configurated: "&3[Evento] &bEste evento não está configurado. Utilize o comando &f/evento setup editar @name"
   Error: "&3[Evento] &bOcorreu um erro ao salvar a posição."
   Give axe: "&3[Evento] &bClique com o botão esquerdo para definir a pos1, e com o direito para definir a pos2."
   Not needed: "&3[Evento] &bVocê não precisa do machado para definir posições nesse evento."
@@ -188,7 +191,7 @@ Messages:
     - "&c/evento parar &4- Cancela o evento atual"
     - "&c/evento forcestart &4- Força o evento atual a iniciar antes das chamadas acabarem."
     - "&c/evento kick <jogador> &4- Expulsa um jogador do evento."
-    - "&c/evento setup <evento> &4- Configura um evento"
+    - "&c/evento setup editar <evento> &4- Configura um evento"
     - "&c/evento criarconfig <evento> &4- Crie um arquivo de configuração de exemplo."
     - "&c/evento reload &4- Recarregue as configurações"
   Setup:

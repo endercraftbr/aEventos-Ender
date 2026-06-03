@@ -30,6 +30,8 @@ package com.ars3ne.eventos.listeners.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.eventos.Nexus;
 import com.ars3ne.eventos.utils.TextColor;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -42,11 +44,17 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 public class NexusListener implements Listener {
 
+    private static final long NEXUS_HIT_DELAY_MILLIS = 1000L;
+    private static final double NEXUS_HIT_SOUND_DISTANCE_SQUARED = 16 * 16;
+
     Nexus evento;
+    private final HashMap<UUID, Long> nexus_hit_delays = new HashMap<>();
 
     @EventHandler
     public void onDamage(EntityDamageByEntityEvent e) {
@@ -84,8 +92,13 @@ public class NexusListener implements Listener {
                     return;
                 }
 
+                if(isNexusHitDelayed(player)) return;
+                nexus_hit_delays.put(player.getUniqueId(), System.currentTimeMillis());
+
                 // Dê dano ao nexus.
                 int new_health = evento.getBlueNexusHealth() - evento.getNexusDamage();
+                playNexusHitSound(player, crystal, evento.getRedTeam().keySet());
+                spawnNexusDamageParticles(crystal);
 
                 // Se a vida do nexus for negativa, então dê a vitória para o time adversário.
                 if(new_health <= 0) {
@@ -107,8 +120,13 @@ public class NexusListener implements Listener {
                     return;
                 }
 
+                if(isNexusHitDelayed(player)) return;
+                nexus_hit_delays.put(player.getUniqueId(), System.currentTimeMillis());
+
                 // Dê dano ao nexus.
                 int new_health = evento.getRedNexusHealth() - evento.getNexusDamage();
+                playNexusHitSound(player, crystal, evento.getBlueTeam().keySet());
+                spawnNexusDamageParticles(crystal);
 
                 // Se a vida do nexus for negativa, então dê a vitória para o time adversário.
                 if(new_health <= 0) {
@@ -155,10 +173,12 @@ public class NexusListener implements Listener {
             if((evento.getBlueTeam().containsKey(damaged) && evento.getBlueTeam().containsKey(damager))
                     || (evento.getRedTeam().containsKey(damaged) && evento.getRedTeam().containsKey(damager))) {
                 e.setCancelled(true);
+                return;
             }
 
             if(((damaged.getHealth() - e.getFinalDamage()) <= 0)) {
                 e.setCancelled(true);
+                evento.healTeamNexus(damager);
                 evento.eliminate(damaged);
             }
         }
@@ -209,6 +229,26 @@ public class NexusListener implements Listener {
 
     public void setEvento() {
         evento = (Nexus) aEventos.getEventoManager().getEvento();
+    }
+
+    private boolean isNexusHitDelayed(Player player) {
+        Long last_hit = nexus_hit_delays.get(player.getUniqueId());
+        return last_hit != null && System.currentTimeMillis() - last_hit < NEXUS_HIT_DELAY_MILLIS;
+    }
+
+    private void playNexusHitSound(Player hitter, EnderCrystal crystal, Iterable<Player> players) {
+        hitter.playSound(hitter.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
+
+        for(Player player: players) {
+            if(player.getUniqueId().equals(hitter.getUniqueId())) continue;
+            if(!player.getWorld().equals(crystal.getWorld())) continue;
+            if(player.getLocation().distanceSquared(crystal.getLocation()) > NEXUS_HIT_SOUND_DISTANCE_SQUARED) continue;
+            player.playSound(player.getLocation(), Sound.ENTITY_ALLAY_HURT, 1.0F, 1.0F);
+        }
+    }
+
+    private void spawnNexusDamageParticles(EnderCrystal crystal) {
+        crystal.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, crystal.getLocation().add(0, 1, 0), 12, 0.7, 0.8, 0.7, 0.1);
     }
 
     private Player getDamager(EntityDamageByEntityEvent e) {

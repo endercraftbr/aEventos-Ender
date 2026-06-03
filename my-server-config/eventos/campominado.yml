@@ -13,9 +13,9 @@ Evento:
   Count victory: true
   Difficulty: 4.5
   Max difficulty: 90.0
-  Time: 15
+  Time: 10
   Time decrease: 1
-  Minimum time: 10
+  Minimum time: 6
   Delay: 5
 Messages:
   Broadcast:

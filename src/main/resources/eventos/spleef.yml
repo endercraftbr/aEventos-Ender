@@ -80,7 +80,7 @@ Rewards:
     - "give @winner diamond 1"
 
 
-# Localizações. Você configurará essa seção usando o comando /evento setup spleef
+# Localizações. Você configurará essa seção usando o comando /evento setup editar spleef
 Locations:
   Lobby: []
   Entrance: []

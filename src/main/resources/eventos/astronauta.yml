@@ -55,7 +55,7 @@ Rewards:
   Commands: # Lista de comandos que serão executados no vencedor.
     - "give @winner diamond 1"
 
-# Localizações. Você configurará essa seção usando o comando /evento setup astronauta
+# Localizações. Você configurará essa seção usando o comando /evento setup editar astronauta
 Locations:
   Lobby: []
   Entrance: []

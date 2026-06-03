@@ -13,11 +13,11 @@ Evento:
   Count victory: true
   Start: 10
   Time: 5
-  Minimum time: 2
-  Maximum time: 5
-  Snow: 5
+  Minimum time: 1
+  Maximum time: 3
+  Snow: 3
   Minimum snow: 1
-  Maximum snow: 4
+  Maximum snow: 3
 Messages:
   Broadcast:
     - ''
