@@ -47,7 +47,7 @@ import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
-import java.util.ConcurrentModificationException;
+import java.util.Collections;
 import java.util.List;
 
 public class CampoMinado extends Evento {
@@ -66,8 +66,11 @@ public class CampoMinado extends Evento {
     private int level;
     private final int delay;
     private final int max_time;
+    private final int time_decrease;
+    private final int min_time;
+    private final double max_difficulty;
     private boolean level_happening = false;
-    private final boolean last_player_win;
+    private boolean resolving_eliminations = false;
 
     public CampoMinado(YamlConfiguration config) {
 
@@ -75,8 +78,10 @@ public class CampoMinado extends Evento {
         this.config = config;
 
         delay = this.config.getInt("Evento.Delay");
-        max_time = this.config.getInt("Evento.Time");
-        last_player_win = this.config.getBoolean("Evento.Last player win");
+        max_time = this.config.getInt("Evento.Time", 20);
+        time_decrease = Math.max(0, this.config.getInt("Evento.Time decrease", 1));
+        min_time = Math.max(1, this.config.getInt("Evento.Minimum time", 10));
+        max_difficulty = Math.max(0.0D, Math.min(100.0D, this.config.getDouble("Evento.Max difficulty", 90.0D)));
 
 
         // Obtenha o cuboid
@@ -109,22 +114,20 @@ public class CampoMinado extends Evento {
 
         runnable = scheduler.runTaskTimer(aEventos.getInstance(), () -> {
 
-            if(!isHappening()) runnable.cancel();
+            if(!isHappening()) {
+                runnable.cancel();
+                return;
+            }
             if(!level_happening) {
-
-                if(level < config.getInt("Evento.Levels")) {
-                    level();
-                }else {
-                    win();
-                    runnable.cancel();
-                }
-
+                level();
             }
         }, 0, 20L);
 
     }
 
     public void win() {
+
+        if(!isHappening()) return;
 
         List<String> winners = new ArrayList<>();
 
@@ -156,6 +159,11 @@ public class CampoMinado extends Evento {
     }
 
     @Override
+    public void winner(Player p) {
+        win();
+    }
+
+    @Override
     public void stop() {
 
         // Transforme os blocos em vidro, remova o listener e cancele o evento.
@@ -178,6 +186,7 @@ public class CampoMinado extends Evento {
 
             level++;
             level_happening = true;
+            int current_time = getCurrentTime();
 
             // Transforme todos os blocos em vidro.
             for (Block b : cuboid.getBlocks()) {
@@ -237,7 +246,10 @@ public class CampoMinado extends Evento {
 
                 if(isHappening() && level_happening) {
 
-                    try{
+                    boolean previous_resolving = resolving_eliminations;
+                    resolving_eliminations = true;
+
+                    try {
 
                         // Elimine todos os jogadores dentro do cuboid.
                         List<Player> eliminate = new ArrayList<>();
@@ -321,31 +333,35 @@ public class CampoMinado extends Evento {
 
                         level_happening = false;
 
-                    }catch(ConcurrentModificationException e) {
-                        e.printStackTrace();
+                    }finally {
+                        resolving_eliminations = previous_resolving;
+                        checkEliminationEnd();
                     }
 
                 }
 
-            }, max_time * 20L);
+            }, (delay + current_time) * 20L);
         }
 
     }
 
     private void fill() {
 
-        int percentage = (int) ( cuboid.getTotalBlockSize() * ( this.config.getDouble("Evento.Difficulty") * level / 100.0f ));
-        int i = 0;
+        List<Block> blocks = new ArrayList<>(cuboid.getBlocks());
+        Collections.shuffle(blocks);
+
+        double difficulty = Math.max(0.0D, Math.min(max_difficulty, this.config.getDouble("Evento.Difficulty") * level));
+        int percentage = Math.min(blocks.size(), (int) (blocks.size() * (difficulty / 100.0D)));
 
         // Remova blocos aleatórios.
-        while(i < percentage) {
-            Block block = cuboid.getRandomLocation().getBlock();
-            if(block.getType() == Material.AIR) continue;
-
-            block.setType(Material.AIR);
-            i++;
+        for(int i = 0; i < percentage; i++) {
+            blocks.get(i).setType(Material.AIR);
         }
 
+    }
+
+    private int getCurrentTime() {
+        return Math.max(min_time, max_time - ((level - 1) * time_decrease));
     }
 
     private void addWall() {
@@ -379,15 +395,25 @@ public class CampoMinado extends Evento {
     }
 
     public void eliminate(Player p) {
+        boolean previous_resolving = resolving_eliminations;
+        resolving_eliminations = true;
+
         p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
         eliminateToSpectator(p);
         notifyLeave(p);
         PlayerLoseEvent lose = new PlayerLoseEvent(p, getConfig().getString("filename").substring(0, getConfig().getString("filename").length() - 4), getType());
         Bukkit.getPluginManager().callEvent(lose);
 
-        if(isHappening() && getPlayers().size() == 1 && last_player_win) {
-            win();
+        resolving_eliminations = previous_resolving;
+
+        if(!previous_resolving) {
+            checkEliminationEnd();
         }
+    }
+
+    @Override
+    protected boolean shouldResolveEliminationEnd() {
+        return !resolving_eliminations;
     }
 
 }

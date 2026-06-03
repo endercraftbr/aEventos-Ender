@@ -47,6 +47,8 @@ import java.util.List;
 
 public class SemaforoListener implements Listener {
 
+    private static final double MIN_MOVEMENT_DISTANCE_SQUARED = 1.0E-6D;
+
     Semaforo evento;
     
     @EventHandler
@@ -84,9 +86,8 @@ public class SemaforoListener implements Listener {
         if (!evento.getPlayers().contains(e.getPlayer())) return;
         if(evento.canWalk()) return;
 
-        // Se o jogador não se moveu, retorne.
-        if((e.getFrom().getX() == e.getTo().getX()) && (e.getFrom().getZ() == e.getTo().getZ())) return;
-
+        if (!e.hasChangedBlock()) return;
+        
         // Remova o jogador do evento.
         e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
         evento.eliminateToSpectator(e.getPlayer());

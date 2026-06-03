@@ -355,6 +355,7 @@ public class ConfigUpdater {
             YamlConfiguration config = EventoConfigFile.get(file.getName().substring(0, file.getName().length() - 4));
 
             if(config.getString("Evento.Type") == null) continue;
+            EventoType evento_type = EventoType.getEventoType(config.getString("Evento.Type"));
 
             // Se a opção "Server" não existir nas localizações então a adicione.
             if(config.getString("Locations.Server") == null) {
@@ -369,20 +370,23 @@ public class ConfigUpdater {
             }
 
             // Se o evento for de chat e a configuração da variável de recompensa não existir, adicione-a.
-            if(!EventoType.isEventoChat(EventoType.getEventoType(config.getString("Evento.Type")))) {
-                if (config.isSet("Rewards.Money")) continue;
-                config.set("Rewards.Money", 1000);
-                try {
-                    EventoConfigFile.save(config);
-                } catch (IOException e) {
-                    Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cNão foi possível atualizar o arquivo de configuração.");
-                    e.printStackTrace();
+            if(!EventoType.isEventoChat(evento_type)) {
+                if (config.isSet("Rewards.Money")) {
+                    if(evento_type != EventoType.HUNTER && evento_type != EventoType.CAMPO_MINADO && evento_type != EventoType.FROG) continue;
+                }else {
+                    config.set("Rewards.Money", 1000);
+                    try {
+                        EventoConfigFile.save(config);
+                    } catch (IOException e) {
+                        Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cNão foi possível atualizar o arquivo de configuração.");
+                        e.printStackTrace();
+                    }
                 }
             }
 
             // Converter itens.
 
-            switch(EventoType.getEventoType(config.getString("Evento.Type"))) {
+            switch(evento_type) {
 
                 case FIGHT:
                     LegacySerializerConverter.convertFight(config);
@@ -495,15 +499,82 @@ public class ConfigUpdater {
 
                     }
                     continue;
-                 case HUNTER:
+                case FROG:
 
-                    // Defina a configuração de invencibilidade, caso não esteja definida.
-                    if(!config.isSet("Evento.Invincibility")) {
+                    boolean updated_frog = false;
+                    int frog_time = Math.max(1, config.getInt("Evento.Time", 10));
+                    int frog_snow = Math.max(1, config.getInt("Evento.Snow", 6));
 
+                    if(!config.isSet("Evento.Minimum time")) {
+                        config.set("Evento.Minimum time", frog_time);
+                        updated_frog = true;
+                    }
+
+                    if(!config.isSet("Evento.Maximum time")) {
+                        config.set("Evento.Maximum time", frog_time);
+                        updated_frog = true;
+                    }
+
+                    if(!config.isSet("Evento.Minimum snow")) {
+                        config.set("Evento.Minimum snow", frog_snow);
+                        updated_frog = true;
+                    }
+
+                    if(!config.isSet("Evento.Maximum snow")) {
+                        config.set("Evento.Maximum snow", frog_snow);
+                        updated_frog = true;
+                    }
+
+                    if(!config.isSet("Messages.Wool title")) {
+                        config.set("Messages.Wool title", "&c&lBLOCO FINAL");
+                        updated_frog = true;
+                    }
+
+                    if(!config.isSet("Messages.Wool subtitle")) {
+                        config.set("Messages.Wool subtitle", "&7Suba na lã vermelha para vencer!");
+                        updated_frog = true;
+                    }
+
+                    if(updated_frog) {
                         Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aConvertendo o arquivo de configuração §f" + config.getString("filename") + " §apara a nova versão...");
 
-                        config.set("Evento.Invincibility", 5);
+                        try {
+                            EventoConfigFile.save(config);
+                            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aArquivo §f" + config.getString("filename") + " §aconvertido com sucesso!");
+                        } catch (IOException e) {
+                            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cNão foi possível converter o arquivo de configuração.");
+                            e.printStackTrace();
+                        }
+                    }
 
+                    continue;
+                 case HUNTER:
+
+                    boolean updated_hunter = false;
+
+                    // Defina as configurações novas, caso não estejam definidas.
+                    if(!config.isSet("Evento.Invincibility")) {
+                        config.set("Evento.Invincibility", 5);
+                        updated_hunter = true;
+                    }
+
+                    if(!config.isSet("Evento.Duration")) {
+                        config.set("Evento.Duration", 300);
+                        updated_hunter = true;
+                    }
+
+                    if(!config.isSet("Actionbar.Normal")) {
+                        config.set("Actionbar.Normal", "&9@blue: @blueteam &8| &c@red: @redteam &8| &fTempo: @time");
+                        updated_hunter = true;
+                    }
+
+                    if(!config.isSet("Actionbar.Sudden death")) {
+                        config.set("Actionbar.Sudden death", "&eMorte subita! &9@blue: @blueteam &8| &c@red: @redteam");
+                        updated_hunter = true;
+                    }
+
+                    if(updated_hunter) {
+                        Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aConvertendo o arquivo de configuração §f" + config.getString("filename") + " §apara a nova versão...");
                         try {
                             EventoConfigFile.save(config);
                             Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aArquivo §f" + config.getString("filename") + " §aconvertido com sucesso!");
@@ -516,18 +587,33 @@ public class ConfigUpdater {
                     continue;
                 case CAMPO_MINADO:
 
-                    if(config.isSet("Evento.Last player win")) break;
+                    boolean updated_campo_minado = false;
 
-                    Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aConvertendo o arquivo de configuração §f" + config.getString("filename") + " §apara a nova versão...");
+                    if(!config.isSet("Evento.Time decrease")) {
+                        config.set("Evento.Time decrease", 1);
+                        updated_campo_minado = true;
+                    }
 
-                    config.set("Evento.Last player win", false);
+                    if(!config.isSet("Evento.Minimum time")) {
+                        config.set("Evento.Minimum time", 10);
+                        updated_campo_minado = true;
+                    }
 
-                    try {
-                        EventoConfigFile.save(config);
-                        Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aArquivo §f" + config.getString("filename") + " §aconvertido com sucesso!");
-                    } catch (IOException e) {
-                        Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cNão foi possível converter o arquivo de configuração.");
-                        e.printStackTrace();
+                    if(!config.isSet("Evento.Max difficulty")) {
+                        config.set("Evento.Max difficulty", 90.0);
+                        updated_campo_minado = true;
+                    }
+
+                    if(updated_campo_minado) {
+                        Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aConvertendo o arquivo de configuração §f" + config.getString("filename") + " §apara a nova versão...");
+
+                        try {
+                            EventoConfigFile.save(config);
+                            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aArquivo §f" + config.getString("filename") + " §aconvertido com sucesso!");
+                        } catch (IOException e) {
+                            Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cNão foi possível converter o arquivo de configuração.");
+                            e.printStackTrace();
+                        }
                     }
 
                     break;

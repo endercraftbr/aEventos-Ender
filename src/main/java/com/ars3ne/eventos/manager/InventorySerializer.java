@@ -42,9 +42,13 @@ import java.util.List;
 public class InventorySerializer {
 
     public static void serialize(Player p, String evento_identifier) {
+        serialize(p, evento_identifier, false);
+    }
+
+    public static void serialize(Player p, String evento_identifier, boolean force) {
 
         if(aEventos.getEventoManager().getEvento() == null) return;
-        if(!aEventos.getEventoManager().getEvento().requireEmptyInventory()) return;
+        if(!force && !aEventos.getEventoManager().getEvento().requireEmptyInventory()) return;
 
         InventoryConfigFile.create(p.getUniqueId().toString());
         InventoryConfigFile.create(p.getUniqueId().toString(), evento_identifier);
@@ -90,9 +94,13 @@ public class InventorySerializer {
     }
 
     public static void deserialize(Player p, String evento_identifier, boolean leaved) {
+        deserialize(p, evento_identifier, leaved, false);
+    }
+
+    public static void deserialize(Player p, String evento_identifier, boolean leaved, boolean force) {
 
         if(aEventos.getEventoManager().getEvento() == null) return;
-        if(!aEventos.getEventoManager().getEvento().requireEmptyInventory()) return;
+        if(!force && !aEventos.getEventoManager().getEvento().requireEmptyInventory()) return;
         if(!InventoryConfigFile.exists(p.getUniqueId().toString())) return;
 
         YamlConfiguration config = InventoryConfigFile.get(p.getUniqueId().toString());

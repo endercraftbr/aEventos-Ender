@@ -34,20 +34,28 @@ import com.ars3ne.eventos.hooks.clans.ClanEventSession;
 import com.ars3ne.eventos.hooks.clans.ClanHooks;
 import com.ars3ne.eventos.listeners.eventos.PaintballListener;
 import com.ars3ne.eventos.utils.TextColor;
+import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.*;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+@SuppressWarnings("deprecation")
 public class Paintball extends Evento {
+
+    private static final int SNOWBALL_SLOT = 0;
+    private static final int SNOWBALL_AMOUNT = 16;
 
     private final YamlConfiguration config;
     private final PaintballListener listener = new PaintballListener();
@@ -60,6 +68,7 @@ public class Paintball extends Evento {
     private final String blue_name;
     private final String red_name;
     private boolean pvp_enabled, team_selected = false;
+    private final Map<Block, BlockState> painted_blocks = new HashMap<>();
 
     private final ClanEventSession clan_session = ClanHooks.createSession();
 
@@ -94,12 +103,6 @@ public class Paintball extends Evento {
         team_selected = true;
 
         List<String> team_st = config.getStringList("Messages.Team");
-
-        ItemStack bow = new ItemStack(Material.BOW, 1);
-        ItemMeta meta = bow.getItemMeta();
-        meta.addEnchant(Enchantment.INFINITY, 1, true);
-        meta.addEnchant(Enchantment.UNBREAKING, 5, true);
-        bow.setItemMeta(meta);
 
         // De itens aos jogadores.
         for(Player p: getPlayers()) {
@@ -160,8 +163,7 @@ public class Paintball extends Evento {
                 p.teleport(red);
             }
 
-            p.getInventory().addItem(bow);
-            p.getInventory().addItem(new ItemStack(Material.ARROW, 1));
+            replenishSnowballs(p);
 
         }
 
@@ -242,6 +244,8 @@ public class Paintball extends Evento {
     @Override
     public void stop() {
 
+        restorePaintedBlocks();
+
         // Remova a armadura dos jogadores.
         for(Player p: getPlayers()) {
             p.getInventory().setHelmet(null);
@@ -318,5 +322,67 @@ public class Paintball extends Evento {
     }
 
     public boolean isPvPEnabled() { return this.pvp_enabled; }
+
+    public void replenishSnowballs(Player p) {
+        p.getInventory().setItem(SNOWBALL_SLOT, new ItemStack(Material.SNOWBALL, SNOWBALL_AMOUNT));
+    }
+
+    public void paint(Player player, Block block, BlockFace face) {
+
+        if(block == null) return;
+        if(!getPlayers().contains(player)) return;
+
+        XMaterial wool = null;
+        if(blue_team.contains(player)) wool = XMaterial.BLUE_WOOL;
+        if(red_team.contains(player)) wool = XMaterial.RED_WOOL;
+        if(wool == null) return;
+
+        if(face == BlockFace.EAST || face == BlockFace.WEST) {
+            for(int y = -1; y <= 1; y++) {
+                for(int z = -1; z <= 1; z++) {
+                    paintBlock(block.getRelative(0, y, z), wool);
+                }
+            }
+            return;
+        }
+
+        if(face == BlockFace.NORTH || face == BlockFace.SOUTH) {
+            for(int x = -1; x <= 1; x++) {
+                for(int y = -1; y <= 1; y++) {
+                    paintBlock(block.getRelative(x, y, 0), wool);
+                }
+            }
+            return;
+        }
+
+        for(int x = -1; x <= 1; x++) {
+            for(int z = -1; z <= 1; z++) {
+                paintBlock(block.getRelative(x, 0, z), wool);
+            }
+        }
+
+    }
+
+    private void paintBlock(Block block, XMaterial wool) {
+
+        if(block.getType().isAir()) return;
+        if(!block.getType().isSolid()) return;
+
+        if(!painted_blocks.containsKey(block)) {
+            painted_blocks.put(block, block.getState());
+        }
+
+        block.setType(wool.parseMaterial());
+
+    }
+
+    private void restorePaintedBlocks() {
+
+        for(BlockState state: painted_blocks.values()) {
+            state.update(true, false);
+        }
+        painted_blocks.clear();
+
+    }
 
 }

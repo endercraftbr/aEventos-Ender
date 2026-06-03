@@ -10,32 +10,31 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - ' &e■ &b&lEVENTO ➜ &e&l@name'
-    - " &e■ &bVote em qual evento você quer que inicie agora!"
-    - " &e■ &b* &f@alternative1 &b- &f@votes &bvotos (&f@percentage&b%)"
-    - " &e■ &b* &f@alternative2 &b- &f@votes &bvotos (&f@percentage&b%)"
-    - " &e■ &b* &f@alternative3 &b- &f@votes &bvotos (&f@percentage&b%)"
-    - " &e■ &bChamadas restantes: &f@broadcasts"
-    - ""
-  Voted: " &e■ &bVocê votou no evento &f@alternative&b!"
-  Already voted: " &e■ &bVocê já votou!"
-  Invalid: " &e■ &bEsta alternativa é inválida."
+    - ''
+    - ' &8» <#d919ff>Vote em qual evento você quer que inicie agora!'
+    - ' &8» <gray>* <white>@alternative1</white> - <white>@votes</white> votos (<white>@percentage</white>%)'
+    - ' &8» <gray>* <white>@alternative2</white> - <white>@votes</white> votos (<white>@percentage</white>%)'
+    - ' &8» <gray>* <white>@alternative3</white> - <white>@votes</white> votos (<white>@percentage</white>%)'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Voted: ' &8» <#3cff19>Você votou no evento <white>@alternative</white>!'
+  Already voted: '<red>Você já votou!'
+  Invalid: '<red>Esta alternativa é inválida.'
   Winner:
-    - ""
-    - " &e■ &bA votação foi encerrada!"
-    - " &e■ &bCom &f@votes &bvotos (&f@percentage&b%), o evento vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &8» <#3cff19>A votação foi encerrada!'
+    - ' &8» <gray>Com <white>@votes</white> votos (<white>@percentage</white>%), o evento vencedor foi <white>@winner</white>!'
+    - ''
   No votes:
-    - ""
-    - " &e■ &bA votação foi encerrada!"
-    - " &e■ &bNão houveram votos. Iniciando evento aleatório..."
-    - ""
-  Hover: "&b* Clique para votar no evento &f@alternative&b."
+    - ''
+    - ' &8» <#ff0000>A votação foi encerrada!'
+    - ' &8» <gray>Não houveram votos. Iniciando evento aleatório...'
+    - ''
+  Hover: '<#3cff19>* Clique para votar no evento <white>@alternative</white>.'
   Cancelled:
-    - ""
-    - " &e■ &bA votação foi cancelada manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>A votação foi cancelada manualmente.'
+    - ''
 
 # Alternativas
 Alternatives:

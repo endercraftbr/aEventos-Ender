@@ -73,52 +73,52 @@ Itens:
       base-effect: STRENGTH, false, false
 Messages:
   Broadcast:
-  - ''
-  - ' &e■ &b&lEVENTO ➜ &6&l@name'
-  - ' &e■ &bPara participar, digite &f/evento'
-  - ' &e■ &bPrêmio: &2$&f@money &b+ &6[Gladiador]'
-  - ' &e■ &bJogadores no evento: &f@players'
-  - ' &e■ &bChamadas restantes: &f@broadcasts'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Gladiador]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-  - ''
-  - ' &e■ &bIniciando evento...'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bO clã vencedor foi: &f@guild&b!'
-  - ' &e■ &bOs sobreviventes restantes foram: &f@winner&b!'
-  - ''
+    - ''
+    - ' &7Clã vencedor: &#d919ff@guild'
+    - ' &7Sobreviventes: &#d919ff@winner'
+    - ''
   No winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bNão houveram vencedores.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-  - ''
-  - ' &e■ &bEvento cancelado.'
-  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   No guilds:
-  - ''
-  - ' &e■ &bEvento cancelado.'
-  - ' &e■ &bA quantidade mínima de clans não foi atingida.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de clans não foi atingida.'
+    - ''
   Cancelled:
-  - ''
-  - ' &e■ &bO evento foi cancelado manualmente.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Enabling:
-  - ' &e■ &bO PvP será ativado em &f@time &bsegundos!'
+    - ' &8» <gray>O PvP será ativado em <white>@time</white> segundos!'
   Enabled:
-  - ''
-  - ' &e■ &bO PvP foi ativado. Boa sorte á todos!'
-  - ''
+    - ''
+    - ' &8» <#3cff19>O PvP foi ativado. Boa sorte a todos!'
+    - ''
   Pickup:
-  - ' &e■ &bVocê tem &f@time &bsegundos para pegar os drops.'
-  Maximum: ' &e■ &bO seu clan já bateu a quantidade máxima de jogadores!'
-  No guild: ' &e■ &bVocê precisa ser membro de um clã para participar do evento!'
+    - ' &8» <gray>Você tem <white>@time</white> segundos para pegar os drops.'
+  Maximum: '<red>O seu clan já bateu a quantidade máxima de jogadores!'
+  No guild: '<red>Você precisa ser membro de um clã para participar do evento!'
+
+# Recompensas. Elas serão dadas ao vencedor.
 Rewards:
   Tag:
     Enabled: true

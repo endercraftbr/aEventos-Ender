@@ -45,6 +45,8 @@ public class EventoChat implements EventoInterface{
 
     private final EventoType type;
     private boolean happening;
+    private boolean startCommandsExecuted;
+    private boolean endCommandsExecuted;
     private final boolean count_participation;
     private final boolean count_win;
     private final String permission;
@@ -82,6 +84,7 @@ public class EventoChat implements EventoInterface{
 
         EventoStartingEvent starting = new EventoStartingEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(starting);
+        executeStartCommands();
 
         new BukkitRunnable() {
 
@@ -183,6 +186,48 @@ public class EventoChat implements EventoInterface{
 
         aEventos.getCacheManager().updateCache();
         aEventos.getEventoChatManager().startEvento(EventoType.NONE, null);
+        executeEndCommands();
+    }
+
+    private void executeStartCommands() {
+        if(startCommandsExecuted) return;
+        startCommandsExecuted = true;
+        executeLifecycleCommands("Start");
+    }
+
+    private void executeEndCommands() {
+        if(endCommandsExecuted) return;
+        endCommandsExecuted = true;
+        executeLifecycleCommands("End");
+    }
+
+    private void executeLifecycleCommands(String moment) {
+        List<String> commands = aEventos.getInstance().getConfig().getStringList("Event commands." + moment);
+
+        for(String command : commands) {
+            String formatted = formatLifecycleCommand(command);
+            if(formatted.isEmpty()) continue;
+            aEventos.getInstance().getServer().dispatchCommand(aEventos.getInstance().getServer().getConsoleSender(), formatted);
+        }
+    }
+
+    private String formatLifecycleCommand(String command) {
+        if(command == null) return "";
+
+        String formatted = command.trim();
+        if(formatted.startsWith("/")) formatted = formatted.substring(1).trim();
+        if(formatted.isEmpty()) return "";
+
+        return formatted
+                .replace("@name", config.getString("Evento.Title", ""))
+                .replace("@file", getEventFileName())
+                .replace("@type", EventoType.getString(type));
+    }
+
+    private String getEventFileName() {
+        String filename = config.getString("filename", "");
+        if(filename.endsWith(".yml")) return filename.substring(0, filename.length() - 4);
+        return filename;
     }
 
     public void join(Player p) {

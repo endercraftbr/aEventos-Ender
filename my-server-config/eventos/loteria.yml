@@ -14,32 +14,30 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - ' &e■ &b&lEVENTO ➜ &6&l@name'
-    - " &e■ &bPara apostar, digite &f/evento <número entre 0 á @max>"
-    - " &e■ &bPrêmio: &2$&f@reward &b+ &2[Loteria]"
-    - " &e■ &bCusto por aposta: &2$&f@cost"
-    - " &e■ &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#ff8c00>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Digite um número de <white>0 a @max</white> no chat.'
+    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[Loteria]</white>'
+    - ' &8» <gray>Custo da aposta: <#3cff19>$@cost'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - " &e■ &bO evento &f@name &bfoi finalizado!"
-    - " &e■ &bO vencedor foi &f@winner&b!"
-    - " &e■ &bO número sorteado foi &f@number&b."
-    - ""
+    - ''
+    - ' &6&lLOTERIA'
+    - ' &7Vencedor: &#ff8c00@winner'
+    - ' &7Número sorteado: &#ff8c00@number'
+    - ''
   No winner:
-    - ""
-    - " &e■ &bO evento &f@name &bfoi finalizado!"
-    - " &e■ &bNão houveram vencedores."
-    - " &e■ &bO número sorteado foi &f@number&b."
-    - ""
+    - ''
+    - ' &8» <red>Ninguém acertou o número da loteria! O número era: <white>@number</white>'
+    - ''
   Cancelled:
-    - ""
-    - " &e■ &bO evento foi cancelado manualmente."
-    - ""
-  No money: " &e■ &bVocê não tem dinheiro suficiente para apostar. &f(@cost)"
-  Lose: " &e■ &bVocê apostou no número &f@number&b, mas infelizmente não venceu."
-  Invalid: " &e■ &bUso correto: &f/evento <número entre 0 á @max>"
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  No money: '<red>Você não possui saldo suficiente para tentar na loteria. <gray>Custo por tentativa: <white>@cost</white>'
+  Lose: '<red>Você apostou no número <white>@number</white>, mas infelizmente não venceu.'
+  Invalid: '<red>Uso correto: <white>/evento número entre 0 e @max</white>'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

@@ -12,26 +12,26 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - " &e■ &b&lEVENTO ➜ &3&l@name"
-    - " &e■ &bDigite a seguinte palavra no chat: &f@word"
-    - " &e■ &bPrêmio: &2$&f@reward &b+ &3[Palavra]"
-    - " &e■ &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Seja o primeiro a digitar a palavra exata no chat:'
+    - ' &8» <white><bold>@word</bold></white>'
+    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[Palavra]</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - " &e■ &bO evento &f@name &bfoi finalizado!"
-    - " &e■ &bO vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &d&lPALAVRA'
+    - ' &7Vencedor: &#d919ff@winner'
+    - ''
   No winner:
-    - ""
-    - " &e■ &bO evento &f@name &bfoi finalizado!"
-    - " &e■ &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   Cancelled:
-    - ""
-    - " &e■ &bO evento foi cancelado manualmente."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
 
 Words: # Lista de palavras.
   - Capcioso

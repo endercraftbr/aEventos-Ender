@@ -38,119 +38,278 @@ import com.ars3ne.eventos.utils.NumberFormatter;
 import com.ars3ne.eventos.utils.Utils;
 import com.cryptomorin.xseries.XItemStack;
 import com.ars3ne.eventos.utils.TextColor;
+import dev.jorel.commandapi.CommandAPICommand;
+import dev.jorel.commandapi.arguments.Argument;
+import dev.jorel.commandapi.arguments.ArgumentSuggestions;
+import dev.jorel.commandapi.arguments.GreedyStringArgument;
+import dev.jorel.commandapi.arguments.StringArgument;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
+import java.util.stream.Collectors;
 
-public class EventoCommand implements CommandExecutor {
+public class EventoCommand {
 
     public static final Map<Player, YamlConfiguration> setup = new HashMap<>();
+    private static final List<String> DEFAULT_EVENT_CONFIGS = Arrays.asList(
+            "parkour", "campominado", "spleef", "corrida", "semaforo", "batataquente",
+            "frog", "fight", "killer", "sumo", "astronauta", "paintball", "votacao",
+            "hunter", "quiz", "anvil", "loteria", "bolao", "gladiador", "matematica",
+            "palavra", "fastclick", "nexus", "sorteio", "thor", "battleroyale"
+    );
+    private static final List<String> SETUP_ARGUMENTS = Arrays.asList(
+            "entrada", "saida", "espera", "fila", "lobby", "camarote", "assistir",
+            "pos", "pos1", "pos2", "pos3", "pos4", "kit", "item", "itens", "sair"
+    );
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+    public void register() {
+        new CommandAPICommand("evento")
+                .withAliases("aeventos")
+                .executes((sender, args) -> {
+                    executeEvento(sender, new String[0]);
+                })
+                .withSubcommand(simpleSubcommand("sair", null, "sair"))
+                .withSubcommand(simpleSubcommand("assistir", "aeventos.spectator", "assistir"))
+                .withSubcommand(simpleSubcommand("camarote", "aeventos.spectator", "camarote"))
+                .withSubcommand(simpleSubcommand("parar", "aeventos.admin", "parar"))
+                .withSubcommand(simpleSubcommand("cancelar", "aeventos.admin", "cancelar"))
+                .withSubcommand(simpleSubcommand("reload", "aeventos.admin", "reload"))
+                .withSubcommand(simpleSubcommand("forcestart", "aeventos.admin", "forcestart"))
+                .withSubcommand(simpleSubcommand("ajuda", null, "ajuda"))
+                .withSubcommand(simpleSubcommand("help", null, "help"))
+                .withSubcommand(iniciarSubcommand())
+                .withSubcommand(kickSubcommand())
+                .withSubcommand(criarConfigSubcommand())
+                .withSubcommand(setupSubcommand())
+                .withOptionalArguments(new GreedyStringArgument("payload").replaceSuggestions(ArgumentSuggestions.strings()))
+                .executes((sender, args) -> {
+                    executePayload(sender, (String) args.get("payload"));
+                })
+                .register();
 
-        if(cmd.getName().equalsIgnoreCase("sair")) {
-            return handleLeave(sender);
+        new CommandAPICommand("sair")
+                .executes((sender, args) -> {
+                    handleLeave(sender);
+                })
+                .register();
+    }
+
+    private CommandAPICommand simpleSubcommand(String name, String permission, String... args) {
+        CommandAPICommand command = new CommandAPICommand(name)
+                .executes((sender, commandArgs) -> {
+                    executeEvento(sender, args);
+                });
+        if(permission != null) {
+            command.withPermission(permission);
         }
+        return command;
+    }
 
-        if(cmd.getName().equalsIgnoreCase("evento")) {
+    private CommandAPICommand iniciarSubcommand() {
+        return new CommandAPICommand("iniciar")
+                .withPermission("aeventos.admin")
+                .withArguments(eventNameArgument("evento"))
+                .withOptionalArguments(new StringArgument("recompensa"))
+                .executes((sender, args) -> {
+                    String eventName = (String) args.get("evento");
+                    String reward = (String) args.get("recompensa");
+                    executeEvento(sender, reward == null
+                            ? new String[]{"iniciar", eventName}
+                            : new String[]{"iniciar", eventName, reward});
+                });
+    }
+
+    private CommandAPICommand kickSubcommand() {
+        return new CommandAPICommand("kick")
+                .withPermission("aeventos.admin")
+                .withArguments(new StringArgument("jogador").replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+                        Bukkit.getOnlinePlayers().stream().map(Player::getName).collect(Collectors.toList()))))
+                .executes((sender, args) -> {
+                    executeEvento(sender, new String[]{"kick", (String) args.get("jogador")});
+                });
+    }
+
+    private CommandAPICommand criarConfigSubcommand() {
+        return new CommandAPICommand("criarconfig")
+                .withPermission("aeventos.admin")
+                .withArguments(new StringArgument("evento").replaceSuggestions(ArgumentSuggestions.stringCollection(info -> defaultEventConfigSuggestions())))
+                .executes((sender, args) -> {
+                    executeEvento(sender, new String[]{"criarconfig", (String) args.get("evento")});
+                });
+    }
+
+    private CommandAPICommand setupSubcommand() {
+        return new CommandAPICommand("setup")
+                .withPermission("aeventos.admin")
+                .executes((sender, args) -> {
+                    executeEvento(sender, new String[]{"setup"});
+                })
+                .withOptionalArguments(new StringArgument("arg").replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+                        senderSetupSuggestions(info.sender()))))
+                .withOptionalArguments(new StringArgument("kit").replaceSuggestions(ArgumentSuggestions.stringCollection(info ->
+                        setupKitSuggestions(info.sender()))))
+                .executes((sender, args) -> {
+                    String arg = (String) args.get("arg");
+                    String kit = (String) args.get("kit");
+                    if(arg == null) {
+                        executeEvento(sender, new String[]{"setup"});
+                    }else if(kit == null) {
+                        executeEvento(sender, new String[]{"setup", arg});
+                    }else {
+                        executeEvento(sender, new String[]{"setup", arg, kit});
+                    }
+                });
+    }
+
+    private Argument<String> eventNameArgument(String nodeName) {
+        return new StringArgument(nodeName).replaceSuggestions(ArgumentSuggestions.stringCollection(info -> configuredEventNames()));
+    }
+
+    private void executePayload(CommandSender sender, String payload) {
+        String trimmed = payload == null ? "" : payload.trim();
+        if(trimmed.isEmpty()) {
+            executeEvento(sender, new String[0]);
+            return;
+        }
+        executeEvento(sender, trimmed.split("\\s+"));
+    }
+
+    private Collection<String> configuredEventNames() {
+        List<File> files = EventoConfigFile.getAllFiles();
+        if(files == null) return Collections.emptyList();
+
+        return files.stream()
+                .map(File::getName)
+                .filter(name -> name.endsWith(".yml"))
+                .map(name -> name.substring(0, name.length() - 4))
+                .filter(name -> !name.contains("converted"))
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    private Collection<String> defaultEventConfigSuggestions() {
+        return DEFAULT_EVENT_CONFIGS.stream()
+                .filter(this::hasDefaultEventResource)
+                .filter(name -> !EventoConfigFile.exists(name))
+                .collect(Collectors.toList());
+    }
+
+    private boolean hasDefaultEventResource(String name) {
+        try(InputStream resource = aEventos.getInstance().getResource("eventos/" + name + ".yml")) {
+            return resource != null;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private boolean isInventoryBypassWorld(Player p) {
+        String playerWorld = p.getWorld().getName();
+        for(String world : aEventos.getInstance().getConfig().getStringList("Inventory bypass worlds")) {
+            if(world.equalsIgnoreCase(playerWorld)) return true;
+        }
+        return false;
+    }
+
+    private Collection<String> senderSetupSuggestions(CommandSender sender) {
+        if(sender instanceof Player && setup.containsKey((Player) sender)) {
+            return SETUP_ARGUMENTS;
+        }
+        return configuredEventNames();
+    }
+
+    private Collection<String> setupKitSuggestions(CommandSender sender) {
+        if(!(sender instanceof Player)) return Collections.emptyList();
+
+        YamlConfiguration settings = setup.get((Player) sender);
+        if(settings == null || !settings.isSet("Itens.Normal")) return Collections.emptyList();
+
+        return Arrays.asList("normal", "last", "lastfight");
+    }
+
+    private boolean executeEvento(CommandSender sender, String[] args) {
 
             if(args.length == 0) {
 
-                // Se não está acontecendo nenhum evento, então envie as mensagens com os comandos.
+                // Se não está acontecendo um evento, mande um erro.
                 if(aEventos.getEventoManager().getEvento() == null) {
+                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.No event").replace("&", "§")));
+                    return true;
+                }
 
-                    // Se o GUI estiver ativado, então abra o inventário principal.
-                    if(aEventos.getInstance().getConfig().getBoolean("Enable GUI")) {
+                // Se tem um evento ocorrendo, então entre nele.
 
-                        if(sender instanceof Player) {
-                            InventoryManager.openMainInventory((Player)sender);
-                        }
+                // Se o executor não é um player, mande um erro.
+                if (!(sender instanceof Player)) {
+                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
+                    return true;
+                }
+                Player p = (Player) sender;
 
-                        if(!aEventos.getInstance().getConfig().getBoolean("Show commands")) return true;
-                    }
+                // Se o evento está fechado, retorne um erro.
+                if(!aEventos.getEventoManager().getEvento().isOpen()) {
+                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Closed").replace("&", "§")));
+                    return true;
+                }
 
+                // Se o jogador não tem a permissão para participar do evento, retorne um erro.
+                if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
+                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not allowed").replace("&", "§")));
+                    return true;
+                }
 
-                    // Se tiver a permissão de admin, então mande os comandos de admin.
-                    if(sender.hasPermission("aeventos.admin")) {
-                        List<String> broadcast_messages = aEventos.getInstance().getConfig().getStringList("Messages.DefaultAdmin");
-                        for(String s : broadcast_messages) {
-                            sender.sendMessage(TextColor.parse(s.replace("&", "§")));
-                        }
-                    }else {
-                        List<String> broadcast_messages = aEventos.getInstance().getConfig().getStringList("Messages.Default");
-                        for(String s : broadcast_messages) {
-                            sender.sendMessage(TextColor.parse(s.replace("&", "§")));
-                        }
-                    }
+                // Se o usuário já está no evento, retorne um erro.
+                if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
+                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already joined").replace("&", "§")));
+                    return true;
+                }
 
-                }else {
-                    // Se tem um evento ocorrendo, então entre nele.
-
-                    // Se o executor não é um player, mande um erro.
-                    if (!(sender instanceof Player)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Console").replace("&", "§")));
-                        return true;
-                    }
-                    Player p = (Player) sender;
-
-                    // Se o evento está fechado, retorne um erro.
-                    if(!aEventos.getEventoManager().getEvento().isOpen()) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Closed").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o jogador não tem a permissão para participar do evento, retorne um erro.
-                    if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Not allowed").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o usuário já está no evento, retorne um erro.
-                    if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already joined").replace("&", "§")));
-                        return true;
-                    }
-
-                    // Se o usuário já está no modo espectador, retorne um erro.
-                    if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already spectator").replace("&", "§")));
-                        return true;
-                    }
+                // Se o usuário já está no modo espectador, retorne um erro.
+                if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
+                    sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Already spectator").replace("&", "§")));
+                    return true;
+                }
 
 
-                    // Se o evento requer um inventário vazio, e o usuário possui itens no inventário, retorne um erro.
-                    if(aEventos.getEventoManager().getEvento().requireEmptyInventory()) {
+                boolean inventoryBypassWorld = isInventoryBypassWorld(p);
+                boolean inventoryFull = Utils.isInventoryFull(p);
 
-                        if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
-                            InventorySerializer.serialize(p, aEventos.getEventoManager().getEvento().getIdentifier());
-                        }else {
-                            if(Utils.isInventoryFull(p)) {
-                                sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
-                                return true;
-                            }
-                        }
+                // Se o evento requer um inventário vazio, e o usuário possui itens no inventário, retorne um erro.
+                if(aEventos.getEventoManager().getEvento().requireEmptyInventory()) {
 
-                    }
-
-                    // double verification, always check if player inventory is empty
-                    if(Utils.isInventoryFull(p)) {
+                    if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
+                        InventorySerializer.serialize(p, aEventos.getEventoManager().getEvento().getIdentifier());
+                        inventoryFull = false;
+                    }else if(inventoryFull && inventoryBypassWorld) {
+                        aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
+                        inventoryFull = false;
+                    }else if(inventoryFull) {
                         sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
                         return true;
                     }
 
-                    // Entre no evento.
-                    aEventos.getEventoManager().getEvento().joinBungeecord(p);
                 }
+
+                // double verification, always check if player inventory is empty
+                if(inventoryFull) {
+                    if(inventoryBypassWorld) {
+                        aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
+                    }else {
+                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
+                        return true;
+                    }
+                }
+
+                // Entre no evento.
+                aEventos.getEventoManager().getEvento().joinBungeecord(p);
             }
 
             if(args.length >= 1) {
@@ -228,8 +387,12 @@ public class EventoCommand implements CommandExecutor {
 
                     // Se o usuário não está com o inventário vazio, retorne um erro.
                     if(Utils.isInventoryFull(p)) {
-                        sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
-                        return true;
+                        if(isInventoryBypassWorld(p)) {
+                            aEventos.getEventoManager().getEvento().saveSpectatorInventoryForRestore(p);
+                        }else {
+                            sender.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Empty inventory").replace("&", "§")));
+                            return true;
+                        }
                     }
 
                     // Entre no modo espectador.
@@ -887,9 +1050,8 @@ public class EventoCommand implements CommandExecutor {
                 }
 
             }
-        }
 
-        return false;
+        return true;
     }
 
     private boolean handleLeave(CommandSender sender) {

@@ -79,10 +79,7 @@ public class HunterListener implements Listener {
             return;
         }
 
-        if(((p.getHealth() - e.getFinalDamage()) <= 0)) {
-            e.setCancelled(true);
-        }
-
+        e.setCancelled(true);
         evento.eliminate(p, shooter);
 
 

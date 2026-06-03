@@ -56,6 +56,15 @@ public class ConnectionManager {
         pool = new ConnectionPoolManager();
     }
 
+    private void logException(Exception e) {
+        String message = e.getMessage();
+        if(message != null) {
+            Bukkit.getConsoleSender().sendMessage(message);
+        }else {
+            e.printStackTrace();
+        }
+    }
+
     public void close() {
 
         if(is_sqlite) {
@@ -144,7 +153,7 @@ public class ConnectionManager {
 
             }catch (SQLException e) {
 
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
 
             }
 
@@ -184,7 +193,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, statement, results);
 
             }catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -222,7 +231,7 @@ public class ConnectionManager {
 
             }catch (SQLException e) {
 
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
 
             }
 
@@ -257,7 +266,7 @@ public class ConnectionManager {
             return result;
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -295,7 +304,7 @@ public class ConnectionManager {
 
             } catch (ParseException | SQLException e) {
 
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
 
             }
 
@@ -334,7 +343,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             } catch (ParseException | SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -368,7 +377,7 @@ public class ConnectionManager {
             return result;
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -406,7 +415,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             } catch (ParseException | SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -444,7 +453,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             } catch (ParseException | SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -478,7 +487,7 @@ public class ConnectionManager {
             return result;
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -510,7 +519,7 @@ public class ConnectionManager {
             return result;
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -544,7 +553,7 @@ public class ConnectionManager {
             return result;
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -573,7 +582,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             }catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -607,7 +616,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             }catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -650,7 +659,7 @@ public class ConnectionManager {
             }
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -692,7 +701,7 @@ public class ConnectionManager {
             }
 
         }catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return null;
@@ -737,7 +746,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, statement, results);
 
             }catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -781,7 +790,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, statement, results);
 
             }catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -811,7 +820,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             } catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -841,7 +850,7 @@ public class ConnectionManager {
                 pool.close(is_sqlite, conn, update, null);
 
             } catch (SQLException e) {
-                Bukkit.getConsoleSender().sendMessage(e.getMessage());
+                logException(e);
             }
 
         });
@@ -864,7 +873,7 @@ public class ConnectionManager {
             return has_results;
 
         } catch (SQLException e) {
-            Bukkit.getConsoleSender().sendMessage(e.getMessage());
+            logException(e);
         }
 
         return true;

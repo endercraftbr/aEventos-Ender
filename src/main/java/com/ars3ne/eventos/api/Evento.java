@@ -56,11 +56,15 @@ public class Evento implements EventoInterface{
     private final Map<UUID, GameMode> previousGameModes = new HashMap<>();
     private final Set<UUID> eliminatedSpectators = new HashSet<>();
     private final Set<UUID> inventoryRestoreSpectators = new HashSet<>();
+    private final Set<UUID> forcedInventoryRestorePlayers = new HashSet<>();
+    private final Set<UUID> forcedInventoryRestoreSpectators = new HashSet<>();
     private int spectatorActionbarTask = -1;
     
     private final EventoType type;
     private boolean happening;
     private boolean open;
+    private boolean startCommandsExecuted;
+    private boolean endCommandsExecuted;
     private final boolean allow_spectator;
     private final boolean empty_inventory;
     private boolean elimination;
@@ -92,7 +96,7 @@ public class Evento implements EventoInterface{
         this.identifier = type.toString() + " " + strDate;
 
         switch(type) {
-            case SPLEEF: case BATATA_QUENTE: case FIGHT: case KILLER: case SUMO: case QUIZ: case ANVIL: case THOR: case BATTLE_ROYALE:
+            case SPLEEF: case BATATA_QUENTE: case FIGHT: case KILLER: case SUMO: case QUIZ: case ANVIL: case THOR: case BATTLE_ROYALE: case CAMPO_MINADO:
                 this.elimination = true;
                 break;
         }
@@ -112,6 +116,7 @@ public class Evento implements EventoInterface{
 
         EventoStartingEvent starting = new EventoStartingEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(starting);
+        executeStartCommands();
 
         if(this.bungeecord_enabled && config.getString("Locations.Server") != null){
             BungeecordHook.startEvento(type.toString(), config.getString("filename").substring(0, config.getString("filename").length() - 4));
@@ -395,13 +400,7 @@ public class Evento implements EventoInterface{
 
         for (Player player : players) {
 
-            if(this.empty_inventory) {
-                player.getInventory().clear();
-                if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
-                    if(player.isDead()) player.spigot().respawn();
-                    InventorySerializer.deserialize(player, this.identifier, false);
-                }
-            }
+            restorePlayerInventory(player, false);
 
             if(!this.open && !this.win.contains(player)) {
                 PlayerLoseEvent lose = new PlayerLoseEvent(player, config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
@@ -422,6 +421,7 @@ public class Evento implements EventoInterface{
         Bukkit.getPluginManager().callEvent(stop);
 
         aEventos.getEventoManager().startEvento(EventoType.NONE, null);
+        executeEndCommands();
     }
 
     public void joinBungeecord(Player p) {
@@ -430,6 +430,16 @@ public class Evento implements EventoInterface{
         }else {
             join(p);
         }
+    }
+
+    public void saveInventoryForRestore(Player p) {
+        InventorySerializer.serialize(p, this.identifier, true);
+        forcedInventoryRestorePlayers.add(p.getUniqueId());
+    }
+
+    public void saveSpectatorInventoryForRestore(Player p) {
+        InventorySerializer.serialize(p, this.identifier, true);
+        forcedInventoryRestoreSpectators.add(p.getUniqueId());
     }
 
     public void join(Player p) {
@@ -507,23 +517,17 @@ public class Evento implements EventoInterface{
         players.remove(p);
         this.teleport(p, "exit");
 
-        if(this.empty_inventory) {
-            p.getInventory().clear();
-            if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
-                if(p.isDead()) p.spigot().respawn();
-                InventorySerializer.deserialize(p, this.identifier, false);
-            }
-        }
+        restorePlayerInventory(p, false);
 
         for(PotionEffect potion: p.getActivePotionEffects()) {
             p.removePotionEffect(potion.getType());
         }
 
-        if(!this.open && this.elimination && players.size() == 1) {
+        if(shouldResolveEliminationEnd() && !this.open && this.elimination && players.size() == 1) {
             this.winner(players.get(0));
         }
 
-        if(!this.open && players.size() == 0) {
+        if(shouldResolveEliminationEnd() && !this.open && players.size() == 0) {
             List<String> broadcast_messages = config.getStringList("Messages.No winner");
             List<String> formattedMessages = new ArrayList<>();
             for(String s : broadcast_messages) {
@@ -546,23 +550,17 @@ public class Evento implements EventoInterface{
         players.remove(p);
         this.teleport(p, "exit");
 
-        if(this.empty_inventory) {
-            p.getInventory().clear();
-            if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
-                if(p.isDead()) p.spigot().respawn();
-                InventorySerializer.deserialize(p, this.identifier, leaved);
-            }
-        }
+        restorePlayerInventory(p, leaved);
 
         for(PotionEffect potion: p.getActivePotionEffects()) {
             p.removePotionEffect(potion.getType());
         }
 
-        if(!this.open && this.elimination && players.size() == 1) {
+        if(shouldResolveEliminationEnd() && !this.open && this.elimination && players.size() == 1) {
             this.winner(players.get(0));
         }
 
-        if(!this.open && players.size() == 0) {
+        if(shouldResolveEliminationEnd() && !this.open && players.size() == 0) {
             List<String> broadcast_messages = config.getStringList("Messages.No winner");
             List<String> formattedMessages = new ArrayList<>();
             for(String s : broadcast_messages) {
@@ -590,9 +588,15 @@ public class Evento implements EventoInterface{
         Location location = p.getLocation().clone();
         players.remove(p);
 
-        if(this.empty_inventory) {
+        UUID uuid = p.getUniqueId();
+        boolean forceRestore = forcedInventoryRestorePlayers.remove(uuid);
+        if(this.empty_inventory || forceRestore) {
             p.getInventory().clear();
-            inventoryRestoreSpectators.add(p.getUniqueId());
+            if(forceRestore) {
+                forcedInventoryRestoreSpectators.add(uuid);
+            }else {
+                inventoryRestoreSpectators.add(uuid);
+            }
         }
 
         for(PotionEffect potion: p.getActivePotionEffects()) {
@@ -609,7 +613,7 @@ public class Evento implements EventoInterface{
 
         setSpectatorGameMode(p);
         if(!spectators.contains(p)) spectators.add(p);
-        eliminatedSpectators.add(p.getUniqueId());
+        eliminatedSpectators.add(uuid);
         startSpectatorActionbar();
         p.teleport(location);
         sendEliminatedSubtitle(p);
@@ -635,14 +639,77 @@ public class Evento implements EventoInterface{
 
     }
 
+    private void executeStartCommands() {
+        if(startCommandsExecuted) return;
+        startCommandsExecuted = true;
+        executeLifecycleCommands("Start");
+    }
+
+    private void executeEndCommands() {
+        if(endCommandsExecuted) return;
+        endCommandsExecuted = true;
+        executeLifecycleCommands("End");
+    }
+
+    private void executeLifecycleCommands(String moment) {
+        List<String> commands = aEventos.getInstance().getConfig().getStringList("Event commands." + moment);
+
+        for(String command : commands) {
+            String formatted = formatLifecycleCommand(command);
+            if(formatted.isEmpty()) continue;
+            aEventos.getInstance().getServer().dispatchCommand(aEventos.getInstance().getServer().getConsoleSender(), formatted);
+        }
+    }
+
+    private String formatLifecycleCommand(String command) {
+        if(command == null) return "";
+
+        String formatted = command.trim();
+        if(formatted.startsWith("/")) formatted = formatted.substring(1).trim();
+        if(formatted.isEmpty()) return "";
+
+        return formatted
+                .replace("@name", config.getString("Evento.Title", ""))
+                .replace("@file", getEventFileName())
+                .replace("@type", EventoType.getString(type));
+    }
+
+    private String getEventFileName() {
+        String filename = config.getString("filename", "");
+        if(filename.endsWith(".yml")) return filename.substring(0, filename.length() - 4);
+        return filename;
+    }
+
+    private void restorePlayerInventory(Player p, boolean leaved) {
+        if(forcedInventoryRestorePlayers.remove(p.getUniqueId())) {
+            p.getInventory().clear();
+            if(p.isDead()) p.spigot().respawn();
+            InventorySerializer.deserialize(p, this.identifier, leaved, true);
+            return;
+        }
+
+        if(this.empty_inventory) {
+            p.getInventory().clear();
+            if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
+                if(p.isDead()) p.spigot().respawn();
+                InventorySerializer.deserialize(p, this.identifier, leaved);
+            }
+        }
+    }
+
     private void removeSpectator(Player p, boolean leaved) {
         spectators.remove(p);
 
         UUID uuid = p.getUniqueId();
         boolean eliminated = eliminatedSpectators.remove(uuid);
         boolean restoreInventory = inventoryRestoreSpectators.remove(uuid);
+        boolean forceRestoreInventory = forcedInventoryRestoreSpectators.remove(uuid);
 
-        if(restoreInventory) {
+        if(forceRestoreInventory) {
+            p.getInventory().clear();
+            if(p.isDead()) p.spigot().respawn();
+            InventorySerializer.deserialize(p, this.identifier, leaved, true);
+        }else if(restoreInventory) {
             p.getInventory().clear();
             if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
                 if(p.isDead()) p.spigot().respawn();
@@ -706,12 +773,12 @@ public class Evento implements EventoInterface{
         }
     }
 
-    private void checkEliminationEnd() {
-        if(!this.open && this.elimination && players.size() == 1) {
+    protected void checkEliminationEnd() {
+        if(shouldResolveEliminationEnd() && !this.open && this.elimination && players.size() == 1) {
             this.winner(players.get(0));
         }
 
-        if(!this.open && players.size() == 0) {
+        if(shouldResolveEliminationEnd() && !this.open && players.size() == 0) {
             List<String> broadcast_messages = config.getStringList("Messages.No winner");
             List<String> formattedMessages = new ArrayList<>();
             for(String s : broadcast_messages) {
@@ -721,6 +788,10 @@ public class Evento implements EventoInterface{
             SyncVelocity.sendMessageVelocity(formattedMessages);
             this.stop();
         }
+    }
+
+    protected boolean shouldResolveEliminationEnd() {
+        return true;
     }
 
     public YamlConfiguration getConfig() {

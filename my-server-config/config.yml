@@ -88,6 +88,8 @@ AutoStart:
 Enable GUI: true
 Show commands: true
 Save inventory: false
+# Lista de mundos onde jogadores podem entrar/assistir eventos com inventário cheio. O inventário será salvo, limpo ao entrar e restaurado ao sair.
+Inventory bypass worlds: []
 Spectator gamemode: false
 
 Hook: yclans

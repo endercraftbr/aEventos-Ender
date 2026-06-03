@@ -31,41 +31,42 @@ Itens:
       damage: 0
 Messages:
   Broadcast:
-  - ''
-  - ' &e■ &b&lEVENTO ➜ &3&l@name'
-  - ' &e■ &bPara participar, digite &f/evento'
-  - ' &e■ &bPrêmio: &2$&f@money &b+ &3[Spleef]'
-  - ' &e■ &bJogadores no evento: &f@players'
-  - ' &e■ &bChamadas restantes: &f@broadcasts'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Spleef]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-  - ''
-  - ' &e■ &bIniciando evento...'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bO vencedor foi &f@winner&b!'
-  - ''
+    - ''
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
   No winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bNão houveram vencedores.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-  - ''
-  - ' &e■ &bEvento cancelado.'
-  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   Cancelled:
-  - ''
-  - ' &e■ &bO evento foi cancelado manualmente.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Enabling breaking:
-  - ' &e■ &bAtivando quebra de blocos em &f@time&b segundos...'
+    - ' &8» <gray>Ativando quebra de blocos em <white>@time</white> segundos...'
   Breaking allowed:
-  - ' &e■ &bAgora vocês podem quebrar blocos!'
-  Kick: ' &e■ &bComo você está parado, você será eliminado do evento em &f@time &bsegundos.'
+    - ' &8» <#3cff19>Agora vocês podem quebrar blocos!'
+  Kick: ' &8» <gray>Como você está parado, você será eliminado do evento em <white>@time</white> segundos.'
+
+# Recompensas. Elas serão dadas ao vencedor.
 Rewards:
   Tag:
     Enabled: true

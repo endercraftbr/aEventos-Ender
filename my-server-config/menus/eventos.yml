@@ -158,7 +158,7 @@ Menu:
       paintball: # Nome do arquivo de configuração do evento.
         Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
         Name: "&ePaintball"
-        Material: BOW
+        Material: SNOW_BALL
         Lore:
           - "&7Elimine todos os jogadores"
           - "&7do time inimigo para vencer."

@@ -14,9 +14,14 @@ Evento:
   Red: "Time Vermelho" # O nome do time vermelho.
   Enable PvP: 10 # Tempo em segundos antes do PvP ser ativado.
   Points: 1 # Quantos pontos um time ganhará ao capturar um jogador do time oposto?
-  Max points: 30 # Caso um time obtenha essa quantidade de pontos, ele vence. Para desativar, basta definir como 0.
+  Duration: 300 # Duracao do evento em segundos. Ao acabar, vence o time com mais pontos.
   Capture time: 5 # Quanto tempo, em segundos, um jogador capturado deve esperar para poder voltar a jogar?
   Invincibility: 5 # Tempo em segundos que um jogador será invencível depois de ser respawnado.
+
+# Actionbar
+Actionbar:
+  Normal: '&9@blue: @blueteam &8| &c@red: @redteam &8| &fTempo: @time'
+  Sudden death: '&eMorte subita! &9@blue: @blueteam &8| &c@red: @redteam'
 
 # Mensagens
 Messages:

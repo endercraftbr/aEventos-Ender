@@ -60,8 +60,10 @@ public class Frog extends Evento {
     private Block wool_block;
 
     private final int start;
-    private final int time;
-    private final int snow_time;
+    private final int min_time;
+    private final int max_time;
+    private final int min_snow_time;
+    private final int max_snow_time;
     private int task;
     private boolean level_happening;
     final Random random = new Random();
@@ -71,8 +73,12 @@ public class Frog extends Evento {
 
         this.config = config;
         this.start = config.getInt("Evento.Start");
-        this.time = config.getInt("Evento.Time");
-        this.snow_time = config.getInt("Evento.Snow");
+        int fallback_time = Math.max(1, config.getInt("Evento.Time"));
+        int fallback_snow_time = Math.max(1, config.getInt("Evento.Snow"));
+        this.min_time = getPositiveConfigInt("Evento.Minimum time", fallback_time);
+        this.max_time = Math.max(min_time, getPositiveConfigInt("Evento.Maximum time", fallback_time));
+        this.min_snow_time = getPositiveConfigInt("Evento.Minimum snow", fallback_snow_time);
+        this.max_snow_time = Math.max(min_snow_time, getPositiveConfigInt("Evento.Maximum snow", fallback_snow_time));
         this.level_happening = false;
 
         // Obtenha o cuboid.
@@ -133,7 +139,7 @@ public class Frog extends Evento {
                 if(!isHappening()) Bukkit.getScheduler().cancelTask(task);
                 if(level_happening) return;
                 frog();
-            }, (time + snow_time) * 20L, 20L);
+            }, (getRandomTime() + getRandomSnowTime()) * 20L, 20L);
 
         }, start * 20L);
 
@@ -185,6 +191,8 @@ public class Frog extends Evento {
 
         if(!isHappening()) return;
         level_happening = true;
+        int time = getRandomTime();
+        int snow_time = getRandomSnowTime();
 
         if(remeaning_materials.size() > 1) {
 
@@ -239,19 +247,61 @@ public class Frog extends Evento {
             // Mande a mensagem para todos os participantes.
             List<String> wool_st = config.getStringList("Messages.Wool");
             for (Player player : getPlayers()) {
-                for(String s : wool_st) {
-                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                }
+                sendWoolMessage(player, wool_st);
             }
 
             for (Player player : getSpectators()) {
-                for(String s : wool_st) {
-                    player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
-                }
+                sendWoolMessage(player, wool_st);
             }
 
         }
 
+    }
+
+    private int getPositiveConfigInt(String path, int fallback) {
+        return Math.max(1, config.isSet(path) ? config.getInt(path) : fallback);
+    }
+
+    private int getRandomTime() {
+        return getRandomBetween(min_time, max_time);
+    }
+
+    private int getRandomSnowTime() {
+        return getRandomBetween(min_snow_time, max_snow_time);
+    }
+
+    private int getRandomBetween(int min, int max) {
+        if(max <= min) return min;
+        return min + random.nextInt(max - min + 1);
+    }
+
+    private void sendWoolMessage(Player player, List<String> wool_st) {
+        for(String s : wool_st) {
+            player.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title"))));
+        }
+
+        sendWoolTitle(player);
+    }
+
+    private void sendWoolTitle(Player player) {
+        String title = parseTitle(config.getString("Messages.Wool title", "&c&lBLOCO FINAL"));
+        String subtitle = parseTitle(config.getString("Messages.Wool subtitle", "&7Suba na lã vermelha para vencer!"));
+
+        if(title.isEmpty() && subtitle.isEmpty()) return;
+
+        try {
+            Player.class.getMethod("sendTitle", String.class, String.class, int.class, int.class, int.class).invoke(player, title, subtitle, 5, 60, 10);
+        } catch (NoSuchMethodException ignored) {
+            try {
+                Player.class.getMethod("sendTitle", String.class, String.class).invoke(player, title, subtitle);
+            } catch (ReflectiveOperationException ignoredToo) {
+            }
+        } catch (ReflectiveOperationException ignored) {
+        }
+    }
+
+    private String parseTitle(String message) {
+        return TextColor.legacy(message.replace("@name", config.getString("Evento.Title", "")));
     }
 
     public Block getWoolBlock() {

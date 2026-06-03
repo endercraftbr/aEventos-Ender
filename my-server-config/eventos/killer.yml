@@ -1,443 +1,245 @@
-yplugins-id: 'yeventos-killer'
+Evento:
+  Title: "Killer"
+  Type: "killer"
+  Calls: 6
+  Calls interval: 30
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: "aeventos.evento"
+  Count participation: true
+  Count victory: true
+  Time: 10
+  Pickup time: 20
 
-# Utilize "comando|comando" para criar aliases.
-# Por exemplo: "gm|gamemode"
-# Você pode criar quantas aliases quiser.
-command: 'killer'
+Itens:
+  Enabled: true
+  Helmet:
+    material: DIAMOND_HELMET
+    name: "&eCapacete"
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 3
+  Chestplate:
+    material: DIAMOND_CHESTPLATE
+    name: "&ePeitoral"
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 3
+  Leggings:
+    material: DIAMOND_LEGGINGS
+    name: "&eCalça"
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 3
+  Boots:
+    material: DIAMOND_BOOTS
+    name: "&eBotas"
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 4
+      DURABILITY: 3
+  Inventory:
+    0:
+      material: DIAMOND_SWORD
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        DAMAGE_ALL: 5
+        DURABILITY: 3
+    1:
+      material: DIAMOND_AXE
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        DAMAGE_ALL: 5
+        DURABILITY: 3
+    2:
+      material: BOW
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        ARROW_DAMAGE: 5
+        DURABILITY: 3
+    3:
+      material: GOLDEN_APPLE
+      amount: 16
+      damage: 1
+      lore:
+        - "&cItem do Killer"
+    4:
+      material: GOLDEN_APPLE
+      amount: 16
+      lore:
+        - "&cItem do Killer"
+    5:
+      material: POTION
+      damage: 8226
+      level: 2
+      base-effect: "SPEED, false, false"
+      lore:
+        - "&cItem do Killer"
+    6:
+      material: POTION
+      damage: 8226
+      level: 2
+      base-effect: "SPEED, false, false"
+      lore:
+        - "&cItem do Killer"
+    7:
+      material: POTION
+      damage: 8233
+      level: 2
+      base-effect: "STRENGTH, false, false"
+      lore:
+        - "&cItem do Killer"
+    8:
+      material: POTION
+      damage: 8233
+      level: 2
+      base-effect: "STRENGTH, false, false"
+      lore:
+        - "&cItem do Killer"
+    9:
+      material: DIAMOND_HELMET
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    10:
+      material: DIAMOND_CHESTPLATE
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    11:
+      material: DIAMOND_LEGGINGS
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    12:
+      material: DIAMOND_BOOTS
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    13:
+      material: DIAMOND_HELMET
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    14:
+      material: DIAMOND_CHESTPLATE
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    15:
+      material: DIAMOND_LEGGINGS
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    16:
+      material: DIAMOND_BOOTS
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    17:
+      material: DIAMOND_HELMET
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    18:
+      material: DIAMOND_CHESTPLATE
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    19:
+      material: DIAMOND_LEGGINGS
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    20:
+      material: DIAMOND_BOOTS
+      lore:
+        - "&cItem do Killer"
+      enchants:
+        PROTECTION_ENVIRONMENTAL: 4
+        DURABILITY: 3
+    21:
+      material: ARROW
+      amount: 8
+      lore:
+        - "&cItem do Killer"
 
-# Não altere.
-type: 'CUSTOM'
+Messages:
+  Broadcast:
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <white>[Killer]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Start:
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
+  Winner:
+    - ''
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
+  No winner:
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
+  No players:
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
+  Cancelled:
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  Enabling:
+    - ' &8» <gray>O PvP será ativado em <white>@time</white> segundos!'
+  Enabled:
+    - ''
+    - ' &8» <#3cff19>O PvP foi ativado. Boa sorte a todos!'
+    - ''
+  Pickup:
+    - ' &8» <gray>Você tem <white>@time</white> segundos para pegar os drops.'
 
-# Nome do evento
-display: 'Killer'
+Rewards:
+  Tag:
+    Enabled: true
+    Name: "aeventos_killer"
+    Style: "&4[Killer] "
+  Money: 0
+  Commands: []
 
-# Tempo máximo do evento
-# em segundos
-max-time: 3600
-
-discord:
-  # enviar o embed em um chat
-  webhook:
-    enable: true
-    chat-embed: ''
-
-# Itens nos menus
-displays:
-  events:
-    material: 'STONE'
-    name: '&4Killer'
-    lore:
-      - ' &8▶ &fHorários:'
-      - '   &fA configurar.'
-      - ''
-      - ' &8▶ &fVitórias: &7{wins}'
-      - ''
-      - '&7 Preço para ativar: &a{money} coins.'
-      - ''
-      - '&aClique para comprar a ativação do evento.'
-  voting:
-    material: 'STONE'
-    name: '&4Killer'
-    lore:
-      - ''
-      - ' &8▶ &fVotos: &7{votes}'
-      - ''
-      - '&7 Preço para votar: &a{money} coins.'
-      - ''
-      - '&aClique para votar neste evento.'
-  voted:
-    material: 'STONE'
-    name: '&4Killer'
-    glow: true
-    lore:
-      - ''
-      - ' &8▶ &fVotos: &7{votes}'
-      - ''
-      - '&aVocê votou neste evento.'
-
-# Sistema de comprar o evento
-buy:
-  # Ativar o sistema
-  enabled: false
-  # Permissão para comprar
-  permission: ''
-  # Delay para comprar novamente
-  # em segundos
-  delay: 600
-  # Custos de economias
-  economies-prices:
-    cost1:
-      provider: 'money'
-      amount: 100.0
-
-# Anúncios até ganhar o evento
-announces:
-  # Quantia total de anúncios antes de finalizar o evento
-  amount: 6
-  # Tempo entre os anúncios
-  # em segundos
-  time-between: 30
-
-warm-up:
-  # Quantia total de anúncios antes de finalizar o evento
-  amount: 1
-  # Tempo entre os anúncios
-  # em segundos
-  time-between: 10
-
-# Opções gerais
-general:
-  # Tag que será dada ao jogador que ganhar o evento
-  tag: '&4[Killer]'
-  # Mínimo de jogadores
-  minimum-players: 2
-  # Ativar o pvp no evento
-  pvp: true
-  # Ativar o dano natural (queda, lava, etc) no evento
-  natural-damage: true
-  # Requerer inventário vazio
-  inv-empty: true
-  # Andar no warm-up
-  warmup-move: true
-  # Lista de comandos que será possível executar no evento
-  command-whitelist: 
-    - '/g'
-    - '/l'
-    - '/c'
-    - '/r'
-    - '/a'
-    - '/.'
-    - '/tell'
-    - '/evento'
-    - '/s'
-    - '/report'
-    - '/reportar'
-    - '/sair'
-  # Efeitos que o player irá ter no evento
-  # effect:level-time
-  effects: [ ]
-  # Efeitos que o player irá ter no evento ao passar em cima de um bloco
-  # Block:Data,Effect:Level-Time'
-  block-effects: [ ]
-
-# Custos para ingressar ao evento
-costs:
-  # Tempo online para entrar no evento
-  # em segundos
-  # compatível apenas com o yTempoOnline
-  online-time: 0
-  # Custos de economias
-  economies-prices:
-    cost1:
-      provider: 'money'
-      amount: 0.0
-
-# Sistema de duelos
-# ***** Não ative caso NÃO seja EVENTO PVP
-duels:
-  # Ativar o sistema
-  enabled: false
-  # Delay entre duelos
-  # em segundos
-  time-between: 10
-
-# Sistema de área regenerável
-area:
-  # Ativar o sistema
-  enabled: false
-  # Permitir quebrar blocos
-  break: false
-  # Ativar o sistema de o bloco desaparecer ao ficar em cima
-  disappear: true
-  # Requerer a área setada para iniciar o evento
-  require: false
-  # Blocos que serão reconhecidos na definição da área
-  blocks: [ 'TNT:0', 'SAND:0', 'SAND:1', 'GRAVEL:0' ]
-
-# Sistema de ganhar o evento ao chegar em algum local ou clicar em alguma placa
-winning:
-  # Ativar o sistema
-  enabled: true
-  # Ganhar ao cair no void
-  void: false
-  # Ganhar quando sobrar apenas 1 jogadores
-  rest-one: true
-  # Placa para ganhar
-  sign:
-    # Identificador pra setar a placa
-    # na primeira linha
-    identify: ''
-    # Linhas
-    line1: '&3[Example]'
-    line2: '&aClique aqui'
-    line3: '&apara ganhar o'
-    line4: '&aevento.'
-  # Blocos que ao passar em cima irá ganhar o evento
-  blocks: [ ]
-
-# Sistema de setar CHECKPOINT no evento
-checkpoint-set:
-  # Ativar o sistema
-  enabled: false
-  # Placa para ganhar
-  sign:
-    # Identificador pra setar a placa
-    # na primeira linha
-    identify: ''
-    # Linhas
-    line1: '&3[Example]'
-    line2: '&aClique aqui'
-    line3: '&apara setar seu'
-    line4: '&acheckpoint.'
-  # Blocos que ao passar em cima irá ganhar o evento
-  blocks: [ 'WOOD_PLATE:0' ]
-
-# Sistema de teleportar ao CHECKPOINT no evento
-checkpoint-teleport:
-  # Ativar o sistema
-  enabled: false
-  # Teleportar ao cair no void
-  void: false
-  # Placa para ganhar
-  sign:
-    # Identificador pra setar a placa
-    # na primeira linha
-    identify: ''
-    # Linhas
-    line1: '&3[Example]'
-    line2: '&aClique aqui'
-    line3: '&apara ir ao'
-    line4: '&acheckpoint.'
-  # Blocos que ao passar em cima irá ganhar o evento
-  blocks: [ 'GOLD_PLATE:0', 'WATER:0', 'STATIONARY_WATER:0' ]
-
-# Sistema de desqualificar do evento
-disqualify:
-  # Desclassificar ao cair no void
-  void: false
-  # Blocos que ao passar em cima irá desclassificar do evento
-  blocks: [ 'LAVA:0', 'STATIONARY_LAVA:0' ]
-
-# Items que serão dados ao jogador
-# dentro do inventário de armaduras
-armor-items:
-  # Item do capacete
-  helmet:
-    material: 'DIAMOND_HELMET'
-    name: '&eCapacete'
-    enchants: [ 'UNBREAKING:3', 'PROTECTION:4' ]
-  # Item do peitoral
-  chestplate:
-    material: 'DIAMOND_CHESTPLATE'
-    name: '&ePeitoral'
-    enchants: [ 'UNBREAKING:3', 'PROTECTION:4' ]
-  # Item da calça
-  leggings:
-    material: 'DIAMOND_LEGGINGS'
-    name: '&eCalça'
-    enchants: [ 'UNBREAKING:3', 'PROTECTION:4' ]
-  # Item das botas
-  boots:
-    material: 'DIAMOND_BOOTS'
-    name: '&eBotas'
-    enchants: [ 'UNBREAKING:3', 'PROTECTION:4' ]
-
-# Items que serão dados ao jogador
-# dentro do inventário
-inventory-items:
-  item1:
-    material: 'DIAMOND_SWORD'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'SHARPNESS:5', 'UNBREAKING:3' ]
-  item2:
-    material: 'DIAMOND_AXE'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'SHARPNESS:5', 'UNBREAKING:3' ]
-  item3:
-    material: 'BOW'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'POWER:5', 'UNBREAKING:3' ]
-  item4:
-    material: 'GOLDEN_APPLE'
-    quantity: 16
-    damage: 1
-    lore:
-      - '&cItem do Killer'
-  item5:
-    material: 'GOLDEN_APPLE'
-    quantity: 16
-    lore:
-      - '&cItem do Killer'
-  item6:
-    material: 'POTION'
-    effects:
-    - 'SPEED-2:90'
-    lore:
-      - '&cItem do Killer'
-  item7:
-    material: 'POTION'
-    effects:
-    - 'SPEED-2:90'
-    lore:
-      - '&cItem do Killer'
-  item8:
-    material: 'POTION'
-    effects:
-    - 'STRENGTH-2:90'
-    lore:
-      - '&cItem do Killer'
-  item9:
-    material: 'POTION'
-    effects:
-    - 'STRENGTH-2:90'
-    lore:
-      - '&cItem do Killer'
-  item10:
-    material: 'DIAMOND_HELMET'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item11:
-    material: 'DIAMOND_CHESTPLATE'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item12:
-    material: 'DIAMOND_LEGGINGS'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item13:
-    material: 'DIAMOND_BOOTS'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item14:
-    material: 'DIAMOND_HELMET'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item15:
-    material: 'DIAMOND_CHESTPLATE'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item16:
-    material: 'DIAMOND_LEGGINGS'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item17:
-    material: 'DIAMOND_BOOTS'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item18:
-    material: 'DIAMOND_HELMET'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item19:
-    material: 'DIAMOND_CHESTPLATE'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item20:
-    material: 'DIAMOND_LEGGINGS'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item21:
-    material: 'DIAMOND_BOOTS'
-    lore:
-      - '&cItem do Killer'
-    enchants: [ 'PROTECTION:4', 'UNBREAKING:3' ]
-  item22:
-    material: 'ARROW'
-    quantity: 8
-    lore:
-      - '&cItem do Killer'
-
-
-# Mensagens diretas ao jogador
-messages:
-  permission: '&cVocê não tem permissão para fazer isto.'
-  not-active: '&cO evento Killer não está ativo.'
-  cant-start: '&cUm evento Killer já está ocorrendo.'
-  cant-stop: '&cNenhum Killer corrida ocorrendo.'
-  started: '&aEvento Killer iniciado.'
-  stopped: '&aEvento Killer parado.'
-  already: '&cVocê já está participando.'
-  checkpoint-set: '&aCheckPoint setado.'
-  checkpoint-teleported: '&aTeleportado ao CheckPoint.'
-  enter: '&aVocê entrou no evento.'
-  exit: '&aVocê saiu do evento.'
-  not-in: '&cVocê não está participando do evento.'
-  already-in: '&cVocê já está participando do evento.'
-  already-initialized: '&cO evento já começou.'
-  forced: '&aVocê forçou o começo do evento.'
-  help: |
-    &eComandos do Evento
-    &e-> &f/killer &8- &7Entrar no evento
-    &e-> &f/killer sair &8- &7Sair no evento
-  help-staff: |
-    &eComandos do Evento
-    &e-> &f/killer &8- &7Entrar no evento
-    &e-> &f/killer sair &8- &7Sair no evento
-    &e-> &f/killer iniciar &8- &7Iniciar o evento
-    &e-> &f/killer parar &8- &7Parar o evento
-    &e-> &f/killer setloc &8- &7Setar algum local do evento
-    &e-> &f/killer addloc &8- &7Adicionar uma entrada no evento
-    &e-> &f/killer delloc &8- &7Deletar um local do evento
-    &e-> &f/killer wand &8- &7Pegar a vara de seleção da área
-    &e-> &f/killer define &8- &7Definir a área
-
-# Anúncios do plugin
-messages-announces:
-  announce:
-  warm-up: |
-
-    &e■ &#ff0000&lKILLER
-    &e■ &b{players_size} jogadores foram teleportados.
-    &e■ &bEvento começando em: &f{time}
-
-  initialized: |
-
-    &e■ &#ff0000&lKILLER
-    &e■ &bO EVENTO COMEÇOU!
-
-  duel: |
-
-    &e■ &#ff0000&lKILLER
-    &e■ &bDuelo entre &f{players}&b!
-
-  win:
-  cancelled:
-  no-winners: |
-
-    &e■ &#ff0000&lKILLER
-    &e■ &cJogadores insuficientes.
-
-  time-is-over: |
-
-    &e■ &#ff0000&lKILLER
-    &e■ &cO tempo se esgotou.
-
-  # Mensagem de actionbar quando o jogador participar do evento
-  actionbar-entered: '&a{player} entrou no evento.'
-  # Mensagem de actionbar no temporizador do warm-up
-  actionbar-warmup: '&eIniciando em {time}.'
-  # Mensagem de actionbar do próximo duelo
-  actionbar-next-duel: '&ePróximo duelo em: {time}'
-  # Mensagem de actionbar do duelo
-  actionbar-duel: '&eDuelo entre: {players}'
-  # Mensagem de actionbar no decorrer do evento
-  actionbar-initialized: '&c{players_size} jogadores restantes. &7{time_left}'
-
-# Recompensas configuradas na rewards.yml
-# chance,recompensa
-rewards:
-  - '100.0,killer'
+Locations:
+  Lobby: []
+  Entrance: []
+  Spectator: []
+  Exit: []
+  Server: 'null'

@@ -11,48 +11,51 @@ Evento:
   Permission: aeventos.evento
   Count participation: true
   Count victory: true
-  Levels: 20
   Difficulty: 4.5
+  Max difficulty: 90.0
   Time: 15
+  Time decrease: 1
+  Minimum time: 10
   Delay: 5
 Messages:
   Broadcast:
-  - ''
-  - ' &e■ &b&lEVENTO ➜ &e&l@name'
-  - ' &e■ &bPara participar, digite &f/evento'
-  - ' &e■ &bPrêmio: &2$&f@money'
-  - ' &e■ &bJogadores no evento: &f@players'
-  - ' &e■ &bChamadas restantes: &f@broadcasts'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-  - ''
-  - ' &e■ &bIniciando evento...'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bO(s) vencedor(es) foi(foram): &f@winner&b!'
-  - ''
+    - ''
+    - ' &7Vencedores: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
   No winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bNão houveram vencedores.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-  - ''
-  - ' &e■ &bEvento cancelado.'
-  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   Cancelled:
-  - ''
-  - ' &e■ &bO evento foi cancelado manualmente.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Starting level:
-  - ' &e■ &bIniciando o próximo nível em &f@time&b segundos...'
+    - ' &8» <gray>Iniciando o próximo nível em <white>@time</white> segundos...'
   Next level:
-  - ''
-  - ' &e■ &bNível @level!'
-  - ''
+    - ''
+    - ' &8» <#d919ff>Nível <white>@level</white>!'
+    - ''
+
+# Recompensas. Elas serão dadas ao(s) vencedor(es).
 Rewards:
   Tag:
     Enabled: true

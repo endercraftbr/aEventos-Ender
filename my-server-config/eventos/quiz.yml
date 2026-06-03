@@ -16,46 +16,47 @@ Evento:
   Max questions: 50
 Messages:
   Broadcast:
-  - ''
-  - ' &e■ &b&lEVENTO ➜ &e&l@name'
-  - ' &e■ &bPara participar, digite &f/evento'
-  - ' &e■ &bPrêmio: &2$&f@money &b+ &e[Quiz]'
-  - ' &e■ &bJogadores no evento: &f@players'
-  - ' &e■ &bChamadas restantes: &f@broadcasts'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Quiz]</white>'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Start:
-  - ''
-  - ' &e■ &bIniciando evento...'
-  - ''
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ''
   Winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bO vencedor foi &f@winner&b!'
-  - ''
+    - ''
+    - ' &7Vencedores: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
   No winner:
-  - ''
-  - ' &e■ &bO evento &f@name &bfoi finalizado!'
-  - ' &e■ &bNão houveram vencedores.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   No players:
-  - ''
-  - ' &e■ &bEvento cancelado.'
-  - ' &e■ &bA quantidade mínima de jogadores não foi atingida.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+    - ''
   Cancelled:
-  - ''
-  - ' &e■ &bO evento foi cancelado manualmente.'
-  - ''
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
   Question:
-  - ''
-  - ' &e■ &bPergunta @currentquestion: &f@question'
-  - ' &e■ &eCorra para a alternativa correta!'
-  - ''
+    - ''
+    - ' &8» <#d919ff>Pergunta <white>@currentquestion</white>: <white>@question</white>'
+    - ' &8» <yellow>Corra para a alternativa correta!'
+    - ''
   Next question:
-  - ''
-  - ' &e■ &aVocê acertou!'
-  - ' &e■ &bPróxima pergunta em &f@time &bsegundos.'
-  - ''
+    - ''
+    - ' &8» <#3cff19>Você acertou!'
+    - ' &8» <gray>Próxima pergunta em <white>@time</white> segundos.'
+    - ''
+
+# Questões.
 Questions:
 - O Endermite vai agonizar até a morte em cima da areia das almas.-true
 - A maior representação de lick é a cruz invertida.-true
@@ -76,6 +77,67 @@ Questions:
 - O Minecraft foi lançado em 2011.-true
 - O personagem principal do Minecraft se chama Steve.-true
 - O primeiro nome do Minecraft foi WorldCraft.-false
+- No Nether, camas explodem quando o jogador tenta dormir.-true
+- No End, camas também explodem quando usadas para dormir.-true
+- Blazes podem dropar vara de blaze quando morrem por queda sozinhos.-false
+- Endermen podem carregar qualquer bloco sólido do jogo.-false
+- Uma poção de invisibilidade também deixa a armadura equipada invisível.-false
+- Criaturas nomeadas com etiqueta não somem naturalmente com o tempo.-true
+- O ovo do dragão pode ser coletado quebrando diretamente com a mão.-false
+- Toque Suave e Fortuna podem ficar juntos no mesmo item em sobrevivência normal.-false
+- O máximo de estantes usadas por uma mesa de encantamentos para nível trinta é quinze.-true
+- Um funil pode puxar o resultado pronto de uma fornalha pela parte de baixo.-true
+- Cacto quebra se ficar ao lado de um bloco sólido.-true
+- Canas de açúcar podem crescer sobre terra comum sem água por perto.-false
+- Gelo compactado não derrete por causa da luz.-true
+- Um portal do Nether aceso pode ter largura interna de dois blocos.-true
+- O olho de ender sempre leva exatamente até o portal do End já ativado.-false
+- Portas de ferro podem ser abertas diretamente com clique sem redstone.-false
+- Portas de madeira podem ser abertas por aldeões.-true
+- O bloco de comando pode ser obtido normalmente no sobrevivência sem comandos.-false
+- Itens de netherite queimam na lava como itens comuns.-false
+- O farol precisa de uma base de blocos minerais para funcionar.-true
+- O Wither é invocado com quatro blocos de areia das almas e três crânios.-true
+- O Ender Dragon aparece naturalmente no Overworld.-false
+- O encantamento Remendo usa experiência coletada para reparar o item equipado.-true
+- Fortuna aumenta a quantidade de alguns drops de minérios.-true
+- Tesouras podem coletar teias de aranha como item em vez de fio.-true
+- Abóboras esculpidas permitem olhar para endermen sem irritá los.-true
+- Bola de neve causa dano alto em creepers.-false
+- Slimes podem aparecer em chunks específicos além de alguns pântanos.-true
+- Um baú duplo ocupa dois blocos e tem inventário maior que um baú simples.-true
+- Magma causa dano ao jogador que pisa nele sem se proteger.-true
+- O totem da imortalidade pode salvar o jogador da morte uma vez se estiver equipado.-true
+- Coguvacas viram vacas normais quando tosquiadas.-true
+- Um aldeão desempregado pode pegar profissão usando uma mesa de encantamentos.-false
+- O encantamento Respiração aumenta diretamente a velocidade de nado.-false
+- Afinidade Aquática ajuda a minerar mais rápido embaixo da água.-true
+- Pérola do Ender causa dano ao jogador quando o teleporte acontece.-true
+- O totem da imortalidade funciona estando apenas no inventário do jogador.-false
+- Uma poção de dano instantâneo cura zumbis e esqueletos.-true
+- Uma poção de cura instantânea cura zumbis e esqueletos.-false
+- Olho de aranha fermentado é usado para inverter alguns efeitos de poções.-true
+- Pó de pedra luminosa pode aumentar o nível de algumas poções e reduzir a duração.-true
+- Uma âncora de renascimento carregada explode se usada no Overworld.-true
+- Âncora de renascimento define ponto de renascimento no End.-false
+- Um mapa travado em mesa de cartografia para de atualizar.-true
+- Mesa de cartografia duplica mapas usando somente papel.-false
+- Toque Suave permite coletar spawners em sobrevivência vanilla.-false
+- Toque Suave permite coletar gelo comum como bloco.-true
+- Impulsão e Lealdade podem existir juntas no mesmo tridente em sobrevivência vanilla.-false
+- Canalização só chama raio quando as condições de tempestade e céu aberto permitem.-true
+- Bestas podem disparar fogos de artifício.-true
+- Golems de ferro atacam creepers automaticamente.-false
+- Golems de neve causam dano real na maioria dos mobs com bolas de neve.-false
+- Bolas de neve causam dano em blazes.-true
+- Um bebê zumbi montado em galinha pode aparecer naturalmente.-true
+- Endermites podem surgir quando uma pérola do Ender é usada.-true
+- Piglins zombificados atacam qualquer jogador assim que ele entra no Nether.-false
+- Piglin Brutes ignoram armadura de ouro e atacam mesmo assim.-true
+- Hoglins fogem de fungo distorcido.-true
+- Striders ficam mais lentos quando estão fora da lava.-true
+- Bloco de magma cria coluna de bolhas que puxa entidades para baixo.-true
+- Areia das almas cria coluna de bolhas que empurra entidades para cima.-true
 Rewards:
   Tag:
     Enabled: true

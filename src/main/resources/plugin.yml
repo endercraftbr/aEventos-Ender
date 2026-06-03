@@ -8,10 +8,3 @@ website: ${project.url}
 main: com.ars3ne.eventos.aEventos
 softdepend: [SimpleClans, Vault, UltimateClans, PlaceholderAPI]
 api-version: 1.21
-
-commands:
-  evento:
-    description: Comando principal do plugin.
-    aliases: [aeventos]
-  sair:
-    description: Sair do evento.

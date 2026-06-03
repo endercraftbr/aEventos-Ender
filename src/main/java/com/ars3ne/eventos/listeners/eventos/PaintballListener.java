@@ -29,16 +29,22 @@ package com.ars3ne.eventos.listeners.eventos;
 
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.eventos.Paintball;
-import org.bukkit.entity.Arrow;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 
 public class PaintballListener implements Listener {
+
+    private static final double SNOWBALL_DAMAGE = 2.0;
 
     Paintball evento;
 
@@ -47,33 +53,78 @@ public class PaintballListener implements Listener {
 
         if(evento == null) return;
         if(!(e.getEntity() instanceof Player)) return;
-        if(!(e.getDamager() instanceof Arrow)) return;
+        if(!(e.getDamager() instanceof Snowball)) return;
 
         Player p = (Player) e.getEntity();
-        Arrow arrow = (Arrow) e.getDamager();
+        Snowball snowball = (Snowball) e.getDamager();
 
-        if(!(arrow.getShooter() instanceof Player)) return;
+        if(!(snowball.getShooter() instanceof Player)) return;
 
-        Player shooter = (Player) arrow.getShooter();
+        Player shooter = (Player) snowball.getShooter();
 
         if(!evento.getPlayers().contains(p) || !evento.getPlayers().contains(shooter)) return;
 
+        e.setCancelled(true);
+
         if(!evento.isPvPEnabled()) {
-            e.setCancelled(true);
             return;
         }
 
         if((evento.getBlueTeam().contains(p) && evento.getBlueTeam().contains(shooter))
                 || (evento.getRedTeam().contains(p) && evento.getRedTeam().contains(shooter))) {
-            e.setCancelled(true);
             return;
         }
 
-        if(((p.getHealth() - e.getFinalDamage()) <= 0)) {
-            e.setCancelled(true);
+        if((p.getHealth() - SNOWBALL_DAMAGE) <= 0) {
+            evento.eliminate(p);
+            return;
         }
 
-        evento.eliminate(p);
+        p.setHealth(p.getHealth() - SNOWBALL_DAMAGE);
+
+    }
+
+    @EventHandler
+    public void onProjectileLaunch(ProjectileLaunchEvent e) {
+
+        if(evento == null) return;
+        if(!(e.getEntity() instanceof Snowball)) return;
+        if(!(e.getEntity().getShooter() instanceof Player)) return;
+
+        Player shooter = (Player) e.getEntity().getShooter();
+        if(!evento.getPlayers().contains(shooter)) return;
+
+        Bukkit.getScheduler().runTask(aEventos.getInstance(), () -> {
+            if(evento == null) return;
+            if(!evento.getPlayers().contains(shooter)) return;
+            evento.replenishSnowballs(shooter);
+        });
+
+    }
+
+    @EventHandler
+    public void onProjectileHit(ProjectileHitEvent e) {
+
+        if(evento == null) return;
+        if(!(e.getEntity() instanceof Snowball)) return;
+        if(!(e.getEntity().getShooter() instanceof Player)) return;
+        if(e.getHitBlock() == null) return;
+
+        Player shooter = (Player) e.getEntity().getShooter();
+        if(!evento.getPlayers().contains(shooter)) return;
+
+        evento.paint(shooter, e.getHitBlock(), e.getHitBlockFace());
+
+    }
+
+    @EventHandler
+    public void onRegainHealth(EntityRegainHealthEvent e) {
+
+        if(evento == null) return;
+        if(!(e.getEntity() instanceof Player)) return;
+        if(!evento.getPlayers().contains((Player) e.getEntity())) return;
+
+        e.setCancelled(true);
 
     }
 
@@ -94,6 +145,7 @@ public class PaintballListener implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
         if(evento == null) return;
+        if(!(e.getWhoClicked() instanceof Player)) return;
         if (!evento.getPlayers().contains((Player) e.getWhoClicked())) return;
         e.setCancelled(true);
     }

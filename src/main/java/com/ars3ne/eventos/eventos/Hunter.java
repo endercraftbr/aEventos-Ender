@@ -67,13 +67,15 @@ public class Hunter extends Evento {
 
     private final int enable_pvp;
     private final int kill_points;
-    private final int max_points;
+    private final int duration;
     private final int capture_time;
     private final int invincibility_time;
+    private int actionbar_task = -1;
+    private int remaining_time;
 
     private final String blue_name;
     private final String red_name;
-    private boolean pvp_enabled, team_selected = false;
+    private boolean pvp_enabled, team_selected = false, sudden_death = false;
 
     private final ClanEventSession clan_session = ClanHooks.createSession();
 
@@ -85,9 +87,10 @@ public class Hunter extends Evento {
         this.red_name = config.getString("Evento.Red");
         this.enable_pvp = config.getInt("Evento.Enable PvP");
         this.kill_points = config.getInt("Evento.Points");
-        this.max_points = config.getInt("Evento.Max points");
+        this.duration = config.getInt("Evento.Duration") > 0 ? config.getInt("Evento.Duration") : 300;
         this.capture_time = config.getInt("Evento.Capture time");
         this.invincibility_time = config.getInt("Evento.Invincibility");
+        this.remaining_time = this.duration;
 
         World world = aEventos.getInstance().getServer().getWorld(config.getString("Locations.Pos1.world"));
         this.blue = new Location(world, config.getDouble("Locations.Pos1.x"), config.getDouble("Locations.Pos1.y"), config.getDouble("Locations.Pos1.z"), config.getLong("Locations.Pos1.Yaw"), config.getLong("Locations.Pos1.Pitch"));
@@ -187,6 +190,7 @@ public class Hunter extends Evento {
 
         // Se o servidor tiver SimpleClans, então ative o friendly fire.
         clan_session.trackAll(getPlayers(), true);
+        startActionbar();
 
         // Depois do tempo especificado na config, ative o PvP.
         aEventos.getInstance().getServer().getScheduler().scheduleSyncDelayedTask(aEventos.getInstance(), () -> {
@@ -288,6 +292,7 @@ public class Hunter extends Evento {
 
         // Desative o friendly-fire do jogador.
         clan_session.remove(p);
+        removeInvincibility(p);
 
         blue_team.remove(p);
         red_team.remove(p);
@@ -316,13 +321,16 @@ public class Hunter extends Evento {
             p.getInventory().setBoots(null);
             p.removePotionEffect(PotionEffectType.BLINDNESS);
             p.removePotionEffect(PotionEffectType.SLOWNESS);
+            p.setGlowing(false);
         }
+        invincible_players.clear();
 
         // Desative o friendly-fire dos jogadores.
         clan_session.clear();
 
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
+        stopActionbar();
         this.removePlayers();
     }
 
@@ -397,15 +405,8 @@ public class Hunter extends Evento {
             captured.sendMessage(TextColor.parse(s.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@blueteam", "§9" + blue_points).replace("@redteam", "§c" + red_points).replace("@time", String.valueOf(this.capture_time))));
         }
 
-        // Verifique se algum time obteve os pontos necessários para a vitória.
-        if(this.max_points != 0) {
-            if(team_selected && blue_points >= this.max_points) {
-                win("blue");
-            }
-
-            if(team_selected && red_points >= this.max_points) {
-                win("red");
-            }
+        if(this.sudden_death) {
+            checkTimeWinner();
         }
 
         // Depois de alguns segundos, teleporte o capturado para o inicio.
@@ -474,7 +475,8 @@ public class Hunter extends Evento {
 
             // Adicione o jogador á lista de invencíveis e o remova depois de um tempo.
             invincible_players.add(captured);
-            aEventos.getInstance().getServer().getScheduler().scheduleSyncDelayedTask(aEventos.getInstance(), () -> invincible_players.remove(captured), invincibility_time * 20L);
+            captured.setGlowing(true);
+            aEventos.getInstance().getServer().getScheduler().scheduleSyncDelayedTask(aEventos.getInstance(), () -> removeInvincibility(captured), invincibility_time * 20L);
 
 
     }, capture_time * 20L);
@@ -493,5 +495,70 @@ public class Hunter extends Evento {
     public int getBluePoints() { return this.blue_points; }
     public int getRedPoints() { return this.red_points; }
     public boolean isPvPEnabled() { return this.pvp_enabled; }
+
+    private void removeInvincibility(Player player) {
+        invincible_players.remove(player);
+        player.setGlowing(false);
+    }
+
+    private void startActionbar() {
+        this.remaining_time = this.duration;
+        this.actionbar_task = Bukkit.getScheduler().scheduleSyncRepeatingTask(aEventos.getInstance(), () -> {
+            if(!isHappening()) {
+                stopActionbar();
+                return;
+            }
+
+            sendActionbar();
+
+            if(this.sudden_death) return;
+
+            if(this.remaining_time <= 0) {
+                this.sudden_death = true;
+                checkTimeWinner();
+                return;
+            }
+
+            this.remaining_time--;
+        }, 0L, 20L);
+    }
+
+    private void stopActionbar() {
+        if(this.actionbar_task == -1) return;
+        Bukkit.getScheduler().cancelTask(this.actionbar_task);
+        this.actionbar_task = -1;
+    }
+
+    private void sendActionbar() {
+        String path = this.sudden_death ? "Actionbar.Sudden death" : "Actionbar.Normal";
+        String message = config.getString(path);
+        if(message == null) return;
+
+        message = message
+                .replace("&", "§")
+                .replace("@blue", this.blue_name)
+                .replace("@red", this.red_name)
+                .replace("@blueteam", "§9" + this.blue_points)
+                .replace("@redteam", "§c" + this.red_points)
+                .replace("@time", formatTime(this.remaining_time));
+
+        for(Player player : getPlayers()) {
+            player.sendActionBar(TextColor.parse(message));
+        }
+    }
+
+    private void checkTimeWinner() {
+        if(!team_selected) return;
+        if(this.blue_points > this.red_points) {
+            win("blue");
+        }else if(this.red_points > this.blue_points) {
+            win("red");
+        }
+    }
+
+    private String formatTime(int seconds) {
+        int time = Math.max(seconds, 0);
+        return String.format("%02d:%02d", time / 60, time % 60);
+    }
 
 }

@@ -14,32 +14,33 @@ Evento:
 # Mensagens
 Messages:
   Broadcast:
-    - ""
-    - ' &e■ &b&lEVENTO ➜ &9&l@name'
-    - " &e■ &bClique na opção correta para vencer:"
-    -  "  @line1"
-    -  "  @line2"
-    -  "  @line3"
-    - " &e■ &bPrêmio: &2$&f@reward &b+ &9[FastClick]"
-    - " &e■ &bChamadas restantes: &f@broadcasts"
-    - ""
+    - ''
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Seja o primeiro a clicar na opção correta:'
+    - ''
+    - '  @line1'
+    - '  @line2'
+    - '  @line3'
+    - ''
+    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[FastClick]</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
   Winner:
-    - ""
-    - " &e■ &bO evento &f@name &bfoi finalizado!"
-    - " &e■ &bO vencedor foi &f@winner&b!"
-    - ""
+    - ''
+    - ' &a&lFASTCLICK'
+    - ' &7Vencedor: &#d919ff@winner'
+    - ''
   No winner:
-    - ""
-    - " &e■ &bO evento &f@name &bfoi finalizado!"
-    - " &e■ &bNão houveram vencedores."
-    - ""
+    - ''
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+    - ''
   Cancelled:
-    - ""
-    - " &e■ &bO evento foi cancelado manualmente."
-    - ""
-  Wrong: " &e■ &bVocê clicou na opção errada."
-  Clickable: "&6[X] "
-  Not clickable: "&e[X] "
+    - ''
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  Wrong: ' &8» <#ff0000>Você clicou na opção errada.'
+  Clickable: '<#3cff19><bold>[X]</bold> '
+  Not clickable: '<dark_gray>[X] '
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:

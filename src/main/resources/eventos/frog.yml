@@ -11,8 +11,12 @@ Evento:
   Count participation: true # Esse evento contará participação?
   Count victory: true # Esse evento contará vitória?
   Start: 30 # O tempo em segundos antes de começar.
-  Time: 10 # O tempo em segundos que o nível terá.
-  Snow: 6 # Tempo em segundos que a neve ficará.
+  Time: 10 # Fallback antigo: tempo em segundos que o nível terá.
+  Minimum time: 10 # Tempo mínimo em segundos que o nível terá.
+  Maximum time: 10 # Tempo máximo em segundos que o nível terá.
+  Snow: 6 # Fallback antigo: tempo em segundos que a neve ficará.
+  Minimum snow: 6 # Tempo mínimo em segundos que a neve ficará.
+  Maximum snow: 6 # Tempo máximo em segundos que a neve ficará.
 
 # Mensagens
 Messages:
@@ -48,6 +52,8 @@ Messages:
     - ''
   Wool:
     - ' &8» <gray>Suba em cima da lã vermelha para vencer!'
+  Wool title: "&c&lBLOCO FINAL"
+  Wool subtitle: "&7Suba na lã vermelha para vencer!"
 
 # Recompensas. Elas serão dadas ao(s) vencedor(es).
 Rewards:

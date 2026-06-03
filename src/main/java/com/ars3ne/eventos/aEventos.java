@@ -38,6 +38,8 @@ import com.ars3ne.eventos.utils.EventoConfigFile;
 import com.ars3ne.eventos.utils.MenuConfigFile;
 import com.ars3ne.eventos.utils.TextColor;
 import com.henryfabio.minecraft.inventoryapi.manager.InventoryManager;
+import dev.jorel.commandapi.CommandAPI;
+import dev.jorel.commandapi.CommandAPIPaperConfig;
 import net.milkbowl.vault.economy.Economy;
 import net.sacredlabyrinth.phaed.simpleclans.SimpleClans;
 import org.bukkit.Bukkit;
@@ -69,6 +71,7 @@ public class aEventos extends JavaPlugin {
 
     @Override
     public void onLoad() {
+        CommandAPI.onLoad(new CommandAPIPaperConfig(this).verboseOutput(true).silentLogs(false));
         is_reloaded = false;
     }
 
@@ -90,6 +93,7 @@ public class aEventos extends JavaPlugin {
         if(connection.setup()) {
 
             if(conversor()) return;
+            CommandAPI.onEnable();
 
             if(getConfig().getBoolean("UpdateChecker")) {
                 UpdateChecker.verify();
@@ -110,9 +114,7 @@ public class aEventos extends JavaPlugin {
             }
             this.getServer().getMessenger().registerOutgoingPluginChannel(this, "aeventos:channel");
 
-            EventoCommand eventoCommand = new EventoCommand();
-            this.getCommand("evento").setExecutor(eventoCommand);
-            this.getCommand("sair").setExecutor(eventoCommand);
+            new EventoCommand().register();
             Bukkit.getConsoleSender().sendMessage("§e[aEventos] §aPlugin iniciado com sucesso!");
         }
 
@@ -138,6 +140,7 @@ public class aEventos extends JavaPlugin {
         autostart.stop();
         connection.close();
         Bukkit.getServer().getScheduler().cancelTasks(this);
+        CommandAPI.onDisable();
 
         Bukkit.getConsoleSender().sendMessage("§e[aEventos] §cPlugin desativado com sucesso!");
     }
