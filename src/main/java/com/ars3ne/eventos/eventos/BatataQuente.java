@@ -40,6 +40,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.List;
 import java.util.Random;
@@ -50,7 +52,11 @@ public class BatataQuente extends Evento {
     private final BatataQuenteListener listener = new BatataQuenteListener();
     private final int max_time;
     private int potato_holder_changes = 0;
-    private int task;
+    private int task = -1;
+    private int elapsed_ticks = 0;
+    private int next_firework_tick = 0;
+    private int last_actionbar_second = -1;
+    private int last_warning_second = -1;
 
     private Player potato_holder;
 
@@ -65,7 +71,7 @@ public class BatataQuente extends Evento {
         // Registre o listener do evento
         aEventos.getInstance().getServer().getPluginManager().registerEvents(listener, aEventos.getInstance());
         listener.setEvento();
-        randomHolder();
+        startRound();
 
     }
 
@@ -95,11 +101,15 @@ public class BatataQuente extends Evento {
     @Override
     public void stop() {
 
+        cancelRoundTask();
+
         // Limpe o inventário de todos os jogadores do evento.
         for(Player p: getPlayers()) {
             p.getInventory().setHelmet(null);
             p.getInventory().clear();
+            p.removePotionEffect(PotionEffectType.SPEED);
         }
+        potato_holder = null;
 
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
@@ -120,20 +130,36 @@ public class BatataQuente extends Evento {
         }
 
         // Se o jogador que saiu for o holder da batata, então pegue outro.
-        if(potato_holder == p) {
-            potato_holder.getInventory().clear();
-            potato_holder.getInventory().setHelmet(null);
+        boolean potato_holder_left = potato_holder == p;
+        if(potato_holder_left) {
+            clearHolder(p);
             potato_holder = null;
-            if((getPlayers().size() - 1) > 1) randomHolder();
         }
 
         PlayerLoseEvent lose = new PlayerLoseEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
         Bukkit.getPluginManager().callEvent(lose);
         this.remove(p);
 
+        if(potato_holder_left && isHappening() && getPlayers().size() > 1) randomHolder();
+
+    }
+
+    private void startRound() {
+        if(!isHappening()) return;
+        if(getPlayers().isEmpty()) return;
+
+        cancelRoundTask();
+        elapsed_ticks = 0;
+        next_firework_tick = 0;
+        last_actionbar_second = -1;
+        last_warning_second = -1;
+        randomHolder();
+        startRoundTask();
     }
 
     private void randomHolder() {
+        if(getPlayers().isEmpty()) return;
+
         // Obtenha um usuário aleatório para ser o holder.
         Random random = new Random();
         setHolder(getPlayers().get(random.nextInt(getPlayers().size())), potato_holder_changes);
@@ -142,27 +168,22 @@ public class BatataQuente extends Evento {
     public void setHolder(Player p, int current_potato_holder_changes) {
 
         if(!isHappening()) return;
+        if(p == null) return;
+        if(!getPlayers().contains(p)) return;
 
+        Player old_holder = potato_holder;
+        if(old_holder != null && old_holder != p) old_holder.removePotionEffect(PotionEffectType.SPEED);
         potato_holder = p;
-        Bukkit.getScheduler().cancelTask(task);
 
         // Dê a batata para o holder e o equipe com TNT.
         potato_holder.getInventory().setHelmet(new ItemStack(Material.TNT, 1));
         for(int i = 0; i < 9; i++) {
             potato_holder.getInventory().setItem(i, XMaterial.POTATO.parseItem());
         }
+        potato_holder.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0));
 
         // O adicione para o time do batata holder.
-        current_potato_holder_changes++;
         potato_holder_changes++;
-
-        // Spawne um foguete na localização do holder.
-        Location loc = potato_holder.getLocation();
-        Firework firework = potato_holder.getWorld().spawn(loc, Firework.class);
-        FireworkMeta data = firework.getFireworkMeta();
-        data.addEffects(FireworkEffect.builder().withColor(Color.RED).with(FireworkEffect.Type.BALL).build());
-        data.setPower(2);
-        firework.setFireworkMeta(data);
 
         // Mande a mensagem para todos os jogadores.
         List<String> potato_st = config.getStringList("Messages.Potato");
@@ -178,44 +199,109 @@ public class BatataQuente extends Evento {
             }
         }
 
-        potato_holder.sendMessage(TextColor.parse(config.getString("Messages.Potato holder").replace("@time", String.valueOf(max_time)).replace("@name", this.config.getString("Evento.Title")).replace("&", "§")));
+        potato_holder.sendMessage(TextColor.parse(config.getString("Messages.Potato holder").replace("@time", String.valueOf(getRemainingSeconds())).replace("@name", this.config.getString("Evento.Title")).replace("&", "§")));
 
-        int finalCurrent_potato_holder_changes = current_potato_holder_changes;
-        task = Bukkit.getScheduler().scheduleSyncRepeatingTask(aEventos.getInstance(), new Runnable() {
+    }
 
-            int run = 5;
-            @Override
-            public void run() {
-                if(!isHappening()) Bukkit.getScheduler().cancelTask(task);
-                if(potato_holder_changes != finalCurrent_potato_holder_changes) Bukkit.getScheduler().cancelTask(task);
-                if(run <= 1) Bukkit.getScheduler().cancelTask(task);
-                p.sendMessage(TextColor.parse(config.getString("Messages.Potato explode").replace("&", "§").replace("@time", String.valueOf(run)).replace("@name", config.getString("Evento.Title"))));
-                run-=1;
+    private void startRoundTask() {
+        task = Bukkit.getScheduler().scheduleSyncRepeatingTask(aEventos.getInstance(), () -> {
+            if(!isHappening()) {
+                cancelRoundTask();
+                return;
             }
 
-        }, (max_time - 5) * 20L, 20L);
+            if(potato_holder == null) return;
 
-        // Se o portador da batata for o mesmo depois do tempo limite, então o elimine e defina outro.
-        int finalCurrent_potato_holder_changes1 = current_potato_holder_changes;
-        aEventos.getInstance().getServer().getScheduler().scheduleSyncDelayedTask(aEventos.getInstance(), () -> {
+            if(elapsed_ticks >= max_time * 20) {
+                explodePotatoHolder();
+                return;
+            }
 
-            if(!isHappening()) return;
-            if(!getPlayers().contains(p)) return;
-            if(potato_holder_changes != finalCurrent_potato_holder_changes1) return;
-            if(getPotatoHolder() == null) return;
+            int remaining_seconds = getRemainingSeconds();
+            if(remaining_seconds != last_actionbar_second) {
+                sendActionBar(remaining_seconds);
+                sendHolderWarning(remaining_seconds);
+                last_actionbar_second = remaining_seconds;
+            }
 
-            potato_holder.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-            potato_holder.getInventory().setHelmet(null);
-            eliminateToSpectator(potato_holder);
+            if(elapsed_ticks >= next_firework_tick) {
+                spawnFirework();
+                next_firework_tick = elapsed_ticks + getFireworkIntervalTicks();
+            }
 
-            PlayerLoseEvent lose = new PlayerLoseEvent(potato_holder, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
-            Bukkit.getPluginManager().callEvent(lose);
+            elapsed_ticks++;
+        }, 0L, 1L);
+    }
 
-            potato_holder = null;
-            randomHolder();
+    private void explodePotatoHolder() {
+        Player eliminated = potato_holder;
+        if(eliminated == null) return;
+        if(!getPlayers().contains(eliminated)) return;
 
-        }, max_time * 20L);
+        clearHolder(eliminated);
 
+        eliminated.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+        eliminateToSpectator(eliminated);
+
+        PlayerLoseEvent lose = new PlayerLoseEvent(eliminated, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
+        Bukkit.getPluginManager().callEvent(lose);
+
+        potato_holder = null;
+
+        if(isHappening() && getPlayers().size() > 1) startRound();
+    }
+
+    private void cancelRoundTask() {
+        if(task == -1) return;
+
+        Bukkit.getScheduler().cancelTask(task);
+        task = -1;
+    }
+
+    private void clearHolder(Player player) {
+        if(player == null) return;
+
+        player.getInventory().clear();
+        player.getInventory().setHelmet(null);
+        player.removePotionEffect(PotionEffectType.SPEED);
+    }
+
+    private void spawnFirework() {
+        if(potato_holder == null) return;
+
+        Location loc = potato_holder.getLocation();
+        Firework firework = potato_holder.getWorld().spawn(loc, Firework.class);
+        FireworkMeta data = firework.getFireworkMeta();
+        data.addEffects(FireworkEffect.builder().withColor(Color.RED).with(FireworkEffect.Type.BALL).build());
+        data.setPower(2);
+        firework.setFireworkMeta(data);
+    }
+
+    private void sendActionBar(int remaining_seconds) {
+        for(Player player : getPlayers()) {
+            player.sendActionBar(TextColor.parse(config.getString("Messages.Potato explode").replace("&", "§").replace("@time", String.valueOf(remaining_seconds)).replace("@name", config.getString("Evento.Title"))));
+        }
+    }
+
+    private void sendHolderWarning(int remaining_seconds) {
+        if(potato_holder == null) return;
+        if(remaining_seconds > 5) return;
+        if(remaining_seconds <= 0) return;
+        if(remaining_seconds == last_warning_second) return;
+
+        potato_holder.sendMessage(TextColor.parse(config.getString("Messages.Potato explode").replace("&", "§").replace("@time", String.valueOf(remaining_seconds)).replace("@name", config.getString("Evento.Title"))));
+        last_warning_second = remaining_seconds;
+    }
+
+    private int getFireworkIntervalTicks() {
+        int total_ticks = Math.max(1, max_time * 20);
+        double progress = Math.min(1.0D, (double) elapsed_ticks / total_ticks);
+        return Math.max(6, (int) Math.round(20 - (14 * progress)));
+    }
+
+    private int getRemainingSeconds() {
+        int remaining_ticks = Math.max(0, (max_time * 20) - elapsed_ticks);
+        return (remaining_ticks + 19) / 20;
     }
 
     public Player getPotatoHolder() {
