@@ -141,7 +141,8 @@ public class Anvil extends Evento {
                     if(anvil_block == null) break;
 
                     anvil.add(anvil_block);
-                    FallingBlock falling_anvil = anvil_block.getWorld().spawnFallingBlock(anvil_block.getLocation().add(0, height, 0), Material.ANVIL, (byte) 0);
+                    Location spawn_location = anvil_block.getLocation().add(0.5D, height, 0.5D);
+                    FallingBlock falling_anvil = anvil_block.getWorld().spawnFallingBlock(spawn_location, Material.ANVIL, (byte) 0);
                     falling_anvil.setDropItem(false);
                 }
 

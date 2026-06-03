@@ -158,11 +158,6 @@ Extend `PlaceholderAPIHook` with the managed event placeholders:
 - `%aeventos_event_announces%`
 - `%aeventos_event_comming_1%`
 - `%aeventos_event_comming_2%`
-- `%aeventos_event_coming_1%`
-- `%aeventos_event_coming_2%`
-
-`comming` is kept for compatibility with the legacy typo. `coming` is an alias
-for new usage.
 
 Placeholder values:
 
