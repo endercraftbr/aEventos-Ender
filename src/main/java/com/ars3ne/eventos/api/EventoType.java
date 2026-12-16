@@ -53,6 +53,10 @@ public enum EventoType {
     SORTEIO,
     THOR,
     BATTLE_ROYALE,
+    PILARES_DA_FORTUNA,
+    SINUCA,
+    TNT_RUN,
+    MVP,
     NONE;
 
     public static EventoType getEventoType(String type) {
@@ -107,6 +111,16 @@ public enum EventoType {
                 return EventoType.THOR;
             case "battleroyale":
                 return EventoType.BATTLE_ROYALE;
+            case "pilaresdafortuna":
+                return EventoType.PILARES_DA_FORTUNA;
+            case "sinuca":
+                return EventoType.SINUCA;
+            case "tntrun":
+            case "tnt-run":
+            case "tnt_run":
+                return EventoType.TNT_RUN;
+            case "mvp":
+                return EventoType.MVP;
             default:
                 return EventoType.NONE;
         }
@@ -164,6 +178,14 @@ public enum EventoType {
                 return "thor";
             case BATTLE_ROYALE:
                 return "battleroyale";
+            case PILARES_DA_FORTUNA:
+                return "pilaresdafortuna";
+            case SINUCA:
+                return "sinuca";
+            case TNT_RUN:
+                return "tntrun";
+            case MVP:
+                return "mvp";
             default:
                 return "none";
         }

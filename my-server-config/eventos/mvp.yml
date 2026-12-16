@@ -1,0 +1,192 @@
+Evento:
+  # Configuracoes do evento.
+  Title: "MVP" # O nome do evento. Sera usado na placeholder @name.
+  Display Name: "<aqua><b>MVP</b>"
+  Type: "mvp" # O tipo do evento. Nao modifique!
+  Calls: 5 # Quantas chamadas o evento tera.
+  Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
+  Mininum players: 2 # O minimo de jogadores para iniciar o evento.
+  Spectator mode: true # Este evento possui camarote?
+  Empty inventory: true # Esse evento requer que voce esteja com o inventario vazio?
+  Permission: "aeventos.evento" # A permissao necessaria para participar do evento.
+  Count participation: true # Esse evento contara participacao?
+  Count victory: true # Esse evento contara vitoria?
+  Max waves: 15 # Quantidade maxima de hordas.
+  Wave interval: 8 # Intervalo em segundos entre uma horda e outra.
+  Clear mob drops: true # Limpar drops e experiencia dos mobs do evento?
+
+Itens: # Itens definidos do evento. Voce pode defini-los automaticamente com o comando /evento setup kit
+  Enabled: true
+  Helmet:
+    material: "IRON_HELMET"
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 2
+  Chestplate:
+    material: "IRON_CHESTPLATE"
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 2
+  Leggings:
+    material: "IRON_LEGGINGS"
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 2
+  Boots:
+    material: "IRON_BOOTS"
+    damage: 0
+    enchants:
+      PROTECTION_ENVIRONMENTAL: 2
+  Inventory:
+    0:
+      material: "IRON_SWORD"
+      damage: 0
+      enchants:
+        DAMAGE_ALL: 2
+    1:
+      material: "BOW"
+      damage: 0
+    2:
+      material: "ARROW"
+      amount: 64
+      damage: 0
+    3:
+      material: "GOLDEN_APPLE"
+      amount: 8
+      damage: 0
+    4:
+      material: "COOKED_BEEF"
+      amount: 32
+      damage: 0
+
+Waves:
+  1:
+    ZOMBIE: 4
+  2:
+    ZOMBIE: 5
+    SKELETON: 1
+  3:
+    ZOMBIE: 6
+    SKELETON: 2
+  4:
+    ZOMBIE: 7
+    SPIDER: 2
+  5:
+    ZOMBIE: 8
+    SKELETON: 3
+    SPIDER: 2
+  6:
+    ZOMBIE: 9
+    SKELETON: 4
+    SPIDER: 3
+  7:
+    ZOMBIE: 10
+    CAVE_SPIDER: 2
+    SKELETON: 4
+  8:
+    ZOMBIE: 11
+    SPIDER: 4
+    WITCH: 1
+  9:
+    ZOMBIE: 12
+    SKELETON: 5
+    CAVE_SPIDER: 3
+  10:
+    ZOMBIE: 13
+    SKELETON: 6
+    BLAZE: 1
+  11:
+    ZOMBIE: 14
+    SPIDER: 5
+    WITCH: 2
+  12:
+    ZOMBIE: 15
+    SKELETON: 7
+    CAVE_SPIDER: 4
+    BLAZE: 2
+  13:
+    ZOMBIE: 16
+    SKELETON: 8
+    WITCH: 3
+    ENDERMAN: 1
+  14:
+    ZOMBIE: 18
+    SKELETON: 9
+    SPIDER: 6
+    BLAZE: 3
+    ENDERMAN: 2
+  15:
+    ZOMBIE: 20
+    SKELETON: 10
+    SPIDER: 8
+    CAVE_SPIDER: 5
+    WITCH: 4
+    BLAZE: 4
+    ENDERMAN: 3
+
+# Mensagens
+Messages:
+  Broadcast:
+    - ''
+    - ' &8> <#d919ff>O evento <white>@name</white> comecou!'
+    - ' &8> <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8> <gray>Premio: @reward'
+    - ' &8> <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8> <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Start:
+    - ''
+    - ' &8> <#d919ff>O evento <white>@name</white> comecou!'
+    - ' &8> <gray>Sobreviva as hordas ou seja o ultimo vivo.'
+    - ''
+  Wave:
+    - ''
+    - ' &8> <#d919ff>Horda <white>@wave</white>/<white>@maxwaves</white> iniciada!'
+    - ' &8> <gray>Mobs vivos: <white>@mobs</white>'
+    - ''
+  Wave cleared:
+    - ' &8> <#3cff19>Horda <white>@wave</white>/<white>@maxwaves</white> concluida. Restam <white>@remaining</white>.'
+  Winner:
+    - ''
+    - ' &7Vencedor(es): &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
+  No winner:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> terminou sem vencedores!'
+    - ''
+  No players:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8> <gray>A quantidade minima de jogadores nao foi atingida.'
+    - ''
+  Cancelled:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  No spawn location:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado.'
+    - ' &8> <gray>Nao foi possivel spawnar os mobs da horda.'
+    - ''
+
+# Recompensas. Elas serao dadas ao vencedor.
+Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[MVP]</white>"
+  Tag:
+    Enabled: true
+    Name: "aeventos_mvp"
+    Style: "&6[MVP] "
+  Money: 1000
+  Commands:
+    - "give @winner diamond 1"
+
+# Localizacoes. Voce configurara essa secao usando o comando /evento setup editar mvp
+Locations:
+  Lobby: []
+  Entrance: []
+  Spectator: []
+  Exit: []
+  Pos1: []
+  Pos2: []
+  Server: null

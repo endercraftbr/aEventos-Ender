@@ -86,6 +86,22 @@ public class PlaceholderAPIHook extends PlaceholderExpansion {
             return EventPlaceholderState.getCurrentCallsRemaining();
         }
 
+        if(identifier.equals("event_players")) {
+            return EventPlaceholderState.getCurrentPlayers();
+        }
+
+        if(identifier.equals("holo_status")) {
+            return EventPlaceholderState.getHoloStatus();
+        }
+
+        if(identifier.equals("holo_name")) {
+            return EventPlaceholderState.getHoloName();
+        }
+
+        if(identifier.equals("holo_players")) {
+            return EventPlaceholderState.getHoloPlayers();
+        }
+
         if(identifier.startsWith("event_comming_")) {
             return EventPlaceholderState.getUpcomingEvent(parsePosition(identifier, "event_comming_"));
         }

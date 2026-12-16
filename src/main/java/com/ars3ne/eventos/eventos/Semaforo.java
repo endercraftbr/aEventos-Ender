@@ -122,6 +122,7 @@ public class Semaforo extends Evento {
     public void stop() {
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
+        listener.clearMovementViolations();
         this.removePlayers();
     }
 
@@ -292,6 +293,7 @@ public class Semaforo extends Evento {
 
     public void allowWalking() {
         this.can_walk = true;
+        listener.clearMovementViolations();
     }
 
     public void denyWalking() {

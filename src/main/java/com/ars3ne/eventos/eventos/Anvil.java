@@ -34,6 +34,7 @@ import com.ars3ne.eventos.utils.Cuboid;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -133,8 +134,9 @@ public class Anvil extends Evento {
 
                 if(fallingStartedAt == 0L) fallingStartedAt = System.currentTimeMillis();
                 int elapsed_minutes = (int) ((System.currentTimeMillis() - fallingStartedAt) / 60000L);
-                int anvils_per_round = 1 + (elapsed_minutes * 2);
+                int anvils_per_round = 3 + (elapsed_minutes * 2);
                 int anvils_to_spawn = Math.min(anvils_per_round, max_anvils - anvil.size());
+                boolean spawned_anvil = false;
 
                 for(int i = 0; i < anvils_to_spawn; i++) {
                     Block anvil_block = getAvailableAnvilBlock(max_anvils);
@@ -144,7 +146,10 @@ public class Anvil extends Evento {
                     Location spawn_location = anvil_block.getLocation().add(0.5D, height, 0.5D);
                     FallingBlock falling_anvil = anvil_block.getWorld().spawnFallingBlock(spawn_location, Material.ANVIL, (byte) 0);
                     falling_anvil.setDropItem(false);
+                    spawned_anvil = true;
                 }
+
+                if(spawned_anvil) playAnvilSpawnSound();
 
             }else {
                 win();
@@ -168,6 +173,16 @@ public class Anvil extends Evento {
         }
 
         return null;
+    }
+
+    private void playAnvilSpawnSound() {
+        for(Player player : getPlayers()) {
+            player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.25F, 1.0F);
+        }
+
+        for(Player player : getSpectators()) {
+            player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.25F, 1.0F);
+        }
     }
 
     public void win() {

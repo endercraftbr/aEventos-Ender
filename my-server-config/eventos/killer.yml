@@ -1,12 +1,13 @@
 Evento:
-  Title: "Killer"
-  Type: "killer"
+  Title: Killer
+  Display Name: "<#dc143c><b>Killer</b>"
+  Type: killer
   Calls: 6
   Calls interval: 30
   Mininum players: 2
   Spectator mode: true
   Empty inventory: true
-  Permission: "aeventos.evento"
+  Permission: aeventos.evento
   Count participation: true
   Count victory: true
   Time: 10
@@ -16,230 +17,202 @@ Itens:
   Enabled: true
   Helmet:
     material: DIAMOND_HELMET
-    name: "&eCapacete"
     enchants:
-      PROTECTION_ENVIRONMENTAL: 4
-      DURABILITY: 3
+      MENDING: 1
+      PROTECTION: 4
+      UNBREAKING: 3
   Chestplate:
     material: DIAMOND_CHESTPLATE
-    name: "&ePeitoral"
     enchants:
-      PROTECTION_ENVIRONMENTAL: 4
-      DURABILITY: 3
+      MENDING: 1
+      PROTECTION: 4
+      UNBREAKING: 3
   Leggings:
     material: DIAMOND_LEGGINGS
-    name: "&eCalça"
     enchants:
-      PROTECTION_ENVIRONMENTAL: 4
-      DURABILITY: 3
+      MENDING: 1
+      PROTECTION: 4
+      UNBREAKING: 3
   Boots:
     material: DIAMOND_BOOTS
-    name: "&eBotas"
     enchants:
-      PROTECTION_ENVIRONMENTAL: 4
-      DURABILITY: 3
+      MENDING: 1
+      PROTECTION: 4
+      UNBREAKING: 3
   Inventory:
-    0:
+    '0':
       material: DIAMOND_SWORD
-      lore:
-        - "&cItem do Killer"
       enchants:
-        DAMAGE_ALL: 5
-        DURABILITY: 3
-    1:
+        SHARPNESS: 5
+        UNBREAKING: 3
+    '1':
       material: DIAMOND_AXE
-      lore:
-        - "&cItem do Killer"
       enchants:
-        DAMAGE_ALL: 5
-        DURABILITY: 3
-    2:
-      material: BOW
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        ARROW_DAMAGE: 5
-        DURABILITY: 3
-    3:
+        SHARPNESS: 3
+        UNBREAKING: 3
+    '2':
       material: GOLDEN_APPLE
+      amount: 64
+    '3':
+      material: ENCHANTED_GOLDEN_APPLE
       amount: 16
-      damage: 1
-      lore:
-        - "&cItem do Killer"
-    4:
-      material: GOLDEN_APPLE
-      amount: 16
-      lore:
-        - "&cItem do Killer"
-    5:
-      material: POTION
-      damage: 8226
-      level: 2
-      base-effect: "SPEED, false, false"
-      lore:
-        - "&cItem do Killer"
-    6:
-      material: POTION
-      damage: 8226
-      level: 2
-      base-effect: "SPEED, false, false"
-      lore:
-        - "&cItem do Killer"
-    7:
-      material: POTION
-      damage: 8233
-      level: 2
-      base-effect: "STRENGTH, false, false"
-      lore:
-        - "&cItem do Killer"
-    8:
-      material: POTION
-      damage: 8233
-      level: 2
-      base-effect: "STRENGTH, false, false"
-      lore:
-        - "&cItem do Killer"
-    9:
-      material: DIAMOND_HELMET
-      lore:
-        - "&cItem do Killer"
+    '4':
+      material: CROSSBOW
       enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    10:
-      material: DIAMOND_CHESTPLATE
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    11:
-      material: DIAMOND_LEGGINGS
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    12:
-      material: DIAMOND_BOOTS
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    13:
-      material: DIAMOND_HELMET
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    14:
-      material: DIAMOND_CHESTPLATE
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    15:
-      material: DIAMOND_LEGGINGS
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    16:
-      material: DIAMOND_BOOTS
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    17:
-      material: DIAMOND_HELMET
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    18:
-      material: DIAMOND_CHESTPLATE
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    19:
-      material: DIAMOND_LEGGINGS
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    20:
-      material: DIAMOND_BOOTS
-      lore:
-        - "&cItem do Killer"
-      enchants:
-        PROTECTION_ENVIRONMENTAL: 4
-        DURABILITY: 3
-    21:
+        MULTISHOT: 1
+        QUICK_CHARGE: 3
+        UNBREAKING: 3
+    '5':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '6':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '7':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '8':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '9':
+      material: EXPERIENCE_BOTTLE
+      amount: 64
+    '10':
       material: ARROW
-      amount: 8
-      lore:
-        - "&cItem do Killer"
+      amount: 64
+    '11':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '12':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '13':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '14':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '15':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '16':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '17':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '18':
+      material: EXPERIENCE_BOTTLE
+      amount: 64
+    '20':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '21':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '22':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '23':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '24':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '25':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '26':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '27':
+      material: EXPERIENCE_BOTTLE
+      amount: 64
+    '32':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '33':
+      material: SPLASH_POTION
+      base-type: STRONG_SWIFTNESS
+    '34':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
+    '35':
+      material: SPLASH_POTION
+      base-type: STRONG_STRENGTH
 
 Messages:
   Broadcast:
-    - ''
-    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
-    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <white>[Killer]</white>'
-    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
-    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
-    - ''
+  - ''
+  - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+  - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+  - ' &8» <gray>Prêmio: @reward'
+  - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+  - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+  - ''
   Start:
-    - ''
-    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
-    - ''
+  - ''
+  - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+  - ''
   Winner:
-    - ''
-    - ' &7Vencedor: &#d919ff@winner'
-    - ' &7Evento: &#d919ff@name'
-    - ''
+  - ''
+  - ' &7Vencedor: &#d919ff@winner'
+  - ' &7Evento: &#d919ff@name'
+  - ''
   No winner:
-    - ''
-    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+  - ''
   No players:
-    - ''
-    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
-    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+  - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+  - ''
   Cancelled:
-    - ''
-    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+  - ''
   Enabling:
-    - ' &8» <gray>O PvP será ativado em <white>@time</white> segundos!'
+  - ' &8» <gray>O PvP será ativado em <white>@time</white> segundos!'
   Enabled:
-    - ''
-    - ' &8» <#3cff19>O PvP foi ativado. Boa sorte a todos!'
-    - ''
+  - ''
+  - ' &8» <#3cff19>O PvP foi ativado. Boa sorte a todos!'
+  - ''
   Pickup:
-    - ' &8» <gray>Você tem <white>@time</white> segundos para pegar os drops.'
+  - ' &8» <gray>Você tem <white>@time</white> segundos para pegar os drops.'
 
 Rewards:
+  Reward Display: "<gold>1K EG <white>+ <#ffde08>1 Tokentástico"
   Tag:
-    Enabled: true
-    Name: "aeventos_killer"
-    Style: "&4[Killer] "
+    Enabled: false
+    Name: aeventos_anvil
+    Style: '&8[Anvil]'
   Money: 0
-  Commands: []
+  Commands: 
+  - 'correio add @winner evento1keg 1'
+  - 'tokentastico add @winner 1'
 
 Locations:
-  Lobby: []
-  Entrance: []
-  Spectator: []
+  Lobby:
+    world: Eventos2
+    x: -533.8063847592479
+    y: 34.0
+    z: 1124.8122023941537
+    Yaw: 89.07553
+    Pitch: -0.67273295
+  Entrance:
+    world: Eventos2
+    x: -533.8063847592479
+    y: 7.0
+    z: 1124.8122023941537
+    Yaw: 89.07553
+    Pitch: -0.67273295
+  Spectator:
+    world: Eventos2
+    x: -533.8063847592479
+    y: 7.0
+    z: 1124.8122023941537
+    Yaw: 89.07553
+    Pitch: -0.67273295
   Exit: []
   Server: 'null'

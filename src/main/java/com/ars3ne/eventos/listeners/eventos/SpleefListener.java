@@ -35,11 +35,13 @@ import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
@@ -47,6 +49,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class SpleefListener implements Listener {
+
+    private static final double SNOWBALL_DAMAGE = 1.0;
 
     Spleef evento;
     private final Map<Player, Long> last_move = new HashMap<>();
@@ -89,21 +93,87 @@ public class SpleefListener implements Listener {
         e.setCancelled(true);
     }
 
+    @EventHandler
+    public void onProjectileLaunch(ProjectileLaunchEvent e) {
+
+        if(evento == null) return;
+        if(!evento.isSnowballCombatEnabled()) return;
+        if(!(e.getEntity() instanceof Snowball)) return;
+        if(!(e.getEntity().getShooter() instanceof Player)) return;
+
+        Player shooter = (Player) e.getEntity().getShooter();
+        if(!evento.getPlayers().contains(shooter)) return;
+
+        Bukkit.getScheduler().runTask(aEventos.getInstance(), () -> {
+            if(evento == null) return;
+            if(!evento.isSnowballCombatEnabled()) return;
+            if(!evento.getPlayers().contains(shooter)) return;
+            evento.replenishSnowballs(shooter);
+        });
+
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDamage(EntityDamageByEntityEvent e) {
 
         if(evento == null) return;
 
         // Se a entidade não for um player, retorne.
-        if(!(e.getEntity() instanceof Player && e.getDamager() instanceof Player)) return;
+        if(!(e.getEntity() instanceof Player)) return;
 
         Player damaged = (Player) e.getEntity();
+
+        if(e.getDamager() instanceof Snowball) {
+            handleSnowballDamage(e, damaged, (Snowball) e.getDamager());
+            return;
+        }
+
+        if(!(e.getDamager() instanceof Player)) return;
+
         Player damager = (Player) e.getDamager();
 
         if(evento.getSpectators().contains(damaged) || evento.getSpectators().contains(damager)) e.setCancelled(true);
         if(!evento.getPlayers().contains(damaged) || !evento.getPlayers().contains(damager)) return;
 
         e.setDamage(0);
+    }
+
+    private void handleSnowballDamage(EntityDamageByEntityEvent e, Player damaged, Snowball snowball) {
+
+        if(!(snowball.getShooter() instanceof Player)) {
+            if(evento.getPlayers().contains(damaged) || evento.getSpectators().contains(damaged)) e.setCancelled(true);
+            return;
+        }
+
+        Player shooter = (Player) snowball.getShooter();
+
+        if(evento.getSpectators().contains(damaged) || evento.getSpectators().contains(shooter)) {
+            e.setCancelled(true);
+            return;
+        }
+
+        boolean damaged_in_event = evento.getPlayers().contains(damaged);
+        boolean shooter_in_event = evento.getPlayers().contains(shooter);
+
+        if(!damaged_in_event && !shooter_in_event) return;
+
+        e.setCancelled(true);
+        if(!damaged_in_event || !shooter_in_event) return;
+        if(!evento.isSnowballCombatEnabled()) return;
+        if(damaged.equals(shooter)) return;
+
+        if((damaged.getHealth() - SNOWBALL_DAMAGE) <= 0) {
+            damaged.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
+            evento.eliminateToSpectator(damaged);
+            evento.notifyLeave(damaged);
+            last_move.remove(damaged);
+            PlayerLoseEvent lose = new PlayerLoseEvent(damaged, evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
+            Bukkit.getPluginManager().callEvent(lose);
+            return;
+        }
+
+        damaged.setHealth(damaged.getHealth() - SNOWBALL_DAMAGE);
+
     }
 
     public Map<Player, Long> getLastMove() {

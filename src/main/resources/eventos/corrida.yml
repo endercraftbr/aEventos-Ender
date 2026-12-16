@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Corrida" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<aqua><b>Corrida</b>"
   Type: "sign" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá.
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -18,7 +19,7 @@ Messages:
     - ''
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Corrida]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Jogadores no evento: <white>@players</white>'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
@@ -60,6 +61,7 @@ Messages:
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[Corrida]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_corrida" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_corrida}

@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Palavra" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<#c084fc><b>Palavra</b>"
   Type: "palavra" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá?
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -16,7 +17,7 @@ Messages:
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Seja o primeiro a digitar a palavra exata no chat:'
     - ' &8» <white><bold>@word</bold></white>'
-    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[Palavra]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
   Winner:
@@ -94,6 +95,7 @@ Words: # Lista de palavras.
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<white>@money</white> + <white>[Palavra]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_palavra" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_palavra}

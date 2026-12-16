@@ -1,0 +1,80 @@
+Evento:
+  # Configuracoes do evento.
+  Title: "Sinuca" # O nome do evento. Sera usado na placeholder @name.
+  Display Name: "<aqua><b>Sinuca</b>"
+  Type: "sinuca" # O tipo do evento. Nao modifique!
+  Calls: 5 # Quantas chamadas o evento tera.
+  Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
+  Mininum players: 2 # O minimo de jogadores para iniciar o evento.
+  Spectator mode: true # Este evento possui camarote?
+  Empty inventory: true # Esse evento requer que voce esteja com o inventario vazio?
+  Permission: "aeventos.evento" # A permissao necessaria para participar do evento.
+  Count participation: true # Esse evento contara participacao?
+  Count victory: true # Esse evento contara vitoria?
+
+# Os itens que serao dados para os jogadores no inicio do evento.
+# Voce pode configurar essa secao usando o comando /evento setup kit
+Itens:
+  Enabled: true
+  Helmet: {}
+  Chestplate: {}
+  Leggings: {}
+  Boots: {}
+  Inventory:
+    '0': # Slot do item no inventario.
+      material: STICK
+      damage: 0
+      enchants:
+        KNOCKBACK: 5
+
+# Mensagens
+Messages:
+  Broadcast:
+    - ''
+    - ' &8>> <#d919ff>O evento <white>@name</white> comecou!'
+    - ' &8>> <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8>> <gray>Premio: @reward'
+    - ' &8>> <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8>> <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Start:
+    - ''
+    - ' &8>> <#d919ff>O evento <white>@name</white> comecou!'
+    - ''
+  Winner:
+    - ''
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
+  No winner:
+    - ''
+    - ' &8>> <#ff0000>O tempo esgotou e ninguem venceu o evento <white>@name</white>!'
+    - ''
+  No players:
+    - ''
+    - ' &8>> <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8>> <gray>A quantidade minima de jogadores nao foi atingida.'
+    - ''
+  Cancelled:
+    - ''
+    - ' &8>> <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+
+# Recompensas. Elas serao dadas ao vencedor.
+Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[Sinuca]</white>"
+  Tag: # Tag do LegendChat.
+    Enabled: true # Ativar a tag do evento?
+    Name: "aeventos_sinuca" # O nome da tag. Voce a colocara na configuracao do LegendChat. Nesse caso, {aeventos_sinuca}
+    Style: "&2[Sinuca] " # A aparencia da tag.
+  Money: 1000 # A quantidade de dinheiro que o jogador ganhara ao vencer o evento. (Requer Vault)
+  Commands: # Lista de comandos que serao executados no vencedor.
+    - "give @winner diamond 1"
+
+# Localizacoes. Voce configurara essa secao usando o comando /evento setup editar sinuca
+Locations:
+  Lobby: []
+  Entrance: []
+  Spectator: []
+  Exit: []
+  Server: null # Coloque aqui o nome do servidor do Bungecoord que o evento deve ocorrer.

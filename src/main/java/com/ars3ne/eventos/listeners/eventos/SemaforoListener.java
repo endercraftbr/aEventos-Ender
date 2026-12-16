@@ -27,10 +27,13 @@
 
 package com.ars3ne.eventos.listeners.eventos;
 
+import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.eventos.Semaforo;
 import com.ars3ne.eventos.utils.TextColor;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -42,13 +45,15 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 public class SemaforoListener implements Listener {
 
-    private static final double MIN_MOVEMENT_DISTANCE_SQUARED = 1.0E-6D;
-
     Semaforo evento;
+    private final Set<UUID> movement_violations = new HashSet<>();
     
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
@@ -89,18 +94,26 @@ public class SemaforoListener implements Listener {
         if(evento.canWalk()) return;
         if(e instanceof PlayerTeleportEvent) return;
 
-        if (!hasMoved(e)) return;
+        if (!e.hasChangedBlock()) return;
 
-        e.setTo(e.getFrom());
-        e.getPlayer().sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Back to start", " &8» <red>Voce se mexeu e voltou para o inicio.").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
-        evento.resetToStart(e.getPlayer());
+        Player player = e.getPlayer();
+        Location from = e.getFrom();
+        Location to = e.getTo().clone();
+        to.setX(from.getX());
+        to.setY(from.getY());
+        to.setZ(from.getZ());
+        e.setTo(to);
 
-    }
+        if(!movement_violations.add(player.getUniqueId())) return;
 
-    private boolean hasMoved(PlayerMoveEvent e) {
-        if(e.getTo() == null) return false;
-        if(e.getFrom().getWorld() != e.getTo().getWorld()) return true;
-        return e.getFrom().distanceSquared(e.getTo()) > MIN_MOVEMENT_DISTANCE_SQUARED;
+        player.sendMessage(TextColor.parse(evento.getConfig().getString("Messages.Back to start", " &8» <red>Você se mexeu e voltou para o início.").replace("&", "§").replace("@name", evento.getConfig().getString("Evento.Title"))));
+
+        aEventos.getInstance().getServer().getScheduler().runTask(aEventos.getInstance(), () -> {
+            if(evento == null) return;
+            if(!evento.getPlayers().contains(player)) return;
+            evento.resetToStart(player);
+        });
+
     }
 
     @EventHandler
@@ -127,6 +140,10 @@ public class SemaforoListener implements Listener {
 
     public void setEvento() {
         evento = (Semaforo) aEventos.getEventoManager().getEvento();
+    }
+
+    public void clearMovementViolations() {
+        movement_violations.clear();
     }
 
 }

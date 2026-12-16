@@ -33,7 +33,6 @@ import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.hooks.clans.ClanEventSession;
 import com.ars3ne.eventos.hooks.clans.ClanHooks;
 import com.ars3ne.eventos.listeners.eventos.KillerListener;
-import com.cryptomorin.xseries.XItemStack;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -73,16 +72,7 @@ public class Killer extends Evento {
         // Se os itens setados estão ativados, então os obtenha.
         if(defined_items) {
             for(Player p: getPlayers()) {
-
-                p.getInventory().setHelmet(XItemStack.deserialize(config.getConfigurationSection("Itens.Helmet")));
-                p.getInventory().setChestplate(XItemStack.deserialize(config.getConfigurationSection("Itens.Chestplate")));
-                p.getInventory().setLeggings(XItemStack.deserialize(config.getConfigurationSection("Itens.Leggings")));
-                p.getInventory().setBoots(XItemStack.deserialize(config.getConfigurationSection("Itens.Boots")));
-
-                for(String item: config.getConfigurationSection("Itens.Inventory").getKeys(false)) {
-                    p.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Inventory." + item)));
-                }
-
+                applyConfiguredKit(p, "Itens");
             }
         }
 
@@ -149,11 +139,7 @@ public class Killer extends Evento {
 
         // Se os itens forem setados, então limpe o inventário do jogador.
         if(defined_items) {
-            p.getInventory().clear();
-            p.getInventory().setHelmet(null);
-            p.getInventory().setChestplate(null);
-            p.getInventory().setLeggings(null);
-            p.getInventory().setBoots(null);
+            clearInventoryAndEquipment(p);
         }
 
         this.remove(p);
@@ -201,11 +187,7 @@ public class Killer extends Evento {
         // Se o evento for de itens setados, limpe o inventário dos jogadores.
         if(defined_items) {
             for(Player p: getPlayers()) {
-                p.getInventory().clear();
-                p.getInventory().setHelmet(null);
-                p.getInventory().setChestplate(null);
-                p.getInventory().setLeggings(null);
-                p.getInventory().setBoots(null);
+                clearInventoryAndEquipment(p);
             }
         }
 

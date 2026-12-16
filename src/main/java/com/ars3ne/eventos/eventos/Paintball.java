@@ -190,6 +190,11 @@ public class Paintball extends Evento {
 
     }
 
+    @Override
+    protected String getParticipantActionbarMessage() {
+        return "&cMate os jogadores inimigos";
+    }
+
     public void win() {
 
         if(!team_selected) return;

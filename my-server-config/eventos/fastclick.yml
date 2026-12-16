@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "FastClick" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<#faff00><b>FastClick</b>"
   Type: "fastclick" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá?
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -22,7 +23,7 @@ Messages:
     - '  @line2'
     - '  @line3'
     - ''
-    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[FastClick]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
   Winner:
@@ -44,6 +45,7 @@ Messages:
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<white>@money</white> + <white>[FastClick]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_fastclick" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_fastclick}

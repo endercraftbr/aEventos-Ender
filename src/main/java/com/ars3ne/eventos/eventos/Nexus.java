@@ -33,7 +33,6 @@ import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.hooks.clans.ClanEventSession;
 import com.ars3ne.eventos.hooks.clans.ClanHooks;
 import com.ars3ne.eventos.listeners.eventos.NexusListener;
-import com.cryptomorin.xseries.XItemStack;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.*;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -58,6 +57,7 @@ import java.util.List;
 public class Nexus extends Evento {
 
     private static final int NEXUS_KILL_HEAL = 10;
+    private static final double NEXUS_CLEANUP_RADIUS = 3.0D;
 
     private final YamlConfiguration config;
     private final NexusListener listener = new NexusListener();
@@ -107,11 +107,9 @@ public class Nexus extends Evento {
         Location blue_nexus_loc = new Location(world, config.getDouble("Locations.Pos3.x"), config.getDouble("Locations.Pos3.y"), config.getDouble("Locations.Pos3.z"));
         Location red_nexus_loc = new Location(world, config.getDouble("Locations.Pos4.x"), config.getDouble("Locations.Pos4.y"), config.getDouble("Locations.Pos4.z"));
 
-        // Remova os Nexus já existentes, se eles ainda não foram removidos.
-        for(Entity entity: world.getEntities()) {
-            if(entity.getType() != EntityType.END_CRYSTAL) continue;
-            if(entity.hasMetadata("Nexus")) entity.remove();
-        }
+        // Remova os Nexus já existentes perto dos pontos configurados.
+        cleanupNearbyNexusCrystals(blue_nexus_loc);
+        cleanupNearbyNexusCrystals(red_nexus_loc);
 
         // Invoque os nexus.
         blue_nexus_health = health;
@@ -160,9 +158,7 @@ public class Nexus extends Evento {
         // De itens aos jogadores.
         for(Player p: getPlayers()) {
 
-            for(String item: config.getConfigurationSection("Itens.Inventory").getKeys(false)) {
-                p.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Inventory." + item)));
-            }
+            applyConfiguredInventory(p, "Itens.Inventory", "Itens.Offhand");
 
             if(blue_team.containsKey(p)) {
                 for(String s: team_st) {
@@ -184,6 +180,7 @@ public class Nexus extends Evento {
                 LeatherArmorMeta bo = (LeatherArmorMeta) boots.getItemMeta();
                 bo.setColor(Color.BLUE);
                 boots.setItemMeta(ch);
+                addNexusArmorEnchantments(helmet, chestplate, leggings, boots);
                 p.getInventory().setHelmet(helmet);
                 p.getInventory().setChestplate(chestplate);
                 p.getInventory().setLeggings(leggings);
@@ -213,6 +210,7 @@ public class Nexus extends Evento {
                 LeatherArmorMeta bo = (LeatherArmorMeta) boots.getItemMeta();
                 bo.setColor(Color.RED);
                 boots.setItemMeta(ch);
+                addNexusArmorEnchantments(helmet, chestplate, leggings, boots);
                 p.getInventory().setHelmet(helmet);
                 p.getInventory().setChestplate(chestplate);
                 p.getInventory().setLeggings(leggings);
@@ -257,7 +255,7 @@ public class Nexus extends Evento {
     public void eliminate(Player captured) {
 
         // Reviva o jogador morto.
-        captured.getInventory().clear();
+        clearInventoryAndEquipment(captured);
         captured.setFoodLevel(20);
         captured.setHealth(captured.getMaxHealth());
 
@@ -285,6 +283,7 @@ public class Nexus extends Evento {
         LeatherArmorMeta bo = (LeatherArmorMeta) boots.getItemMeta();
         bo.setColor(Color.BLACK);
         boots.setItemMeta(ch);
+        addNexusArmorEnchantments(chestplate, leggings, boots);
         captured.getInventory().setHelmet(helmet);
         captured.getInventory().setChestplate(chestplate);
         captured.getInventory().setLeggings(leggings);
@@ -320,6 +319,7 @@ public class Nexus extends Evento {
                 LeatherArmorMeta bo2 = (LeatherArmorMeta) boots2.getItemMeta();
                 bo2.setColor(Color.BLUE);
                 boots.setItemMeta(ch2);
+                addNexusArmorEnchantments(helmet2, chestplate2, leggings2, boots2);
                 captured.getInventory().setHelmet(helmet2);
                 captured.getInventory().setChestplate(chestplate2);
                 captured.getInventory().setLeggings(leggings2);
@@ -349,6 +349,7 @@ public class Nexus extends Evento {
                 LeatherArmorMeta bo2 = (LeatherArmorMeta) boots2.getItemMeta();
                 bo2.setColor(Color.RED);
                 boots.setItemMeta(ch2);
+                addNexusArmorEnchantments(helmet2, chestplate2, leggings2, boots2);
                 captured.getInventory().setHelmet(helmet2);
                 captured.getInventory().setChestplate(chestplate2);
                 captured.getInventory().setLeggings(leggings2);
@@ -360,9 +361,7 @@ public class Nexus extends Evento {
                 captured.teleport(red_spawn);
             }
 
-            for(String item: config.getConfigurationSection("Itens.Inventory").getKeys(false)) {
-                captured.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Inventory." + item)));
-            }
+            applyConfiguredInventory(captured, "Itens.Inventory", "Itens.Offhand");
 
             // Adicione o jogador á lista de invencíveis e o remova depois de um tempo.
             invincible_players.add(captured);
@@ -467,6 +466,7 @@ public class Nexus extends Evento {
         p.getInventory().setChestplate(null);
         p.getInventory().setLeggings(null);
         p.getInventory().setBoots(null);
+        p.getInventory().setItemInOffHand(null);
 
         PlayerLoseEvent lose = new PlayerLoseEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), getType());
         Bukkit.getPluginManager().callEvent(lose);
@@ -479,8 +479,12 @@ public class Nexus extends Evento {
         if(actionbar_task != -1) Bukkit.getScheduler().cancelTask(actionbar_task);
 
         // Remova os nexus.
+        Location blue_nexus_loc = blue_nexus.getLocation();
+        Location red_nexus_loc = red_nexus.getLocation();
         blue_nexus.remove();
         red_nexus.remove();
+        cleanupNearbyNexusCrystals(blue_nexus_loc);
+        cleanupNearbyNexusCrystals(red_nexus_loc);
 
         // Remova a armadura dos jogadores.
         for(Player p: getPlayers()) {
@@ -488,6 +492,7 @@ public class Nexus extends Evento {
             p.getInventory().setChestplate(null);
             p.getInventory().setLeggings(null);
             p.getInventory().setBoots(null);
+            p.getInventory().setItemInOffHand(null);
             p.removePotionEffect(PotionEffectType.BLINDNESS);
             p.removePotionEffect(PotionEffectType.SLOWNESS);
         }
@@ -501,7 +506,7 @@ public class Nexus extends Evento {
     }
 
     private void sendNexusActionBar() {
-        String message = config.getString("Actionbar", "&dNexus &8» &fVida do seu Nexus: &a@health");
+        String message = config.getString("Actionbar", "&dNexus &8» &9Azul: &f@blue_health &8| &cVermelho: &f@red_health");
         for(Player player: getPlayers()) {
             int health;
             if(blue_team.containsKey(player)) {
@@ -511,7 +516,11 @@ public class Nexus extends Evento {
             }else {
                 continue;
             }
-            player.sendActionBar(TextColor.parse(message.replace("&", "§").replace("@name", config.getString("Evento.Title")).replace("@health", String.valueOf(health))));
+            player.sendActionBar(TextColor.parse(message.replace("&", "§")
+                    .replace("@name", config.getString("Evento.Title"))
+                    .replace("@blue_health", String.valueOf(blue_nexus_health))
+                    .replace("@red_health", String.valueOf(red_nexus_health))
+                    .replace("@health", String.valueOf(health))));
         }
     }
 
@@ -534,6 +543,22 @@ public class Nexus extends Evento {
 
     private void spawnNexusHealParticles(EnderCrystal nexus) {
         nexus.getWorld().spawnParticle(Particle.HEART, nexus.getLocation().add(0, 1, 0), 8, 0.7, 0.8, 0.7, 0.05);
+    }
+
+    private void cleanupNearbyNexusCrystals(Location location) {
+        if(location == null || location.getWorld() == null) return;
+
+        for(Entity entity: location.getWorld().getNearbyEntities(location, NEXUS_CLEANUP_RADIUS, NEXUS_CLEANUP_RADIUS, NEXUS_CLEANUP_RADIUS)) {
+            if(entity.getType() != EntityType.END_CRYSTAL) continue;
+            if(entity.hasMetadata("Nexus")) entity.remove();
+        }
+    }
+
+    private void addNexusArmorEnchantments(ItemStack... armors) {
+        for(ItemStack armor: armors) {
+            armor.addEnchantment(Enchantment.PROTECTION, 2);
+            armor.addEnchantment(Enchantment.UNBREAKING, 2);
+        }
     }
 
     public HashMap<Player, Integer> getBlueTeam() { return this.blue_team; }

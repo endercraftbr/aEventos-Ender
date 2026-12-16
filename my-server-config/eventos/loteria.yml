@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Loteria" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<#00b894><b>Loteria</b>"
   Type: "loteria" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá?
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -16,8 +17,8 @@ Messages:
   Broadcast:
     - ''
     - ' &8» <#ff8c00>O evento <white>@name</white> começou!'
-    - ' &8» <gray>Digite <white>/evento apostar numero</white> entre <white>0 e @max</white>.'
-    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[Loteria]</white>'
+    - ' &8» <gray>Digite um número de <white>0 a @max</white> no chat.'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Custo da aposta: <#3cff19>$@cost'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
@@ -37,10 +38,11 @@ Messages:
     - ''
   No money: '<red>Você não possui saldo suficiente para tentar na loteria. <gray>Custo por tentativa: <white>@cost</white>'
   Lose: '<red>Você apostou no número <white>@number</white>, mas infelizmente não venceu.'
-  Invalid: '<red>Uso correto: <white>/evento apostar numero entre 0 e @max</white>'
+  Invalid: '<red>Uso correto: <white>/evento número entre 0 e @max</white>'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<white>@money</white> + <white>[Loteria]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_loteria" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_loteria}

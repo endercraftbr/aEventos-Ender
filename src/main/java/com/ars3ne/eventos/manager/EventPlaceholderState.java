@@ -75,6 +75,40 @@ public final class EventPlaceholderState {
         return String.valueOf(callsRemaining.get());
     }
 
+    public static String getCurrentPlayers() {
+        return String.valueOf(getCurrentPlayersAmount());
+    }
+
+    public static String getHoloStatus() {
+        Evento evento = aEventos.getEventoManager().getEvento();
+        if(evento != null) return evento.isOpen() ? "ɪɴɪᴄɪᴀɴᴅᴏ" : "ᴇᴍ ᴀɴᴅᴀᴍᴇɴᴛᴏ";
+
+        EventoChat eventoChat = aEventos.getEventoChatManager().getEvento();
+        if(eventoChat != null) return eventoChat.isOpen() ? "ɪɴɪᴄɪᴀɴᴅᴏ" : "ᴇᴍ ᴀɴᴅᴀᴍᴇɴᴛᴏ";
+
+        return "";
+    }
+
+    public static String getHoloName() {
+        if(!isEventHappening()) return "<#d919ff><b>EVENTOS</b>";
+        return resolveDisplayName(getCurrentConfig(), "Nenhum");
+    }
+
+    public static String getHoloPlayers() {
+        if(!isEventHappening()) return "<white>Nenhum evento ocorrendo";
+        return "<yellow>" + getCurrentPlayersAmount() + " jogadores";
+    }
+
+    private static int getCurrentPlayersAmount() {
+        Evento evento = aEventos.getEventoManager().getEvento();
+        if(evento != null) return evento.getPlayers().size();
+
+        EventoChat eventoChat = aEventos.getEventoChatManager().getEvento();
+        if(eventoChat != null && eventoChat.getPlayers() != null) return eventoChat.getPlayers().size();
+
+        return 0;
+    }
+
     public static String getUpcomingEvent(int position) {
         if(position <= 0) return "Nenhum";
 
@@ -82,7 +116,26 @@ public final class EventPlaceholderState {
         if(position > events.size()) return "Nenhum";
 
         ScheduledEvent event = events.get(position - 1);
-        return event.label + " &7\u25AA &fem &e" + formatDuration(Duration.between(LocalDateTime.now(), event.nextOccurrence));
+        return formatUpcomingEventLabel(event.label, Duration.between(LocalDateTime.now(), event.nextOccurrence));
+    }
+
+    static String resolveDisplayName(YamlConfiguration config, String fallback) {
+        String displayName = nonBlank(config == null ? null : config.getString("Evento.Display Name"));
+        if(displayName != null) return displayName;
+
+        String title = nonBlank(config == null ? null : config.getString("Evento.Title"));
+        if(title != null) return title;
+
+        return nonBlank(fallback) != null ? fallback : "Nenhum";
+    }
+
+    static String formatUpcomingEventLabel(String label, Duration duration) {
+        return label + " <gray>\u25AA <white>em <yellow>" + formatDuration(duration);
+    }
+
+    private static String nonBlank(String value) {
+        if(value == null || value.trim().isEmpty()) return null;
+        return value;
     }
 
     private static YamlConfiguration getCurrentConfig() {
@@ -133,7 +186,7 @@ public final class EventPlaceholderState {
         if(time == null) return null;
 
         YamlConfiguration config = EventoConfigFile.get(eventName);
-        return new ScheduledEvent(config.getString("Evento.Title", eventName), nextOccurrence(day, time));
+        return new ScheduledEvent(resolveDisplayName(config, eventName), nextOccurrence(day, time));
     }
 
     private static DayOfWeek parseDay(String day) {

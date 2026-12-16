@@ -105,6 +105,18 @@ public class EventosManager {
             case BATTLE_ROYALE:
                 this.evento = new BattleRoyale(config);
                 break;
+            case PILARES_DA_FORTUNA:
+                this.evento = new PilaresDaFortuna(config);
+                break;
+            case SINUCA:
+                this.evento = new Sinuca(config);
+                break;
+            case TNT_RUN:
+                this.evento = new TntRun(config);
+                break;
+            case MVP:
+                this.evento = new Mvp(config);
+                break;
         }
 
         assert this.evento != null;
@@ -123,7 +135,7 @@ public class EventosManager {
         boolean require_pos = false;
 
         switch(EventoType.getEventoType(config.getString("Evento.Type"))) {
-            case CAMPO_MINADO: case SPLEEF: case FROG: case FIGHT: case PAINTBALL: case HUNTER: case QUIZ: case ANVIL: case NEXUS: case THOR:
+            case CAMPO_MINADO: case SPLEEF: case FROG: case FIGHT: case PAINTBALL: case HUNTER: case QUIZ: case ANVIL: case NEXUS: case THOR: case PILARES_DA_FORTUNA: case TNT_RUN: case MVP:
                 require_pos = true;
                 break;
             case BATTLE_ROYALE:
@@ -132,7 +144,7 @@ public class EventosManager {
         }
 
         switch(EventoType.getEventoType(config.getString("Evento.Type"))) {
-            case BATATA_QUENTE: case SEMAFORO: case PAINTBALL: case HUNTER:
+            case BATATA_QUENTE: case SEMAFORO: case PAINTBALL: case HUNTER: case PILARES_DA_FORTUNA: case MVP:
 
                 if(!config.getBoolean("Evento.Empty inventory")) {
 

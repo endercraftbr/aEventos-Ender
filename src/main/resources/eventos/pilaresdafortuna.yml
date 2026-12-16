@@ -1,0 +1,78 @@
+Evento:
+  # Configuracoes do evento.
+  Title: "Pilares da Fortuna" # O nome do evento. Sera usado na placeholder @name.
+  Display Name: "<aqua><b>Pilares da Fortuna</b>"
+  Type: "pilaresdafortuna" # O tipo do evento. Nao modifique!
+  Calls: 5 # Quantas chamadas o evento tera.
+  Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
+  Mininum players: 2 # O minimo de jogadores para iniciar o evento.
+  Spectator mode: true # Este evento possui camarote?
+  Empty inventory: true # Esse evento requer que voce esteja com o inventario vazio?
+  Permission: "aeventos.evento" # A permissao necessaria para participar do evento.
+  Count participation: true # Esse evento contara participacao?
+  Count victory: true # Esse evento contara vitoria?
+  Round interval: 10 # Intervalo em segundos entre os sorteios de itens.
+  Pillar height: 8 # Altura dos pilares criados acima do chao da arena.
+  Pillar spacing: 6 # Distancia entre os pilares.
+  Pillar material: STONE # Material usado para criar os pilares.
+
+# Mensagens
+Messages:
+  Broadcast:
+    - ''
+    - ' &8> <#d919ff>O evento <white>@name</white> comecou!'
+    - ' &8> <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8> <gray>Premio: @reward'
+    - ' &8> <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8> <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Start:
+    - ''
+    - ' &8> <#d919ff>O evento <white>@name</white> comecou!'
+    - ''
+  Winner:
+    - ''
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
+  No winner:
+    - ''
+    - ' &8> <#ff0000>O tempo esgotou e ninguem venceu o evento <white>@name</white>!'
+    - ''
+  No players:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8> <gray>A quantidade minima de jogadores nao foi atingida.'
+    - ''
+  Cancelled:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  No space:
+    - ''
+    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado.'
+    - ' &8> <gray>A arena configurada nao tem espaco para criar todos os pilares.'
+    - ''
+  Round:
+    - ' &8> <gray>Item da rodada: <white>@item</white>'
+
+# Recompensas. Elas serao dadas ao vencedor.
+Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[Pilares]</white>"
+  Tag:
+    Enabled: true
+    Name: "aeventos_pilaresdafortuna"
+    Style: "&e[Pilares] "
+  Money: 1000
+  Commands:
+    - "give @winner diamond 1"
+
+# Localizacoes. Voce configurara essa secao usando o comando /evento setup editar pilaresdafortuna
+Locations:
+  Lobby: []
+  Entrance: []
+  Spectator: []
+  Exit: []
+  Pos1: []
+  Pos2: []
+  Server: null

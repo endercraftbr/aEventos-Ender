@@ -3,7 +3,7 @@
 O ``aEventos`` é um plugin para servidores de Minecraft que traz vários eventos automáticos de forma fácil e rápida. O plugin foi testado apenas na 1.8.X, mas possui suporte para as versões mais recentes.
 
 ## Eventos:
-O plugin conta atualmente com ``24`` eventos no total, sendo ``17`` presenciais:
+O plugin conta atualmente com ``25`` eventos no total, sendo ``18`` presenciais:
 * Sign (Você ganha o evento ao clicar na placa. Com uma configuração, também pode ser usado para Parkour.)
 * Campo Minado
 * Spleef
@@ -21,6 +21,7 @@ O plugin conta atualmente com ``24`` eventos no total, sendo ``17`` presenciais:
 * Guerra (Gladiador)
 * Nexus
 * Thor
+* Pilares da Fortuna
 
 e ``7`` no chat:
 * Votação

@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Fight" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<aqua><b>Fight</b>"
   Type: "fight" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá.
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -51,7 +52,7 @@ Messages:
     - ''
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Fight]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Jogadores no evento: <white>@players</white>'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
@@ -90,6 +91,7 @@ Messages:
 
 # Recompensas. Elas serão dadas ao(s) vencedor(es).
 Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[Fight]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_fight" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_fight}

@@ -40,13 +40,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.util.List;
 import java.util.Random;
 
 public class BatataQuente extends Evento {
+
+    private static final String POTATO_TEAM_NAME = "ae_bq_red";
 
     private final YamlConfiguration config;
     private final BatataQuenteListener listener = new BatataQuenteListener();
@@ -59,6 +64,10 @@ public class BatataQuente extends Evento {
     private int last_warning_second = -1;
 
     private Player potato_holder;
+    private Team potato_team;
+    private String glowing_player_name;
+    private String previous_team_name;
+    private boolean previous_glowing;
 
     public BatataQuente(YamlConfiguration config) {
         super(config);
@@ -102,11 +111,10 @@ public class BatataQuente extends Evento {
 
         // Limpe o inventário de todos os jogadores do evento.
         for(Player p: getPlayers()) {
-            p.getInventory().setHelmet(null);
-            p.getInventory().clear();
-            p.removePotionEffect(PotionEffectType.SPEED);
+            clearHolder(p);
         }
         potato_holder = null;
+        unregisterPotatoTeam();
 
         // Remova o listener do evento e chame a função cancel.
         HandlerList.unregisterAll(listener);
@@ -169,15 +177,19 @@ public class BatataQuente extends Evento {
         if(!getPlayers().contains(p)) return;
 
         Player old_holder = potato_holder;
-        if(old_holder != null && old_holder != p) old_holder.removePotionEffect(PotionEffectType.SPEED);
+        if(old_holder != null) clearHolder(old_holder);
         potato_holder = p;
 
         // Dê a batata para o holder e o equipe com TNT.
         potato_holder.getInventory().setHelmet(new ItemStack(Material.TNT, 1));
+        potato_holder.getInventory().setChestplate(createRedLeatherArmor(Material.LEATHER_CHESTPLATE));
+        potato_holder.getInventory().setLeggings(createRedLeatherArmor(Material.LEATHER_LEGGINGS));
+        potato_holder.getInventory().setBoots(createRedLeatherArmor(Material.LEATHER_BOOTS));
         for(int i = 0; i < 9; i++) {
             potato_holder.getInventory().setItem(i, XMaterial.POTATO.parseItem());
         }
         potato_holder.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0));
+        applyPotatoGlow(potato_holder);
 
         // O adicione para o time do batata holder.
         potato_holder_changes++;
@@ -260,7 +272,75 @@ public class BatataQuente extends Evento {
 
         player.getInventory().clear();
         player.getInventory().setHelmet(null);
+        player.getInventory().setChestplate(null);
+        player.getInventory().setLeggings(null);
+        player.getInventory().setBoots(null);
         player.removePotionEffect(PotionEffectType.SPEED);
+        clearPotatoGlow(player);
+    }
+
+    private ItemStack createRedLeatherArmor(Material material) {
+        ItemStack armor = new ItemStack(material, 1);
+        LeatherArmorMeta meta = (LeatherArmorMeta) armor.getItemMeta();
+        meta.setColor(Color.RED);
+        armor.setItemMeta(meta);
+        return armor;
+    }
+
+    private void applyPotatoGlow(Player player) {
+        Scoreboard scoreboard = getMainScoreboard();
+        if(scoreboard == null) return;
+
+        Team team = getPotatoTeam(scoreboard);
+        if(team == null) return;
+
+        Team previous_team = scoreboard.getEntryTeam(player.getName());
+        previous_team_name = previous_team != null && previous_team != team ? previous_team.getName() : null;
+        previous_glowing = player.isGlowing();
+        glowing_player_name = player.getName();
+
+        if(previous_team != null && previous_team != team) previous_team.removeEntry(player.getName());
+        team.addEntry(player.getName());
+        player.setGlowing(true);
+    }
+
+    private void clearPotatoGlow(Player player) {
+        Scoreboard scoreboard = getMainScoreboard();
+        if(scoreboard != null) {
+            Team team = scoreboard.getTeam(POTATO_TEAM_NAME);
+            if(team != null) team.removeEntry(player.getName());
+
+            if(player.getName().equals(glowing_player_name) && previous_team_name != null) {
+                Team previous_team = scoreboard.getTeam(previous_team_name);
+                if(previous_team != null) previous_team.addEntry(player.getName());
+            }
+        }
+
+        if(player.getName().equals(glowing_player_name)) {
+            player.setGlowing(previous_glowing);
+            glowing_player_name = null;
+            previous_team_name = null;
+            previous_glowing = false;
+        }
+    }
+
+    private Scoreboard getMainScoreboard() {
+        if(Bukkit.getScoreboardManager() == null) return null;
+        return Bukkit.getScoreboardManager().getMainScoreboard();
+    }
+
+    private Team getPotatoTeam(Scoreboard scoreboard) {
+        if(potato_team == null) potato_team = scoreboard.getTeam(POTATO_TEAM_NAME);
+        if(potato_team == null) potato_team = scoreboard.registerNewTeam(POTATO_TEAM_NAME);
+        potato_team.setColor(ChatColor.RED);
+        return potato_team;
+    }
+
+    private void unregisterPotatoTeam() {
+        Scoreboard scoreboard = getMainScoreboard();
+        Team team = scoreboard != null ? scoreboard.getTeam(POTATO_TEAM_NAME) : potato_team;
+        if(team != null) team.unregister();
+        potato_team = null;
     }
 
     private void spawnFirework() {
@@ -293,7 +373,7 @@ public class BatataQuente extends Evento {
     private int getFireworkIntervalTicks() {
         int total_ticks = Math.max(1, max_time * 20);
         double progress = Math.min(1.0D, (double) elapsed_ticks / total_ticks);
-        return Math.max(6, (int) Math.round(20 - (14 * progress)));
+        return Math.max(2, (int) Math.round(20 - (18 * progress)));
     }
 
     private int getRemainingSeconds() {

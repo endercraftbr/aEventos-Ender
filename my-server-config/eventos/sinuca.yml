@@ -1,0 +1,113 @@
+Evento:
+  Title: Sinuca
+  Display Name: <#006b3c><b>Sinuca</b>
+  Type: sinuca
+  Calls: 5
+  Calls interval: 15
+  Mininum players: 2
+  Spectator mode: true
+  Empty inventory: true
+  Permission: aeventos.evento
+  Count participation: true
+  Count victory: true
+
+Itens:
+  Enabled: true
+  Helmet:
+    material: AIR
+  Chestplate:
+    material: AIR
+  Leggings:
+    material: AIR
+  Boots:
+    material: LEATHER_BOOTS
+    unbreakable: true
+    attributes:
+      movement_speed:
+        name: 695c9cbd-9c40-451f-87da-2e9a6f7aff61
+        amount: 0.15
+        operation: ADD_NUMBER
+        slot: FEET
+    color: 0, 0, 255
+  Inventory:
+    '0':
+      material: STICK
+      enchants:
+        KNOCKBACK: 12
+    '1':
+      material: LINGERING_POTION
+      base-type: STRONG_SLOWNESS
+    '2':
+      material: LINGERING_POTION
+      base-type: LONG_SLOWNESS
+    '3':
+      material: LINGERING_POTION
+      base-type: STRONG_SLOWNESS
+
+Messages:
+  Broadcast:
+  - ''
+  - ' &8>> <#d919ff>O evento <white>@name</white> comecou!'
+  - ' &8>> <gray>Para participar, digite <white>/evento</white>.'
+  - ' &8>> <gray>Premio: @reward'
+  - ' &8>> <gray>Jogadores no evento: <white>@players</white>'
+  - ' &8>> <gray>Chamadas restantes: <white>@broadcasts</white>'
+  - ''
+  Start:
+  - ''
+  - ' &8>> <#d919ff>O evento <white>@name</white> comecou!'
+  - ''
+  Winner:
+  - ''
+  - ' &7Vencedor: &#d919ff@winner'
+  - ' &7Evento: &#d919ff@name'
+  - ''
+  No winner:
+  - ''
+  - ' &8>> <#ff0000>O tempo esgotou e ninguem venceu o evento <white>@name</white>!'
+  - ''
+  No players:
+  - ''
+  - ' &8>> <#ff0000>O evento <white>@name</white> foi cancelado!'
+  - ' &8>> <gray>A quantidade minima de jogadores nao foi atingida.'
+  - ''
+  Cancelled:
+  - ''
+  - ' &8>> <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+  - ''
+
+Rewards:
+  Reward Display: "<#3cff19>$50K <white>+ <#ffde08>1 Tokentástico"
+  Tag:
+    Enabled: false
+    Name: aeventos_anvil
+    Style: '&8[Anvil]'
+  Money: 0
+  Commands: 
+  - 'correio add @winner evento50k 1'
+  - 'tokentastico add @winner 1'
+
+Locations:
+  Lobby: []
+  Entrance:
+    world: Eventos2
+    x: 590.5104813686512
+    y: 99.0
+    z: 1375.871139851477
+    Yaw: 89.94702
+    Pitch: 0.34761113
+  Spectator:
+    world: Eventos2
+    x: 590.5104813686512
+    y: 95.2597735808464
+    z: 1375.871139851477
+    Yaw: 89.94702
+    Pitch: 0.34761113
+  Exit:
+    world: Mundo
+    x: 1000.5
+    y: 50.0
+    z: 1000.5
+    Yaw: 0.10470331
+    Pitch: -0.47806835
+  Server: 'null'

@@ -56,6 +56,9 @@ public class Utils {
             if (item != null && item.getType() != Material.AIR) return true;
         }
 
+        ItemStack offhand = inventory.getItemInOffHand();
+        if(offhand != null && offhand.getType() != Material.AIR) return true;
+
         return false;
     }
 

@@ -1,7 +1,8 @@
-# 
+#
 # Mensagens
 Evento:
   Title: Thor
+  Display Name: "<#fbbf24><b>Thor</b>"
   Type: thor
   Calls: 5
   Calls interval: 15
@@ -15,46 +16,49 @@ Evento:
   Delay: 5
 Messages:
   Broadcast:
-    - ''
-    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
-    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Thor]</white>'
-    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
-    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
-    - ''
+  - ''
+  - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+  - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+  - ' &8» <gray>Prêmio: @reward'
+  - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+  - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+  - ''
   Start:
-    - ''
-    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
-    - ''
+  - ''
+  - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+  - ''
   Winner:
-    - ''
-    - ' &7Vencedor: &#d919ff@winner'
-    - ' &7Evento: &#d919ff@name'
-    - ''
+  - ''
+  - ' &7Vencedor: &#d919ff@winner'
+  - ' &7Evento: &#d919ff@name'
+  - ''
   No winner:
-    - ''
-    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+  - ''
   No players:
-    - ''
-    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
-    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+  - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+  - ''
   Cancelled:
-    - ''
-    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+  - ''
   Starting:
-    - ' &8» <gray>Os raios começarão a cair em <white>@time</white> segundos.'
+  - ' &8» <gray>Os raios começarão a cair em <white>@time</white> segundos.'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<#3cff19>$50K <white>+ <#ffde08>1 Tokentástico"
   Tag:
-    Enabled: true
-    Name: aeventos_thor
-    Style: '&5[Thor]'
-  Money: 20000
-  Commands: []
+    Enabled: false
+    Name: aeventos_anvil
+    Style: '&8[Anvil]'
+  Money: 0
+  Commands: 
+  - 'correio add @winner evento50k 1'
+  - 'tokentastico add @winner 1'
 Locations:
   Lobby:
     world: Eventos2
@@ -70,12 +74,34 @@ Locations:
     z: 57.36783559347606
     yaw: -0.29605103
     pitch: -0.45009094
-  Spectator: []
+  Spectator:
+    world: Eventos2
+    x: -110.56567960169721
+    y: 26.0
+    z: 57.36783559347606
+    yaw: -0.29605103
+    pitch: -0.45009094
   Exit:
     world: Mundo
-    x: 0.5
-    y: 60.0
-    z: 0.5
-    yaw: -179.99959
-    pitch: 0.4499922
+    x: 1000.5
+    y: 50.0
+    z: 1000.5
+    yaw: -179.0
+    pitch: -0.15
+    Yaw: 0.10470331
+    Pitch: -0.47806835
+  Pos1:
+    world: Eventos2
+    x: -98
+    y: 25
+    z: 52
+    Yaw: -172.24965
+    Pitch: 64.47798
+  Pos2:
+    world: Eventos2
+    x: -124
+    y: 25
+    z: 90
+    Yaw: -100.137985
+    Pitch: 85.73085
   Server: 'null'

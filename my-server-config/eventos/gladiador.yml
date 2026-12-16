@@ -2,6 +2,7 @@
 # Configurações da Actionbar:
 Evento:
   Title: Gladiador
+  Display Name: "<#c77d32><b>Gladiador</b>"
   Type: guerra
   Calls: 5
   Calls interval: 15
@@ -76,7 +77,7 @@ Messages:
     - ''
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Gladiador]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Jogadores no evento: <white>@players</white>'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
@@ -120,6 +121,7 @@ Messages:
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[Gladiador]</white>"
   Tag:
     Enabled: true
     Name: aeventos_gladiador

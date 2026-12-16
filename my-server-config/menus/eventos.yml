@@ -139,6 +139,17 @@ Menu:
           - ' &fTodos os dias'
           - '  &8&l➡ &720:00'
           - ""
+      mvp: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&eMVP"
+        Material: ROTTEN_FLESH
+        Lore:
+          - "&7Sobreviva a hordas de mobs"
+          - "&7cada vez mais dificeis."
+          - ""
+          - '&7Horários:'
+          - ' &fTodos os dias'
+          - ""
       sumo: # Nome do arquivo de configuração do evento.
         Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
         Name: "&eSumô"
@@ -154,6 +165,29 @@ Menu:
           - '  &8&l➡ &700:00'
           - '  &8&l➡ &712:30' 
           - '  &8&l➡ &717:00'
+          - ""
+      sinuca: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&eSinuca"
+        Material: STICK
+        Glow: true
+        Lore:
+          - "&7Derrube os jogadores nas cacapas"
+          - "&7usando o taco configurado no kit."
+          - ""
+          - '&7Horarios:'
+          - ' &fApos configuracao'
+          - ""
+      tntrun: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&eTNT Run"
+        Material: TNT
+        Lore:
+          - "&7Corra pela plataforma enquanto"
+          - "&7as TNTs caem sob seus pes."
+          - ""
+          - '&7Horarios:'
+          - ' &fApos configuracao'
           - ""
       paintball: # Nome do arquivo de configuração do evento.
         Allow filter: true # Permite que os jogadores vejam o TOP desse evento.

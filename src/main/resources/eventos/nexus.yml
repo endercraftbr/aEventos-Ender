@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Nexus" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<aqua><b>Nexus</b>"
   Type: "nexus" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá.
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -19,7 +20,7 @@ Evento:
   Damage: 5 # A quantidade de dano que um Nexus receberá por hit.
   Nexus name: "&d&lNEXUS &f- @team_color&l@team_uppercase &f(&aHP: &f@health&f)" # O nome do Nexus. Caso queira o nome do time seja case sensitive, use a variável @team.
 
-Actionbar: "&dNexus &8» &fVida do seu Nexus: &a@health"
+Actionbar: "&dNexus &8» &9Azul: &f@blue_health &8| &cVermelho: &f@red_health"
 
 Itens: # Itens do evento. A armadura não será colocada.
   Inventory:
@@ -33,7 +34,7 @@ Messages:
     - ''
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Nexus]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Jogadores no evento: <white>@players</white>'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
@@ -75,6 +76,7 @@ Messages:
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[Nexus]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_nexus" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_hunter}

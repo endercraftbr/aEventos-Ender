@@ -115,6 +115,17 @@ public class EventoListener implements Listener {
             BungeecordHook.getSpectate().remove(e.getPlayer().getName());
         }
 
+        if(aEventos.getInstance().getConfig().getBoolean("Auto join")) {
+            Player player = e.getPlayer();
+            long delay = Math.max(0L, aEventos.getInstance().getConfig().getLong("Auto join delay", 3L)) * 20L;
+
+            aEventos.getInstance().getServer().getScheduler().runTaskLater(aEventos.getInstance(), () -> {
+                if(!aEventos.getInstance().getConfig().getBoolean("Auto join")) return;
+                if(!player.isOnline()) return;
+                EventoCommand.tryJoin(player, false);
+            }, delay);
+        }
+
     }
 
     @EventHandler

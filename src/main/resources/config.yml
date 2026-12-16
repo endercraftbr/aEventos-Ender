@@ -25,14 +25,23 @@ Allowed commands:
   - "/evento"
   - "/sair"
 
-# Comandos globais executados pelo console quando um evento abre chamadas ou termina.
+# Comandos globais executados pelo console no ciclo de lobby/evento.
 # Placeholders: @name, @file, @type.
 Event commands:
-  Start: []
-  End: []
+  Start_Lobby: []
+  End_Lobby: []
+  Start_Event: []
+  End_Event: []
 
 GlobalBroadcast:
   Servers: ["all"]
+  EventCall:
+    Actionbar: "&7Digite &#d919ff/evento &7para entrar no evento &f@name&7. &8(@broadcasts chamadas)"
+    Sound:
+      Enabled: true
+      Name: "minecraft:block.note_block.pling"
+      Volume: 0.8
+      Pitch: 1.2
 
 # AutoStarter. Aqui você configurará quando o evento irá se iniciar automaticamente. O tempo de início é baseado no tempo do servidor.
 AutoStart:
@@ -47,6 +56,8 @@ AutoStart:
 
 Enable GUI: true # O plugin deve usar GUI?
 Show commands: true # Mostrar os comandos do plugin ao abrir o GUI?
+Auto join: false # Se estiver ativado, jogadores entrarão automaticamente no evento ao entrar no servidor enquanto as chamadas estiverem abertas.
+Auto join delay: 3 # Tempo em segundos antes de tentar entrar automaticamente no evento após o jogador entrar no servidor.
 Save inventory: true # Se estiver ativado, ao invés de requerer que o usuário entre com o inventário vazio, o seu inventário será salvo em um arquivo e os seus itens serão apagados. Quando ele sair do evento, receberá os seus itens de volta.
 Inventory bypass worlds: [] # Lista de mundos onde jogadores podem entrar/assistir eventos com inventário cheio. O inventário será salvo, limpo ao entrar e restaurado ao sair.
 Spectator gamemode: false # Caso esteja ativado, os espectadores do evento serão colocados no game mode 3.

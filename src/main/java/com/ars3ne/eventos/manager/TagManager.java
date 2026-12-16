@@ -62,49 +62,89 @@ public class TagManager {
 
             lc_tags.put(config.getString("Rewards.Tag.Name"), TextColor.legacy(config.getString("Rewards.Tag.Style").replace("&", "§")));
 
-            String holder;
-
             // Se o evento for de clans, então obtenha os vencedores do evento.
+            String holder;
             if(EventoType.isEventoGuild(EventoType.getEventoType(config.getString("Evento.Type")))) {
                 aEventos.getConnectionManager().createEventoGuild(file.getName().substring(0, file.getName().length() - 4));
-                holder = aEventos.getConnectionManager().getEventoGuildWinners(file.getName().substring(0, file.getName().length() - 4)).replace("[", "").replace("]", "");
+                holder = aEventos.getConnectionManager().getEventoGuildWinners(file.getName().substring(0, file.getName().length() - 4));
             }else {
                 aEventos.getConnectionManager().createEvento(file.getName().substring(0, file.getName().length() - 4));
-                holder = aEventos.getConnectionManager().getEventoWinners(file.getName().substring(0, file.getName().length() - 4)).replace("[", "").replace("]", "");
+                holder = aEventos.getConnectionManager().getEventoWinners(file.getName().substring(0, file.getName().length() - 4));
             }
 
-            for (String uuid : holder.split(", ")) {
-
-                if (uuid.isEmpty()) continue;
-                if (!lc_tag_holders.containsKey(aEventos.getInstance().getServer().getOfflinePlayer(UUID.fromString(uuid)))) {
-                    lc_tag_holders.put(Bukkit.getOfflinePlayer(UUID.fromString(uuid)), new ArrayList<>());
-                }
-                List<String> tags = lc_tag_holders.get(Bukkit.getOfflinePlayer(UUID.fromString(uuid)));
-                tags.add(config.getString("Rewards.Tag.Name"));
-                lc_tag_holders.put(Bukkit.getOfflinePlayer(UUID.fromString(uuid)), tags);
-            }
+            addTagHolders(config, parseWinners(holder));
         }
     }
 
     public void updateTagHolder(YamlConfiguration config) {
 
-        lc_tag_holders.clear();
-        String holder = aEventos.getConnectionManager().getEventoWinners(config.getString("filename").substring(0, config.getString("filename").length() - 4)).replace("[", "").replace("]", "");
-        for (String uuid : holder.split(", ")) {
-
-            if (uuid.isEmpty()) continue;
-
-            if (!lc_tag_holders.containsKey(aEventos.getInstance().getServer().getOfflinePlayer(UUID.fromString(uuid)))) {
-                lc_tag_holders.put(Bukkit.getOfflinePlayer(UUID.fromString(uuid)), new ArrayList<>());
-            }
-
-            List<String> tags = lc_tag_holders.get(Bukkit.getOfflinePlayer(UUID.fromString(uuid)));
-            tags.add(config.getString("Rewards.Tag.Name"));
-            lc_tag_holders.put(Bukkit.getOfflinePlayer(UUID.fromString(uuid)), tags);
+        String holder;
+        String fileName = getEventFileName(config);
+        if(EventoType.isEventoGuild(EventoType.getEventoType(config.getString("Evento.Type")))) {
+            holder = aEventos.getConnectionManager().getEventoGuildWinners(fileName);
+        }else {
+            holder = aEventos.getConnectionManager().getEventoWinners(fileName);
         }
 
-        aEventos.updateTags();
+        updateTagHolder(config, parseWinners(holder));
 
+    }
+
+    public void updateTagHolder(YamlConfiguration config, List<String> winners) {
+
+        String tagName = config.getString("Rewards.Tag.Name");
+        if(tagName == null || tagName.isEmpty()) return;
+
+        removeTagHolders(tagName);
+        addTagHolders(config, winners);
+        aEventos.getCacheManager().updateTags();
+
+    }
+
+    private String getEventFileName(YamlConfiguration config) {
+        String filename = config.getString("filename", "");
+        if(filename.endsWith(".yml")) return filename.substring(0, filename.length() - 4);
+        return filename;
+    }
+
+    private List<String> parseWinners(String holder) {
+        if(holder == null) return Collections.emptyList();
+
+        String formatted = holder.replace("[", "").replace("]", "").trim();
+        if(formatted.isEmpty()) return Collections.emptyList();
+
+        return Arrays.asList(formatted.split(",\\s*"));
+    }
+
+    private void removeTagHolders(String tagName) {
+        Iterator<Map.Entry<OfflinePlayer, List<String>>> iterator = lc_tag_holders.entrySet().iterator();
+        while(iterator.hasNext()) {
+            Map.Entry<OfflinePlayer, List<String>> entry = iterator.next();
+            entry.getValue().remove(tagName);
+            if(entry.getValue().isEmpty()) iterator.remove();
+        }
+    }
+
+    private void addTagHolders(YamlConfiguration config, Iterable<String> winners) {
+        String tagName = config.getString("Rewards.Tag.Name");
+        if(tagName == null || tagName.isEmpty()) return;
+        if(winners == null) return;
+
+        for (String uuid : winners) {
+            if (uuid == null) continue;
+
+            uuid = uuid.trim();
+            if (uuid.isEmpty()) continue;
+
+            OfflinePlayer player = Bukkit.getOfflinePlayer(UUID.fromString(uuid));
+            if (!lc_tag_holders.containsKey(player)) {
+                lc_tag_holders.put(player, new ArrayList<>());
+            }
+
+            List<String> tags = lc_tag_holders.get(player);
+            if(!tags.contains(tagName)) tags.add(tagName);
+            lc_tag_holders.put(player, tags);
+        }
     }
 
     public Map<String, String> getTags() {

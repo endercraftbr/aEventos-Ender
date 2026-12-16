@@ -30,6 +30,7 @@ package com.ars3ne.eventos.listeners.eventos;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.eventos.Nexus;
 import com.ars3ne.eventos.utils.TextColor;
+import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.EnderCrystal;
@@ -42,7 +43,9 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.util.Vector;
 
 import java.util.HashMap;
 import java.util.List;
@@ -52,6 +55,10 @@ public class NexusListener implements Listener {
 
     private static final long NEXUS_HIT_DELAY_MILLIS = 1000L;
     private static final double NEXUS_HIT_SOUND_DISTANCE_SQUARED = 16 * 16;
+    private static final double NEXUS_KNOCKBACK_RADIUS_SQUARED = 1.25D * 1.25D;
+    private static final double NEXUS_KNOCKBACK_HEIGHT = 2.0D;
+    private static final double NEXUS_KNOCKBACK_STRENGTH = 0.8D;
+    private static final double NEXUS_KNOCKBACK_Y = 0.2D;
 
     Nexus evento;
     private final HashMap<UUID, Long> nexus_hit_delays = new HashMap<>();
@@ -143,10 +150,9 @@ public class NexusListener implements Listener {
 
             // Se o dano foi para um jogador, faça as verificações necessárias.
             if(evento == null) return;
-            if(!(e.getDamager() instanceof Player)) return;
-
             Player damaged = (Player) e.getEntity();
-            Player damager = (Player) e.getDamager();
+            Player damager = getDamager(e);
+            if(damager == null) return;
 
             if(!evento.getPlayers().contains(damaged) || !evento.getPlayers().contains(damager)) return;
 
@@ -178,11 +184,25 @@ public class NexusListener implements Listener {
 
             if(((damaged.getHealth() - e.getFinalDamage()) <= 0)) {
                 e.setCancelled(true);
-                evento.healTeamNexus(damager);
                 evento.eliminate(damaged);
             }
         }
 
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        if(evento == null) return;
+        if(e.getTo() == null) return;
+
+        Player player = e.getPlayer();
+        if(!evento.getPlayers().contains(player)) return;
+        if(evento.getSpectators().contains(player)) return;
+        if(evento.getDeadPlayers().contains(player)) return;
+        if(evento.getInvinciblePlayers().contains(player)) return;
+
+        pushPlayerAwayFromNexus(player, evento.getBlueNexus().getLocation(), e.getTo());
+        pushPlayerAwayFromNexus(player, evento.getRedNexus().getLocation(), e.getTo());
     }
 
     @EventHandler
@@ -216,9 +236,9 @@ public class NexusListener implements Listener {
         if(!evento.getPlayers().contains(player) || evento.getDeadPlayers().contains(player) || evento.getInvinciblePlayers().contains(player)) return;
         if(player.getHealth() - e.getFinalDamage() > 0) return;
 
-        if(e instanceof EntityDamageByEntityEvent && ((EntityDamageByEntityEvent) e).getDamager() instanceof Player) {
-            Player killer = (Player) ((EntityDamageByEntityEvent) e).getDamager();
-            if(evento.getPlayers().contains(killer)
+        if(e instanceof EntityDamageByEntityEvent) {
+            Player killer = getDamager((EntityDamageByEntityEvent) e);
+            if(killer != null && evento.getPlayers().contains(killer)
                     && (evento.getDeadPlayers().contains(killer) || evento.getInvinciblePlayers().contains(killer))) return;
         }
 
@@ -249,6 +269,31 @@ public class NexusListener implements Listener {
 
     private void spawnNexusDamageParticles(EnderCrystal crystal) {
         crystal.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, crystal.getLocation().add(0, 1, 0), 12, 0.7, 0.8, 0.7, 0.1);
+    }
+
+    private void pushPlayerAwayFromNexus(Player player, Location nexus_location, Location player_location) {
+        if(nexus_location == null || player_location == null) return;
+        if(nexus_location.getWorld() == null || player_location.getWorld() == null) return;
+        if(!nexus_location.getWorld().equals(player_location.getWorld())) return;
+        if(Math.abs(player_location.getY() - nexus_location.getY()) > NEXUS_KNOCKBACK_HEIGHT) return;
+
+        double x = player_location.getX() - nexus_location.getX();
+        double z = player_location.getZ() - nexus_location.getZ();
+        double distance_squared = x * x + z * z;
+        if(distance_squared > NEXUS_KNOCKBACK_RADIUS_SQUARED) return;
+
+        Vector knockback = new Vector(x, 0, z);
+        if(knockback.lengthSquared() <= 0.0001D) {
+            knockback = player.getLocation().getDirection().multiply(-1);
+            knockback.setY(0);
+        }
+        if(knockback.lengthSquared() <= 0.0001D) {
+            knockback = new Vector(0, 0, 1);
+        }
+
+        knockback.normalize().multiply(NEXUS_KNOCKBACK_STRENGTH);
+        knockback.setY(NEXUS_KNOCKBACK_Y);
+        player.setVelocity(knockback);
     }
 
     private Player getDamager(EntityDamageByEntityEvent e) {

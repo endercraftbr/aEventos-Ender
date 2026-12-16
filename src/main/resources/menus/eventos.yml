@@ -46,6 +46,27 @@ Menu:
           - ""
           - "&7Horário: &fTodos os dias!"
           - ""
+      sinuca: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&eSinuca"
+        Material: STICK
+        Glow: true
+        Lore:
+          - "&7Derrube os jogadores nas caçapas"
+          - "&7usando o taco configurado no kit."
+          - ""
+          - "&7Horário: &fTodos os dias!"
+          - ""
+      tntrun: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&eTNT Run"
+        Material: TNT
+        Lore:
+          - "&7Corra pela plataforma enquanto"
+          - "&7as TNTs caem sob seus pés."
+          - ""
+          - "&7Horário: &fTodos os dias!"
+          - ""
       corrida: # Nome do arquivo de configuração do evento.
         Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
         Name: "&eCorrida"
@@ -105,6 +126,16 @@ Menu:
         Lore:
           - "&7Aqui você pode escrever uma"
           - "&7descrição para o evento."
+          - ""
+          - "&7Horário: &fTodos os dias!"
+          - ""
+      mvp: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&eMVP"
+        Material: ROTTEN_FLESH
+        Lore:
+          - "&7Sobreviva a hordas de mobs"
+          - "&7cada vez mais dificeis."
           - ""
           - "&7Horário: &fTodos os dias!"
           - ""
@@ -248,6 +279,16 @@ Menu:
         Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
         Name: "&eThor"
         Material: STONE_AXE
+        Lore:
+          - "&7Aqui você pode escrever uma"
+          - "&7descrição para o evento."
+          - ""
+          - "&7Horário: &fTodos os dias!"
+          - ""
+      pilaresdafortuna: # Nome do arquivo de configuração do evento.
+        Allow filter: true # Permite que os jogadores vejam o TOP desse evento.
+        Name: "&ePilares da Fortuna"
+        Material: QUARTZ_PILLAR
         Lore:
           - "&7Aqui você pode escrever uma"
           - "&7descrição para o evento."

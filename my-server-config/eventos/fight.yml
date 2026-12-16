@@ -1,7 +1,8 @@
-# 
+#
 # Mensagens
 Evento:
   Title: Fight
+  Display Name: "<dark_red><b>Fight</b>"
   Type: fight
   Calls: 5
   Calls interval: 20
@@ -18,291 +19,270 @@ Itens:
     Armor:
       Helmet:
         material: IRON_HELMET
-        damage: 0
         enchants:
-          PROTECTION_ENVIRONMENTAL: 3
-          DURABILITY: 2
+          PROTECTION: 2
+        trim:
+          material: minecraft:quartz
+          pattern: minecraft:bolt
       Chestplate:
         material: IRON_CHESTPLATE
-        damage: 0
         enchants:
-          PROTECTION_ENVIRONMENTAL: 3
-          DURABILITY: 2
+          PROTECTION: 2
+        trim:
+          material: minecraft:quartz
+          pattern: minecraft:bolt
       Leggings:
         material: IRON_LEGGINGS
-        damage: 0
         enchants:
-          PROTECTION_ENVIRONMENTAL: 3
-          DURABILITY: 2
+          PROTECTION: 2
+        trim:
+          material: minecraft:quartz
+          pattern: minecraft:bolt
       Boots:
         material: IRON_BOOTS
-        damage: 0
         enchants:
-          PROTECTION_ENVIRONMENTAL: 3
-          DURABILITY: 2
+          PROTECTION: 2
+        trim:
+          material: minecraft:quartz
+          pattern: minecraft:bolt
       Inventory: ''
     Inventory:
       '0':
         material: DIAMOND_SWORD
-        damage: 0
         enchants:
-          DAMAGE_ALL: 2
-          DURABILITY: 2
+          SHARPNESS: 1
       '1':
-        material: BOW
-        damage: 0
-        enchants:
-          ARROW_DAMAGE: 2
+        material: IRON_AXE
       '2':
-        material: GOLDEN_APPLE
-        damage: 0
+        material: BOW
+        enchants:
+          POWER: 2
       '3':
-        material: POTION
-        damage: 8226
-        level: 2
-        base-effect: SPEED, false, false
+        material: CROSSBOW
       '4':
+        material: GOLDEN_APPLE
+        amount: 6
+      '5':
+        material: ENCHANTED_GOLDEN_APPLE
+        amount: 3
+      '8':
+        material: SPLASH_POTION
+        base-type: STRENGTH
+      '9':
         material: ARROW
-        amount: 4
-        damage: 0
+        amount: 8
   Last fight:
     Armor:
       Helmet:
         material: DIAMOND_HELMET
-        damage: 0
-        lore:
-        - §cItem do fight
         enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+          MENDING: 1
+          PROTECTION: 4
+          UNBREAKING: 3
       Chestplate:
         material: DIAMOND_CHESTPLATE
-        damage: 0
-        lore:
-        - §cItem do fight
         enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+          MENDING: 1
+          PROTECTION: 4
+          UNBREAKING: 3
       Leggings:
         material: DIAMOND_LEGGINGS
-        damage: 0
-        lore:
-        - §cItem do fight
         enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+          MENDING: 1
+          PROTECTION: 4
+          UNBREAKING: 3
       Boots:
         material: DIAMOND_BOOTS
-        damage: 0
-        lore:
-        - §cItem do fight
         enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+          MENDING: 1
+          PROTECTION: 4
+          UNBREAKING: 3
       Inventory: ''
     Inventory:
       '0':
         material: DIAMOND_SWORD
-        damage: 0
-        lore:
-        - §cItem do fight
         enchants:
-          DAMAGE_ALL: 5
-          DURABILITY: 3
+          SHARPNESS: 5
+          UNBREAKING: 3
       '1':
-        material: BOW
-        damage: 0
-        lore:
-        - §cItem do fight
+        material: DIAMOND_AXE
         enchants:
-          ARROW_DAMAGE: 4
+          SHARPNESS: 3
+          UNBREAKING: 3
       '2':
-        material: GOLDEN_APPLE
+        material: ENCHANTED_GOLDEN_APPLE
         amount: 4
-        damage: 1
       '3':
         material: GOLDEN_APPLE
-        amount: 4
-        damage: 0
+        amount: 16
       '4':
-        material: POTION
-        damage: 8226
-        level: 2
-        base-effect: SPEED, false, false
+        material: CROSSBOW
+        enchants:
+          MULTISHOT: 1
+          QUICK_CHARGE: 3
+          UNBREAKING: 3
       '5':
-        material: POTION
-        damage: 8226
-        level: 2
-        base-effect: SPEED, false, false
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
       '6':
-        material: POTION
-        damage: 8233
-        level: 2
-        base-effect: STRENGTH, false, false
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
       '7':
-        material: POTION
-        damage: 8233
-        level: 2
-        base-effect: STRENGTH, false, false
-      '17':
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
+      '8':
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
+      '9':
+        material: EXPERIENCE_BOTTLE
+        amount: 64
+      '10':
         material: ARROW
-        amount: 10
-        damage: 0
+        amount: 64
+      '14':
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
+      '15':
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
+      '16':
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
+      '17':
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
+      '18':
+        material: EXPERIENCE_BOTTLE
+        amount: 64
       '23':
-        material: DIAMOND_HELMET
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
       '24':
-        material: DIAMOND_CHESTPLATE
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
       '25':
-        material: DIAMOND_LEGGINGS
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
       '26':
-        material: DIAMOND_BOOTS
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
+      '27':
+        material: EXPERIENCE_BOTTLE
+        amount: 64
       '32':
-        material: DIAMOND_HELMET
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
       '33':
-        material: DIAMOND_CHESTPLATE
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_SWIFTNESS
       '34':
-        material: DIAMOND_LEGGINGS
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
       '35':
-        material: DIAMOND_BOOTS
-        damage: 0
-        lore:
-        - §cItem do fight
-        enchants:
-          PROTECTION_ENVIRONMENTAL: 4
-          DURABILITY: 3
+        material: SPLASH_POTION
+        base-type: STRONG_STRENGTH
 Messages:
   Broadcast:
-    - ''
-    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
-    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money + <white>[Fight]</white>'
-    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
-    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
-    - ''
+  - ''
+  - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+  - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+  - ' &8» <gray>Prêmio: @reward'
+  - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+  - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
+  - ''
   Start:
-    - ''
-    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
-    - ''
+  - ''
+  - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+  - ''
   Winner:
-    - ''
-    - ' &7Vencedores: &#d919ff@winner'
-    - ' &7Evento: &#d919ff@name'
-    - ''
+  - ''
+  - ' &7Vencedores: &#d919ff@winner'
+  - ' &7Evento: &#d919ff@name'
+  - ''
   No winner:
-    - ''
-    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
+  - ''
   No players:
-    - ''
-    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
-    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+  - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
+  - ''
   Cancelled:
-    - ''
-    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
-    - ''
+  - ''
+  - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+  - ''
   Next fight:
-    - ' &8» <gray>Iniciando próxima luta em <white>@time</white> segundos.'
+  - ' &8» <gray>Iniciando próxima luta em <white>@time</white> segundos.'
   Fight:
-    - ''
-    - ' &8» <white>@player1</white> <#d919ff>VS <white>@player2</white>!'
-    - ''
+  - ''
+  - ' &8» <white>@player1</white> <#d919ff>VS <white>@player2</white>!'
+  - ''
   Fight winner:
-    - ' &8» <#3cff19><white>@winner</white> venceu a luta!'
+  - ' &8» <#3cff19><white>@winner</white> venceu a luta!'
   Fight no winner:
-    - ' &8» <#ff0000>Empate!'
+  - ' &8» <#ff0000>Empate!'
 
 # Recompensas. Elas serão dadas ao(s) vencedor(es).
 Rewards:
+  Reward Display: "<gold>1K EG <white>+ <#ffde08>1 Tokentástico"
   Tag:
-    Enabled: true
-    Name: aeventos_fight
-    Style: '&4[Fight] '
-  Money: 60000
-  Commands: []
+    Enabled: false
+    Name: aeventos_anvil
+    Style: '&8[Anvil]'
+  Money: 0
+  Commands: 
+  - 'correio add @winner evento1keg 1'
+  - 'tokentastico add @winner 1'
 Locations:
   Lobby:
     world: Eventos2
-    x: 55.5
-    y: 68.0625
-    z: -1592.5
+    x: 921.0997323245718
+    y: 57.0
+    z: 773.5028379671423
     yaw: -179.99933
     pitch: -0.7501477
+    Yaw: -90.02225
+    Pitch: -1.4152243
   Entrance:
     world: Eventos2
-    x: 55.5
-    y: 68.0625
-    z: -1592.5
+    x: 921.0997323245718
+    y: 57.0
+    z: 773.5028379671423
     yaw: -179.99933
     pitch: -0.7501477
+    Yaw: -90.02225
+    Pitch: -1.4152243
   Spectator:
     world: Eventos2
-    x: 55.5
-    y: 68.0625
-    z: -1592.5
+    x: 921.0997323245718
+    y: 57.0
+    z: 773.5028379671423
     yaw: -179.99933
     pitch: -0.7501477
+    Yaw: -90.02225
+    Pitch: -1.4152243
   Exit:
     world: Mundo
-    x: 0.5
-    y: 60.0
-    z: 0.5
-    yaw: -179.99959
-    pitch: 0.5999922
+    x: 1000.5
+    y: 50.0
+    z: 1000.5
+    yaw: -179.0
+    pitch: -0.15
+    Yaw: 0.10470331
+    Pitch: -0.47806835
   Pos1:
     world: Eventos2
-    x: 55.5
-    y: 55
-    z: -1622.5
-    yaw: -179.99933
-    pitch: -0.7501477
+    x: 945.5
+    y: 57.0
+    z: 773.5
+    Yaw: 90.02397
+    Pitch: -0.9511904
   Pos2:
     world: Eventos2
-    x: 55.5
-    y: 55
-    z: -1598.5
-    yaw: 179.99933
-    pitch: 0.7501477
+    x: 928.5
+    y: 57.0
+    z: 773.5
+    Yaw: -90.02225
+    Pitch: -1.4152243
   Server: 'null'

@@ -30,15 +30,17 @@ package com.ars3ne.eventos.inventory.utils;
 import com.ars3ne.eventos.utils.TextColor;
 import com.cryptomorin.xseries.XEnchantment;
 import com.cryptomorin.xseries.XMaterial;
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
+import com.destroystokyo.paper.profile.PlayerProfile;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.profile.PlayerTextures;
 
-import java.lang.reflect.Field;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.*;
 
 public class SimpleItemParser {
@@ -117,28 +119,20 @@ public class SimpleItemParser {
 
     private static ItemStack getCustomSkull(String url, ItemStack item) {
 
-        Field profileField;
-
         SkullMeta meta = (SkullMeta) item.getItemMeta();
 
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "aEventos");
-        byte[] data = Base64.getEncoder().encode(String.format("{textures:{SKIN:{url:\"%s\"}}}", url).getBytes());
-        profile.getProperties().put("textures", new Property("textures", new String(data)));
-
         try {
-            profileField = meta.getClass().getDeclaredField("profile");
-
-            profileField.setAccessible(true);
-            profileField.set(meta, profile);
-
+            PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID(), "aEventos");
+            PlayerTextures textures = profile.getTextures();
+            textures.setSkin(new URL(url));
+            profile.setTextures(textures);
+            meta.setPlayerProfile(profile);
             item.setItemMeta(meta);
-
-            return item;
-        } catch (Exception e) {
+        } catch (MalformedURLException e) {
             e.printStackTrace();
         }
 
-        return null;
+        return item;
     }
 
 }

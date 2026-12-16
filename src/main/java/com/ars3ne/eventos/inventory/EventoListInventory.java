@@ -27,8 +27,11 @@
 
 package com.ars3ne.eventos.inventory;
 
+import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.inventory.utils.SimpleItemParser;
+import com.ars3ne.eventos.manager.EventScheduleFormatter;
 import com.ars3ne.eventos.manager.InventoryManager;
+import com.ars3ne.eventos.utils.EventoConfigFile;
 import com.ars3ne.eventos.utils.MenuConfigFile;
 import com.ars3ne.eventos.utils.TextColor;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
@@ -38,10 +41,17 @@ import com.henryfabio.minecraft.inventoryapi.item.supplier.InventoryItemSupplier
 import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
 import com.henryfabio.minecraft.inventoryapi.viewer.configuration.impl.ViewerConfigurationImpl;
 import com.henryfabio.minecraft.inventoryapi.viewer.impl.paged.PagedViewer;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public final class EventoListInventory extends PagedInventory {
 
@@ -71,13 +81,71 @@ public final class EventoListInventory extends PagedInventory {
     protected List<InventoryItemSupplier> createPageItems(PagedViewer viewer) {
 
         List<InventoryItemSupplier> itemSuppliers = new LinkedList<>();
+        Map<String, List<String>> schedules = EventScheduleFormatter.formatSchedules(
+                aEventos.getInstance().getConfig().getStringList("AutoStart.Times"),
+                EventoConfigFile::exists
+        );
 
-        for(String key: config.getConfigurationSection("Menu.Items.Eventos").getKeys(false)) {
-            InventoryItem item = InventoryItem.of(SimpleItemParser.parse(config.getConfigurationSection("Menu.Items.Eventos." + key), null));
+        ConfigurationSection eventsSection = config.getConfigurationSection("Menu.Items.Eventos");
+        if(eventsSection == null) return itemSuppliers;
+
+        for(String key: eventsSection.getKeys(false)) {
+            List<String> eventSchedules = schedules.get(key.toLowerCase(Locale.ROOT));
+            if(eventSchedules == null) continue;
+
+            ItemStack itemStack = SimpleItemParser.parse(eventsSection.getConfigurationSection(key), null);
+            applyScheduleLore(itemStack, eventSchedules);
+
+            InventoryItem item = InventoryItem.of(itemStack);
             itemSuppliers.add(() -> item);
         }
 
         return itemSuppliers;
+    }
+
+    private void applyScheduleLore(ItemStack item, List<String> schedules) {
+        ItemMeta meta = item.getItemMeta();
+        if(meta == null) return;
+
+        List<String> currentLore = meta.hasLore() && meta.getLore() != null ? meta.getLore() : new ArrayList<>();
+        List<String> lore = new ArrayList<>();
+        boolean addedSchedule = false;
+
+        for(String line : currentLore) {
+            if(isScheduleLine(line)) {
+                if(!addedSchedule) {
+                    addScheduleLines(lore, schedules);
+                    addedSchedule = true;
+                }
+                continue;
+            }
+
+            lore.add(line);
+        }
+
+        if(!addedSchedule) {
+            if(!lore.isEmpty() && !lore.get(lore.size() - 1).isEmpty()) lore.add("");
+            addScheduleLines(lore, schedules);
+        }
+
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+    }
+
+    private void addScheduleLines(List<String> lore, List<String> schedules) {
+        for(String schedule : schedules) {
+            lore.add(TextColor.legacy("&7Hor\u00E1rio: &f" + schedule));
+        }
+    }
+
+    private boolean isScheduleLine(String line) {
+        if(line == null) return false;
+
+        String normalized = Normalizer.normalize(line.replaceAll("(?i)\u00A7[0-9A-FK-ORX]", ""), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+
+        return normalized.contains("horario:");
     }
 
     @Override

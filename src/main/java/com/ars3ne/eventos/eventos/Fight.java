@@ -33,7 +33,6 @@ import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.hooks.clans.ClanEventSession;
 import com.ars3ne.eventos.hooks.clans.ClanHooks;
 import com.ars3ne.eventos.listeners.eventos.FightListener;
-import com.cryptomorin.xseries.XItemStack;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -124,11 +123,7 @@ public class Fight extends Evento {
 
         // Remova a armadura dos jogadores.
         for(Player p: getPlayers()) {
-            p.getInventory().setHelmet(null);
-            p.getInventory().setChestplate(null);
-            p.getInventory().setLeggings(null);
-            p.getInventory().setBoots(null);
-            p.getInventory().clear();
+            clearInventoryAndEquipment(p);
         }
 
         // Desative o friendly-fire dos jogadores.
@@ -222,64 +217,12 @@ public class Fight extends Evento {
 
             // Se for a última luta, de os Items especiais.
             if(getPlayers().size() == 2) {
-
-                if(config.getConfigurationSection("Itens.Last fight.Inventory") != null) {
-                    for(String item: config.getConfigurationSection("Itens.Last fight.Inventory").getKeys(false)) {
-                        fighter1.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Inventory." + item)));
-                        fighter2.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Inventory." + item)));
-                    }
-                }
-
-                if(config.getConfigurationSection("Itens.Last fight.Armor.Helmet") != null) {
-                    fighter1.getInventory().setHelmet(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Helmet")));
-                    fighter2.getInventory().setHelmet(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Helmet")));
-
-                }
-
-                if(config.getConfigurationSection("Itens.Last fight.Armor.Chestplate") != null) {
-                    fighter1.getInventory().setChestplate(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Chestplate")));
-                    fighter2.getInventory().setChestplate(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Chestplate")));
-                }
-
-                if(config.getConfigurationSection("Itens.Last fight.Armor.Leggings") != null) {
-                    fighter1.getInventory().setLeggings(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Leggings")));
-                    fighter2.getInventory().setLeggings(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Leggings")));
-                }
-
-                if(config.getConfigurationSection("Itens.Last fight.Armor.Boots") != null) {
-                    fighter1.getInventory().setBoots(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Boots")));
-                    fighter2.getInventory().setBoots(XItemStack.deserialize(config.getConfigurationSection("Itens.Last fight.Armor.Boots")));
-                }
+                applyConfiguredKit(fighter1, "Itens.Last fight.Armor", "Itens.Last fight.Inventory", "Itens.Last fight.Offhand");
+                applyConfiguredKit(fighter2, "Itens.Last fight.Armor", "Itens.Last fight.Inventory", "Itens.Last fight.Offhand");
 
             }else {
-
-                if(config.getConfigurationSection("Itens.Normal.Inventory") != null) {
-                    for(String item: config.getConfigurationSection("Itens.Normal.Inventory").getKeys(false)) {
-                        fighter1.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Inventory." + item)));
-                        fighter2.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Inventory." + item)));
-                    }
-                }
-
-                if(config.getConfigurationSection("Itens.Normal.Armor.Helmet") != null) {
-                    fighter1.getInventory().setHelmet(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Helmet")));
-                    fighter2.getInventory().setHelmet(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Helmet")));
-
-                }
-
-                if(config.getConfigurationSection("Itens.Normal.Armor.Chestplate") != null) {
-                    fighter1.getInventory().setChestplate(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Chestplate")));
-                    fighter2.getInventory().setChestplate(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Chestplate")));
-                }
-
-                if(config.getConfigurationSection("Itens.Normal.Armor.Leggings") != null) {
-                    fighter1.getInventory().setLeggings(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Leggings")));
-                    fighter2.getInventory().setLeggings(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Leggings")));
-                }
-
-                if(config.getConfigurationSection("Itens.Normal.Armor.Boots") != null) {
-                    fighter1.getInventory().setBoots(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Boots")));
-                    fighter2.getInventory().setBoots(XItemStack.deserialize(config.getConfigurationSection("Itens.Normal.Armor.Boots")));
-                }
+                applyConfiguredKit(fighter1, "Itens.Normal.Armor", "Itens.Normal.Inventory", "Itens.Normal.Offhand");
+                applyConfiguredKit(fighter2, "Itens.Normal.Armor", "Itens.Normal.Inventory", "Itens.Normal.Offhand");
                 
             }
 
@@ -330,17 +273,8 @@ public class Fight extends Evento {
             }
 
             // Limpe o inventário de ambos.
-            fighter1.getInventory().clear();
-            fighter1.getInventory().setHelmet(null);
-            fighter1.getInventory().setChestplate(null);
-            fighter1.getInventory().setLeggings(null);
-            fighter1.getInventory().setBoots(null);
-
-            fighter2.getInventory().clear();
-            fighter2.getInventory().setHelmet(null);
-            fighter2.getInventory().setChestplate(null);
-            fighter2.getInventory().setLeggings(null);
-            fighter2.getInventory().setBoots(null);
+            clearInventoryAndEquipment(fighter1);
+            clearInventoryAndEquipment(fighter2);
 
             // Teleporte ambos para a entrada.
             fighter1.setHealth(fighter1.getMaxHealth());
@@ -355,16 +289,8 @@ public class Fight extends Evento {
             if(p != fighter1 && p != fighter2) return;
 
             // Limpe o inventário de ambos.
-            fighter1.getInventory().clear();
-            fighter1.getInventory().setHelmet(null);
-            fighter1.getInventory().setChestplate(null);
-            fighter1.getInventory().setLeggings(null);
-            fighter1.getInventory().setBoots(null);
-            fighter2.getInventory().clear();
-            fighter2.getInventory().setHelmet(null);
-            fighter2.getInventory().setChestplate(null);
-            fighter2.getInventory().setLeggings(null);
-            fighter2.getInventory().setBoots(null);
+            clearInventoryAndEquipment(fighter1);
+            clearInventoryAndEquipment(fighter2);
 
             // Mande a mensagem de vitória e teleporte o vencedor para a entrada.
             List<String> winner_st = config.getStringList("Messages.Fight winner");
@@ -402,7 +328,7 @@ public class Fight extends Evento {
 
             }
 
-            p.sendMessage(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§"));
+            p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
             clan_session.remove(p);
             if(spectator) {
                 eliminateToSpectator(p);

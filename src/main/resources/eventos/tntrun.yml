@@ -1,0 +1,73 @@
+Evento:
+  # Configuracoes do evento.
+  Title: "TNT Run" # O nome do evento. Sera usado na placeholder @name.
+  Display Name: "<aqua><b>TNT Run</b>"
+  Type: "tntrun" # O tipo do evento. Nao modifique!
+  Calls: 5 # Quantas chamadas o evento tera.
+  Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
+  Mininum players: 2 # O minimo de jogadores para iniciar o evento.
+  Spectator mode: true # Este evento possui camarote?
+  Empty inventory: true # Esse evento requer que voce esteja com o inventario vazio?
+  Permission: "aeventos.evento" # A permissao necessaria para participar do evento.
+  Count participation: true # Esse evento contara participacao?
+  Count victory: true # Esse evento contara vitoria?
+  Delay: 3 # O tempo em segundos antes das TNTs comecarem a cair.
+  Block fall delay: 0.4 # O tempo em segundos entre pisar na TNT e ela cair.
+
+# Mensagens
+Messages:
+  Broadcast:
+    - ''
+    - ' &8>> <#d919ff>O evento <white>@name</white> comecou!'
+    - ' &8>> <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8>> <gray>Premio: @reward'
+    - ' &8>> <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8>> <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ''
+  Start:
+    - ''
+    - ' &8>> <#d919ff>O evento <white>@name</white> comecou!'
+    - ''
+  Winner:
+    - ''
+    - ' &7Vencedor: &#d919ff@winner'
+    - ' &7Evento: &#d919ff@name'
+    - ''
+  No winner:
+    - ''
+    - ' &8>> <#ff0000>O tempo esgotou e ninguem venceu o evento <white>@name</white>!'
+    - ''
+  No players:
+    - ''
+    - ' &8>> <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8>> <gray>A quantidade minima de jogadores nao foi atingida.'
+    - ''
+  Cancelled:
+    - ''
+    - ' &8>> <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ''
+  Enabling TNT:
+    - ' &8>> <gray>As TNTs comecarao a cair em <white>@time</white> segundos...'
+  TNT enabled:
+    - ' &8>> <#3cff19>Corra! As TNTs agora caem quando voce pisa nelas.'
+
+# Recompensas. Elas serao dadas ao vencedor.
+Rewards:
+  Reward Display: "<#3cff19>$@money + <white>[TNT Run]</white>"
+  Tag: # Tag do LegendChat.
+    Enabled: true # Ativar a tag do evento?
+    Name: "aeventos_tntrun" # O nome da tag. Voce a colocara na configuracao do LegendChat. Nesse caso, {aeventos_tntrun}
+    Style: "&c[TNT Run] " # A aparencia da tag.
+  Money: 1000 # A quantidade de dinheiro que o jogador ganhara ao vencer o evento. (Requer Vault)
+  Commands: # Lista de comandos que serao executados no vencedor.
+    - "give @winner diamond 1"
+
+# Localizacoes. Voce configurara essa secao usando o comando /evento setup editar tntrun
+Locations:
+  Lobby: []
+  Entrance: []
+  Spectator: []
+  Exit: []
+  Pos1: []
+  Pos2: []
+  Server: null # Coloque aqui o nome do servidor do Bungecoord que o evento deve ocorrer.

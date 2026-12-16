@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Votação" # O nome da votação. Será usado na placeholder @name.
+  Display Name: "<#14b8a6><b>Votação</b>"
   Type: "votacao" # O tipo do evento. Não modifique!
   Calls: 3 # Quantas chamadas a votação terá?
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.

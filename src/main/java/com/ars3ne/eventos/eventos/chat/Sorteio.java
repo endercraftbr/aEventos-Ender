@@ -115,7 +115,7 @@ public class Sorteio extends EventoChat {
 
     @Override
     public void parseMessage(String s, int calls) {
-        s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@cost", NumberFormatter.parse(this.cost)).replace("@players", String.valueOf(players.size()));
+        s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@reward", formatRewardDisplay(getReward())).replace("@cost", NumberFormatter.parse(this.cost)).replace("@players", String.valueOf(players.size()));
         broadcastFormatted(s);
     }
 

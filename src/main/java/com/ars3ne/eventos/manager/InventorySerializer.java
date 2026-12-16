@@ -39,11 +39,17 @@ import java.io.IOException;
 
 public class InventorySerializer {
 
+    private static final String OFFHAND_KEY = "offhand";
+
     public static void serialize(Player p, String evento_identifier) {
         serialize(p, evento_identifier, false);
     }
 
     public static void serialize(Player p, String evento_identifier, boolean force) {
+        serialize(p, evento_identifier, force, true);
+    }
+
+    public static void serialize(Player p, String evento_identifier, boolean force, boolean clearInventory) {
 
         if(aEventos.getEventoManager().getEvento() == null) return;
         if(!force && !aEventos.getEventoManager().getEvento().requireEmptyInventory()) return;
@@ -67,11 +73,20 @@ public class InventorySerializer {
             }
         }
 
+        ItemStack offhand = p.getInventory().getItemInOffHand();
+        config.set(OFFHAND_KEY, null);
+        if(offhand != null && offhand.getType() != XMaterial.AIR.parseMaterial()) {
+            config.set(OFFHAND_KEY, offhand);
+        }
+
         try {
             InventoryConfigFile.save(config);
             InventoryConfigFile.save(config, evento_identifier);
-            p.getInventory().clear();
-            p.getInventory().setArmorContents(null);
+            if(clearInventory) {
+                p.getInventory().clear();
+                p.getInventory().setArmorContents(null);
+                p.getInventory().setItemInOffHand(null);
+            }
 
         } catch (IOException e) {
 
@@ -102,12 +117,16 @@ public class InventorySerializer {
         YamlConfiguration config = InventoryConfigFile.get(p.getUniqueId().toString());
         p.getInventory().clear();
         p.getInventory().setArmorContents(null);
+        p.getInventory().setItemInOffHand(null);
 
         for(String keys : config.getKeys(false)) {
 
             if(keys.equalsIgnoreCase("filename") || keys.equalsIgnoreCase("filenme")) continue;
 
-            if(keys.contains("a")) {
+            if(keys.equalsIgnoreCase(OFFHAND_KEY)) {
+                p.getInventory().setItemInOffHand(config.getItemStack(keys));
+
+            }else if(keys.startsWith("a")) {
 
                 String key = keys.replace("a", "");
                 int slot = Integer.parseInt(key);

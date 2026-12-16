@@ -30,7 +30,6 @@ package com.ars3ne.eventos.commands;
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.EventoChat;
 import com.ars3ne.eventos.api.EventoType;
-import com.ars3ne.eventos.endermod.SyncVelocity;
 import com.ars3ne.eventos.eventos.chat.Bolao;
 import com.ars3ne.eventos.eventos.chat.FastClick;
 import com.ars3ne.eventos.eventos.chat.Loteria;
@@ -49,8 +48,8 @@ import com.cryptomorin.xseries.XItemStack;
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.arguments.Argument;
 import dev.jorel.commandapi.arguments.ArgumentSuggestions;
+import dev.jorel.commandapi.arguments.EntitySelectorArgument;
 import dev.jorel.commandapi.arguments.IntegerArgument;
-import dev.jorel.commandapi.arguments.PlayerArgument;
 import dev.jorel.commandapi.arguments.StringArgument;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
@@ -76,8 +75,8 @@ public class EventoCommand {
 
     public static final Map<Player, YamlConfiguration> setup = new HashMap<>();
     private static final List<String> DEFAULT_EVENT_CONFIGS = Arrays.asList(
-            "parkour", "campominado", "spleef", "corrida", "semaforo", "batataquente",
-            "frog", "fight", "killer", "sumo", "astronauta", "paintball", "votacao",
+            "parkour", "campominado", "spleef", "sinuca", "tntrun", "corrida", "semaforo", "batataquente",
+            "frog", "fight", "killer", "mvp", "sumo", "astronauta", "paintball", "votacao",
             "hunter", "quiz", "anvil", "loteria", "bolao", "gladiador", "matematica",
             "palavra", "fastclick", "nexus", "sorteio", "thor", "battleroyale"
     );
@@ -154,6 +153,12 @@ public class EventoCommand {
                     handleLeave(sender);
                 })
                 .register();
+
+        new CommandAPICommand("eventos")
+                .executes((sender, args) -> {
+                    handleOpenEvents(sender);
+                })
+                .register();
     }
 
     private CommandAPICommand iniciarSubcommand() {
@@ -169,7 +174,7 @@ public class EventoCommand {
     private CommandAPICommand kickSubcommand() {
         return new CommandAPICommand("kick")
                 .withPermission("aeventos.admin")
-                .withArguments(new PlayerArgument("jogador"))
+                .withArguments(new EntitySelectorArgument.OnePlayer("jogador"))
                 .executes((sender, args) -> {
                     handleKick(sender, (Player) args.get("jogador"));
                 });
@@ -287,7 +292,7 @@ public class EventoCommand {
         }
     }
 
-    private boolean isInventoryBypassWorld(Player p) {
+    private static boolean isInventoryBypassWorld(Player p) {
         String playerWorld = p.getWorld().getName();
         for(String world : aEventos.getInstance().getConfig().getStringList("Inventory bypass worlds")) {
             if(world.equalsIgnoreCase(playerWorld)) return true;
@@ -304,24 +309,33 @@ public class EventoCommand {
         Player p = requirePlayer(sender);
         if(p == null) return;
 
+        tryJoin(p, true);
+    }
+
+    public static boolean tryJoin(Player p, boolean notify) {
+        if(aEventos.getEventoManager().getEvento() == null) {
+            if(notify) sendConfigMessage(p, "Messages.No event");
+            return false;
+        }
+
         if(!aEventos.getEventoManager().getEvento().isOpen()) {
-            sendConfigMessage(sender, "Messages.Closed");
-            return;
+            if(notify) sendConfigMessage(p, "Messages.Closed");
+            return false;
         }
 
         if(!p.hasPermission(aEventos.getEventoManager().getEvento().getPermission())) {
-            sendConfigMessage(sender, "Messages.Not allowed");
-            return;
+            if(notify) sendConfigMessage(p, "Messages.Not allowed");
+            return false;
         }
 
         if(aEventos.getEventoManager().getEvento().getPlayers().contains(p)) {
-            sendConfigMessage(sender, "Messages.Already joined");
-            return;
+            if(notify) sendConfigMessage(p, "Messages.Already joined");
+            return false;
         }
 
         if(aEventos.getEventoManager().getEvento().getSpectators().contains(p)) {
-            sendConfigMessage(sender, "Messages.Already spectator");
-            return;
+            if(notify) sendConfigMessage(p, "Messages.Already spectator");
+            return false;
         }
 
         boolean inventoryBypassWorld = isInventoryBypassWorld(p);
@@ -329,14 +343,14 @@ public class EventoCommand {
 
         if(aEventos.getEventoManager().getEvento().requireEmptyInventory()) {
             if(aEventos.getInstance().getConfig().getBoolean("Save inventory")) {
-                InventorySerializer.serialize(p, aEventos.getEventoManager().getEvento().getIdentifier());
+                InventorySerializer.serialize(p, aEventos.getEventoManager().getEvento().getIdentifier(), false, false);
                 inventoryFull = false;
             }else if(inventoryFull && inventoryBypassWorld) {
                 aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
                 inventoryFull = false;
             }else if(inventoryFull) {
-                sendConfigMessage(sender, "Messages.Empty inventory");
-                return;
+                if(notify) sendConfigMessage(p, "Messages.Empty inventory");
+                return false;
             }
         }
 
@@ -344,12 +358,13 @@ public class EventoCommand {
             if(inventoryBypassWorld) {
                 aEventos.getEventoManager().getEvento().saveInventoryForRestore(p);
             }else {
-                sendConfigMessage(sender, "Messages.Empty inventory");
-                return;
+                if(notify) sendConfigMessage(p, "Messages.Empty inventory");
+                return false;
             }
         }
 
         aEventos.getEventoManager().getEvento().joinBungeecord(p);
+        return true;
     }
 
     private void handleLeave(CommandSender sender) {
@@ -436,7 +451,6 @@ public class EventoCommand {
         }
 
         EventPlaceholderState.clearCalls();
-        SyncVelocity.sendStopSignal();
         GlobalBroadcastPublisher.broadcast(config, "Messages.Cancelled", GlobalBroadcastPublisher.placeholders(
                 "@name", config.getString("Evento.Title")));
     }
@@ -504,6 +518,13 @@ public class EventoCommand {
         for(String s : aEventos.getInstance().getConfig().getStringList(path)) {
             sender.sendMessage(TextColor.parse(s.replace("&", "\u00A7")));
         }
+    }
+
+    private void handleOpenEvents(CommandSender sender) {
+        Player p = requirePlayer(sender);
+        if(p == null) return;
+
+        InventoryManager.openEventoListInventory(p);
     }
 
     private void handleKick(CommandSender sender, Player target) {
@@ -598,6 +619,8 @@ public class EventoCommand {
         settings.set(path + ".z", p.getLocation().getZ());
         settings.set(path + ".Yaw", p.getLocation().getYaw());
         settings.set(path + ".Pitch", p.getLocation().getPitch());
+        settings.set(path + ".yaw", p.getLocation().getYaw());
+        settings.set(path + ".pitch", p.getLocation().getPitch());
 
         saveSetup(sender, p, settings);
         sendConfigMessage(sender, "Messages.Saved", "@name", settings.getString("Evento.Title"), "@pos", pos);
@@ -683,9 +706,9 @@ public class EventoCommand {
 
         if(kitType != null && settings.isSet("Itens.Normal")) {
             if(kitType.equalsIgnoreCase("normal")) {
-                saveInventory(p, settings, "Itens.Normal.Armor", "Itens.Normal.Inventory");
+                saveInventory(p, settings, "Itens.Normal.Armor", "Itens.Normal.Inventory", "Itens.Normal.Offhand");
             }else if(kitType.equalsIgnoreCase("last") || kitType.equalsIgnoreCase("lastfight")) {
-                saveInventory(p, settings, "Itens.Last fight.Armor", "Itens.Last fight.Inventory");
+                saveInventory(p, settings, "Itens.Last fight.Armor", "Itens.Last fight.Inventory", "Itens.Last fight.Offhand");
             }else {
                 sendConfigMessage(sender, "Messages.Unknown argument");
                 return;
@@ -706,6 +729,7 @@ public class EventoCommand {
                 XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection("Itens.Inventory." + i));
                 settings.set("Itens.Inventory." + i + ".a", null);
             }
+            saveOffhand(p, settings, "Itens.Offhand");
         }
 
         saveSetup(sender, p, settings);
@@ -822,7 +846,7 @@ public class EventoCommand {
         }
     }
 
-    private void saveInventory(Player p, YamlConfiguration settings, String armorPath, String inventoryPath) {
+    private void saveInventory(Player p, YamlConfiguration settings, String armorPath, String inventoryPath, String offhandPath) {
         saveArmor(p, settings, armorPath);
         settings.set(inventoryPath, "");
 
@@ -832,6 +856,7 @@ public class EventoCommand {
             XItemStack.serialize(p.getInventory().getItem(i), settings.getConfigurationSection(inventoryPath + "." + i));
             settings.set(inventoryPath + "." + i + ".a", null);
         }
+        saveOffhand(p, settings, offhandPath);
     }
 
     private void saveArmor(Player p, YamlConfiguration settings, String armorPath) {
@@ -855,7 +880,19 @@ public class EventoCommand {
         settings.set(armorPath + ".Boots.a", null);
     }
 
-    private void sendConfigMessage(CommandSender sender, String path, String... placeholders) {
+    private void saveOffhand(Player p, YamlConfiguration settings, String offhandPath) {
+        settings.set(offhandPath, null);
+
+        ItemStack offhand = p.getInventory().getItemInOffHand();
+        if(offhand == null || offhand.getType() == Material.AIR) return;
+
+        settings.set(offhandPath, "");
+        settings.set(offhandPath + ".a", "shaark");
+        XItemStack.serialize(offhand, settings.getConfigurationSection(offhandPath));
+        settings.set(offhandPath + ".a", null);
+    }
+
+    private static void sendConfigMessage(CommandSender sender, String path, String... placeholders) {
         String message = aEventos.getInstance().getConfig().getString(path);
         if(message == null) return;
 

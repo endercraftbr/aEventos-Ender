@@ -32,7 +32,6 @@ import com.ars3ne.eventos.api.Evento;
 import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.listeners.eventos.SpleefListener;
 import com.ars3ne.eventos.utils.Cuboid;
-import com.cryptomorin.xseries.XItemStack;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -42,6 +41,7 @@ import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -50,16 +50,22 @@ import java.util.List;
 
 public class Spleef extends Evento {
 
+    private static final long SNOWBALL_COMBAT_DELAY_TICKS = 5 * 60 * 20L;
+    private static final int SNOWBALL_SLOT = 1;
+    private static final int SNOWBALL_AMOUNT = 16;
+
     private final YamlConfiguration config;
     private final SpleefListener listener = new SpleefListener();
 
     private BukkitTask runnable;
+    private BukkitTask snowball_combat_task;
     private final BukkitScheduler scheduler = aEventos.getInstance().getServer().getScheduler();
 
     private final Cuboid cuboid;
     private final int delay;
     private final int inactive_time;
     private boolean can_break;
+    private boolean snowball_combat_enabled;
     private final boolean kick_inactive;
 
     public Spleef(YamlConfiguration config) {
@@ -67,6 +73,7 @@ public class Spleef extends Evento {
 
         this.config = config;
         can_break = false;
+        snowball_combat_enabled = false;
         // Registre o listener do evento
         aEventos.getInstance().getServer().getPluginManager().registerEvents(listener, aEventos.getInstance());
 
@@ -93,16 +100,17 @@ public class Spleef extends Evento {
         listener.setEvento();
 
         for(Player p: getPlayers()) {
-
-            if(config.getConfigurationSection("Itens.Helmet") != null) p.getInventory().setHelmet(XItemStack.deserialize(config.getConfigurationSection("Itens.Helmet")));
-            if(config.getConfigurationSection("Itens.Chestplate") != null)  p.getInventory().setChestplate(XItemStack.deserialize(config.getConfigurationSection("Itens.Chestplate")));
-            if(config.getConfigurationSection("Itens.Leggings") != null) p.getInventory().setLeggings(XItemStack.deserialize(config.getConfigurationSection("Itens.Leggings")));
-            if(config.getConfigurationSection("Itens.Boots") != null) p.getInventory().setBoots(XItemStack.deserialize(config.getConfigurationSection("Itens.Boots")));
-
-            for(String item: config.getConfigurationSection("Itens.Inventory").getKeys(false)) {
-                p.getInventory().setItem(Integer.parseInt(item), XItemStack.deserialize(config.getConfigurationSection("Itens.Inventory." + item)));
-            }
+            applyConfiguredKit(p, "Itens");
         }
+
+        snowball_combat_task = scheduler.runTaskLater(aEventos.getInstance(), () -> {
+            if(!isHappening()) return;
+
+            snowball_combat_enabled = true;
+            for(Player p: getPlayers()) {
+                replenishSnowballs(p);
+            }
+        }, SNOWBALL_COMBAT_DELAY_TICKS);
 
 
         // Envie a mensagem para todos os usuários no evento.
@@ -179,6 +187,12 @@ public class Spleef extends Evento {
     @Override
     public void stop() {
 
+        if(snowball_combat_task != null) {
+            snowball_combat_task.cancel();
+            snowball_combat_task = null;
+        }
+        snowball_combat_enabled = false;
+
         // Encha o cuboid de neve.
         for (Block b : cuboid.getBlocks()) {
             b.setType(Material.SNOW_BLOCK);
@@ -186,12 +200,7 @@ public class Spleef extends Evento {
 
         // Limpe o inventário de todos os jogadores do evento.
         for(Player p: getPlayers()) {
-
-            p.getInventory().setHelmet(null);
-            p.getInventory().setChestplate(null);
-            p.getInventory().setLeggings(null);
-            p.getInventory().setBoots(null);
-            p.getInventory().clear();
+            clearInventoryAndEquipment(p);
 
             listener.getLastMove().remove(p);
         }
@@ -246,6 +255,14 @@ public class Spleef extends Evento {
     }
     public void allowBreakBlocks() {
         this.can_break = true;
+    }
+
+    public boolean isSnowballCombatEnabled() {
+        return this.snowball_combat_enabled;
+    }
+
+    public void replenishSnowballs(Player p) {
+        p.getInventory().setItem(SNOWBALL_SLOT, new ItemStack(Material.SNOWBALL, SNOWBALL_AMOUNT));
     }
 
 }

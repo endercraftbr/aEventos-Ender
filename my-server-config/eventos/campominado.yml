@@ -2,6 +2,7 @@
 # Mensagens
 Evento:
   Title: Campo Minado
+  Display Name: "<#6b7280><b>Campo Minado</b>"
   Type: campominado
   Calls: 5
   Calls interval: 15
@@ -22,7 +23,7 @@ Messages:
     - ''
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8» <gray>Prêmio: <#3cff19>$@money'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Jogadores no evento: <white>@players</white>'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
@@ -57,12 +58,15 @@ Messages:
 
 # Recompensas. Elas serão dadas ao(s) vencedor(es).
 Rewards:
+  Reward Display: "<#3cff19>$50K <white>+ <#ffde08>1 Tokentástico"
   Tag:
-    Enabled: true
-    Name: aeventos_campominado
-    Style: '&b[Campo Minado]'
-  Money: 30000
-  Commands: []
+    Enabled: false
+    Name: aeventos_anvil
+    Style: '&8[Anvil]'
+  Money: 0
+  Commands: 
+  - 'correio add @winner evento50k 1'
+  - 'tokentastico add @winner 1'
 Locations:
   Lobby:
     world: Eventos2
@@ -87,11 +91,13 @@ Locations:
     pitch: 1.0499955
   Exit:
     world: Mundo
-    x: 0.5
-    y: 60.0
-    z: 0.5
-    yaw: -179.99959
-    pitch: 0.5999922
+    x: 1000.5
+    y: 50.0
+    z: 1000.5
+    yaw: -179.0
+    pitch: -0.15
+    Yaw: 0.10470331
+    Pitch: -0.47806835
   Pos1:
     world: Eventos2
     x: 1496

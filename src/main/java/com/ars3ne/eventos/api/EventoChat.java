@@ -34,6 +34,8 @@ import com.ars3ne.eventos.api.events.EventoStopEvent;
 import com.ars3ne.eventos.api.events.PlayerWinEvent;
 import com.ars3ne.eventos.manager.EventPlaceholderState;
 import com.ars3ne.eventos.manager.GlobalBroadcastPublisher;
+import com.ars3ne.eventos.manager.RewardDisplayFormatter;
+import com.ars3ne.eventos.utils.NumberFormatter;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -46,7 +48,10 @@ public class EventoChat implements EventoInterface{
 
     private final EventoType type;
     private boolean happening;
+    private boolean open;
     private boolean startCommandsExecuted;
+    private boolean endLobbyCommandsExecuted;
+    private boolean startEventCommandsExecuted;
     private boolean endCommandsExecuted;
     private final boolean count_participation;
     private final boolean count_win;
@@ -82,10 +87,11 @@ public class EventoChat implements EventoInterface{
     public void startCall() {
 
         this.happening = true;
+        this.open = true;
 
         EventoStartingEvent starting = new EventoStartingEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(starting);
-        executeStartCommands();
+        executeStartLobbyCommands();
 
         new BukkitRunnable() {
 
@@ -120,13 +126,19 @@ public class EventoChat implements EventoInterface{
                     for(String s : broadcast_messages) {
                         parseMessage(s, calls);
                     }
+                    GlobalBroadcastPublisher.publishEventCallAlert(config, GlobalBroadcastPublisher.placeholders(
+                            "@broadcasts", String.valueOf(calls),
+                            "@name", config.getString("Evento.Title")));
 
                     calls--;
                 }else if(EventoChat.this.happening){
 
                     cancel();
+                    EventoChat.this.open = false;
                     EventPlaceholderState.clearCalls();
+                    executeEndLobbyCommands();
                     start();
+                    executeStartEventCommands();
 
                     EventoStartedEvent start = new EventoStartedEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
                     Bukkit.getPluginManager().callEvent(start);
@@ -142,8 +154,11 @@ public class EventoChat implements EventoInterface{
 
     public void forceStart() {
 
+        this.open = false;
         EventPlaceholderState.clearCalls();
+        executeEndLobbyCommands();
         start();
+        executeStartEventCommands();
 
         EventoStartedEvent start = new EventoStartedEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(start);
@@ -165,8 +180,7 @@ public class EventoChat implements EventoInterface{
         aEventos.getConnectionManager().addWin(config.getString("filename").substring(0, config.getString("filename").length() - 4), p.getUniqueId());
 
         aEventos.getConnectionManager().setEventoWinner(config.getString("filename").substring(0, config.getString("filename").length() - 4), winners);
-        aEventos.getTagManager().updateTagHolder(config);
-        aEventos.updateTags();
+        aEventos.getTagManager().updateTagHolder(config, winners);
 
         PlayerWinEvent win = new PlayerWinEvent(p, config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
         Bukkit.getPluginManager().callEvent(win);
@@ -184,6 +198,7 @@ public class EventoChat implements EventoInterface{
     public void removePlayers() {
 
         this.happening = false;
+        this.open = false;
         EventPlaceholderState.clearCalls();
 
         EventoStopEvent stop = new EventoStopEvent(config.getString("filename").substring(0, config.getString("filename").length() - 4), type);
@@ -194,16 +209,28 @@ public class EventoChat implements EventoInterface{
         executeEndCommands();
     }
 
-    private void executeStartCommands() {
+    private void executeStartLobbyCommands() {
         if(startCommandsExecuted) return;
         startCommandsExecuted = true;
-        executeLifecycleCommands("Start");
+        executeLifecycleCommands("Start_Lobby");
+    }
+
+    private void executeEndLobbyCommands() {
+        if(endLobbyCommandsExecuted) return;
+        endLobbyCommandsExecuted = true;
+        executeLifecycleCommands("End_Lobby");
+    }
+
+    private void executeStartEventCommands() {
+        if(startEventCommandsExecuted) return;
+        startEventCommandsExecuted = true;
+        executeLifecycleCommands("Start_Event");
     }
 
     private void executeEndCommands() {
         if(endCommandsExecuted) return;
         endCommandsExecuted = true;
-        executeLifecycleCommands("End");
+        executeLifecycleCommands("End_Event");
     }
 
     private void executeLifecycleCommands(String moment) {
@@ -272,6 +299,11 @@ public class EventoChat implements EventoInterface{
                 "@name", config.getString("Evento.Title")));
     }
 
+    protected String formatRewardDisplay(double reward) {
+        String rewardDisplay = reward == -1 ? "" : NumberFormatter.parse(reward);
+        return RewardDisplayFormatter.format(config, rewardDisplay, rewardDisplay);
+    }
+
     public void parseCommand(Player p, String[] args) {
 
     }
@@ -303,7 +335,7 @@ public class EventoChat implements EventoInterface{
     }
 
     public boolean isOpen() {
-        return true;
+        return this.open;
     }
 
     public boolean isSpectatorAllowed() {

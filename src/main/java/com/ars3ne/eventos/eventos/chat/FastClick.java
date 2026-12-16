@@ -29,7 +29,6 @@ package com.ars3ne.eventos.eventos.chat;
 
 import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.api.EventoChat;
-import com.ars3ne.eventos.utils.NumberFormatter;
 import com.ars3ne.eventos.utils.TextColor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -114,7 +113,7 @@ public class FastClick extends EventoChat {
             return;
         }
 
-        s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@reward", NumberFormatter.parse(this.reward));
+        s = s.replace("&", "§").replace("@broadcasts", String.valueOf(calls)).replace("@name", config.getString("Evento.Title")).replace("@reward", formatRewardDisplay(this.reward));
 
         for(int i = 1; i <= total_lines; i++) {
 

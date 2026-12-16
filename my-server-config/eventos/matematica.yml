@@ -1,6 +1,7 @@
 Evento:
   # Configurações do evento.
   Title: "Matemática" # O nome do evento. Será usado na placeholder @name.
+  Display Name: "<#3b82f6><b>Matemática</b>"
   Type: "matematica" # O tipo do evento. Não modifique!
   Calls: 5 # Quantas chamadas o evento terá?
   Calls interval: 15 # O intervalo (em segundos) entre as chamadas.
@@ -18,7 +19,7 @@ Messages:
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ' &8» <gray>Resolva a equação e digite no chat para ganhar:'
     - ' &8» <white><bold>@sum</bold></white>'
-    - ' &8» <gray>Prêmio: <white>@reward</white> + <white>[Matemática]</white>'
+    - ' &8» <gray>Prêmio: @reward'
     - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
   Winner:
@@ -39,6 +40,7 @@ Messages:
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
+  Reward Display: "<white>@money</white> + <white>[Matemática]</white>"
   Tag: # Tag do LegendChat.
     Enabled: true # Ativar a tag do evento?
     Name: "aeventos_matematica" # O nome da tag. Você a colocará na configuração do LegendChat. Nesse caso, {aeventos_matematica}

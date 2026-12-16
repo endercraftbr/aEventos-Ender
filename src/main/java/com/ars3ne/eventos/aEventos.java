@@ -156,6 +156,8 @@ public class aEventos extends JavaPlugin {
             EventoConfigFile.create("parkour");
             EventoConfigFile.create("campominado");
             EventoConfigFile.create("spleef");
+            EventoConfigFile.create("sinuca");
+            EventoConfigFile.create("tntrun");
             EventoConfigFile.create("corrida");
             EventoConfigFile.create("semaforo");
             EventoConfigFile.create("batataquente");
@@ -179,6 +181,8 @@ public class aEventos extends JavaPlugin {
             EventoConfigFile.create("sorteio");
             EventoConfigFile.create("thor");
             EventoConfigFile.create("battleroyale");
+            EventoConfigFile.create("pilaresdafortuna");
+            EventoConfigFile.create("mvp");
 
         }
 

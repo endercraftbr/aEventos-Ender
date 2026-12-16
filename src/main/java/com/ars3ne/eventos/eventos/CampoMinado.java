@@ -243,6 +243,8 @@ public class CampoMinado extends Evento {
 
                 if(isHappening() && level_happening) {
 
+                    addWall();
+
                     boolean previous_resolving = resolving_eliminations;
                     resolving_eliminations = true;
 
