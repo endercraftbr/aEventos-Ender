@@ -18,7 +18,7 @@ Evento:
   Pillar material: BEDROCK
   Platform material: SMOOTH_STONE
   Max time: 480 # Tempo maximo da partida, em segundos.
-  Border shrink start: 180 # Segundo em que a borda comeca a fechar.
+  Border shrink start: 180 # Segundo em que a borda começa a fechar.
   Border shrink end: 420 # Segundo em que ela termina de fechar.
   Border final radius: 4 # Meia largura final da borda, em blocos.
   Border damage: 3.0 # Vida perdida por segundo fora da borda (2 = 1 coracao).
@@ -29,15 +29,15 @@ Evento:
 Messages:
   Broadcast:
     - ''
-    - ' &8> <#d919ff>O evento <white>@name</white> comecou!'
-    - ' &8> <gray>Para participar, digite <white>/evento</white>.'
-    - ' &8> <gray>Premio: @reward'
-    - ' &8> <gray>Jogadores no evento: <white>@players</white>'
-    - ' &8> <gray>Chamadas restantes: <white>@broadcasts</white>'
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <gray>Para participar, digite <white>/evento</white>.'
+    - ' &8» <gray>Prêmio: @reward'
+    - ' &8» <gray>Jogadores no evento: <white>@players</white>'
+    - ' &8» <gray>Chamadas restantes: <white>@broadcasts</white>'
     - ''
   Start:
     - ''
-    - ' &8> <#d919ff>O evento <white>@name</white> comecou!'
+    - ' &8» <#d919ff>O evento <white>@name</white> começou!'
     - ''
   Winner:
     - ''
@@ -46,30 +46,30 @@ Messages:
     - ''
   No winner:
     - ''
-    - ' &8> <#ff0000>O tempo esgotou e ninguem venceu o evento <white>@name</white>!'
+    - ' &8» <#ff0000>O tempo esgotou e ninguém venceu o evento <white>@name</white>!'
     - ''
   No players:
     - ''
-    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado!'
-    - ' &8> <gray>A quantidade minima de jogadores nao foi atingida.'
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado!'
+    - ' &8» <gray>A quantidade mínima de jogadores não foi atingida.'
     - ''
   Cancelled:
     - ''
-    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
     - ''
   No space:
     - ''
-    - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado.'
-    - ' &8> <gray>A arena configurada nao tem espaco para criar todos os pilares.'
+    - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado.'
+    - ' &8» <gray>A arena configurada não tem espaço para criar todos os pilares.'
     - ''
   Border warning:
-    - ' &8> <gray>A borda comeca a fechar em <white>@time</white>.'
+    - ' &8» <gray>A borda começa a fechar em <white>@time</white>.'
   Border start:
-    - ' &8> <#ff0000>A borda esta fechando! <gray>Va para o centro (<white>@time</white>).'
+    - ' &8» <#ff0000>A borda está fechando! <gray>Vá para o centro (<white>@time</white>).'
   Time warning:
-    - ' &8> <gray>Tempo restante: <white>@time</white>'
+    - ' &8» <gray>Tempo restante: <white>@time</white>'
   Sudden death:
-    - ' &8> <#ff0000><b>MORTE SUBITA!</b> <gray>Todos perdem vida ate sobrar um.'
+    - ' &8» <#ff0000><b>MORTE SÚBITA!</b> <gray>Todos perdem vida ate sobrar um.'
 
 # Recompensas. Elas serao dadas ao vencedor.
 Rewards:
