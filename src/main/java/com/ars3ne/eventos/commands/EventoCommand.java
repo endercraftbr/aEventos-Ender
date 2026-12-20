@@ -670,7 +670,10 @@ public class EventoCommand {
         YamlConfiguration settings = requireSetup(sender, p);
         if(settings == null) return;
 
-        if(!settings.isSet("Locations." + position) && EventoType.getEventoType(settings.getString("Evento.Type")) != EventoType.BATTLE_ROYALE) {
+        // Configs antigas do Sumo não têm Pos1/Pos2 no arquivo, mas o duelo precisa delas.
+        EventoType type = EventoType.getEventoType(settings.getString("Evento.Type"));
+        boolean sumo_position = type == EventoType.SUMO && (position.equals("Pos1") || position.equals("Pos2"));
+        if(!settings.isSet("Locations." + position) && type != EventoType.BATTLE_ROYALE && !sumo_position) {
             sendConfigMessage(sender, "Messages.Not needed", "@name", settings.getString("Evento.Title"));
             return;
         }
