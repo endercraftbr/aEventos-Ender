@@ -129,8 +129,18 @@ public class PilaresDaFortuna extends Evento {
         return Math.max(min, config.getInt("Evento." + key, fallback));
     }
 
+    /** Se a montagem falhar, cancela e devolve todo mundo em vez de deixar os jogadores caírem. */
     @Override
     public void start() {
+        try {
+            buildMatch();
+        } catch (RuntimeException | LinkageError error) {
+            aEventos.getInstance().getLogger().log(java.util.logging.Level.SEVERE, "[Pilares] Falha ao montar a partida.", error);
+            cancelEvent("Messages.Cancelled");
+        }
+    }
+
+    private void buildMatch() {
 
         // Restos de uma partida interrompida (restart no meio do evento). Só apaga área que este evento montou.
         clearMarkedArena();
@@ -370,7 +380,6 @@ public class PilaresDaFortuna extends Evento {
         item_pool.clear();
         for(Material material : Material.values()) {
             if(material.isLegacy() || !material.isItem() || material.isAir()) continue;
-            if(!material.isEnabledByFeature(world)) continue;
             if(PilaresRegras.blocked(material.name(), blacklist)) continue;
             item_pool.add(material);
         }
