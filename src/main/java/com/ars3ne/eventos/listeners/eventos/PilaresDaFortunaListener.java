@@ -27,117 +27,189 @@
 
 package com.ars3ne.eventos.listeners.eventos;
 
-import com.ars3ne.eventos.aEventos;
 import com.ars3ne.eventos.eventos.PilaresDaFortuna;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerPickupItemEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 
 public class PilaresDaFortunaListener implements Listener {
 
     private PilaresDaFortuna evento;
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onLethalDamage(EntityDamageEvent e) {
+    private boolean playing(Player player) {
+        return evento != null && evento.getPlayers().contains(player);
+    }
 
-        if(evento == null) return;
+    private boolean watching(Player player) {
+        return evento != null && evento.getSpectators().contains(player);
+    }
+
+    /** Roda por último entre os que decidem: PvP e dano dentro do evento valem mesmo com clã ou região protegendo. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDamage(EntityDamageEvent e) {
+
         if(!(e.getEntity() instanceof Player)) return;
-
         Player player = (Player) e.getEntity();
-        if(!evento.getPlayers().contains(player)) return;
-        if(player.getHealth() - e.getFinalDamage() > 0) return;
+        if(!playing(player)) return;
+
+        if(evento.isCountdown()) {
+            e.setCancelled(true);
+            return;
+        }
+
+        if(e instanceof EntityDamageByEntityEvent && fromParticipant(((EntityDamageByEntityEvent) e).getDamager())) {
+            e.setCancelled(false);
+        }
+
+        if(e.isCancelled() || player.getHealth() - e.getFinalDamage() > 0) return;
+        if(e.getCause() != EntityDamageEvent.DamageCause.VOID && e.getCause() != EntityDamageEvent.DamageCause.KILL
+                && (player.getInventory().getItemInMainHand().getType() == Material.TOTEM_OF_UNDYING
+                || player.getInventory().getItemInOffHand().getType() == Material.TOTEM_OF_UNDYING)) return;
 
         e.setCancelled(true);
         evento.eliminate(player);
 
     }
 
+    private boolean fromParticipant(Entity damager) {
+        Object source = damager;
+        if(damager instanceof Projectile) source = ((Projectile) damager).getShooter();
+        else if(damager instanceof TNTPrimed) source = ((TNTPrimed) damager).getSource();
+        return source instanceof Player && playing((Player) source);
+    }
+
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
 
-        if(evento == null) return;
-        if(e.getTo() == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer())) return;
+        Player player = e.getPlayer();
+        if(!playing(player) || e.getTo() == null) return;
 
-        if(e.getTo().getY() < evento.getEliminationY() || e.getTo().getBlock().getType() == Material.WATER) {
-            evento.eliminate(e.getPlayer());
-        }
-
-    }
-
-    @EventHandler
-    public void onPlace(BlockPlaceEvent e) {
-
-        if(evento == null) return;
-
-        if(evento.getPlayers().contains(e.getPlayer())) {
-            evento.trackPlacedBlock(e.getBlockPlaced(), e.getBlockReplacedState());
+        if(evento.isCountdown()) {
+            Location top = evento.getPillarTop(player);
+            if(top != null && (e.getFrom().getX() != e.getTo().getX() || e.getFrom().getZ() != e.getTo().getZ())) {
+                Location back = e.getFrom().clone();
+                back.setYaw(e.getTo().getYaw());
+                back.setPitch(e.getTo().getPitch());
+                e.setTo(back);
+            }
             return;
         }
 
-        if(evento.getSpectators().contains(e.getPlayer())) {
-            e.setCancelled(true);
-        }
+        if(evento.isArenaWorld(e.getTo().getWorld()) && e.getTo().getY() < evento.getEliminationY()) evento.eliminate(player);
 
+    }
+
+    /** Dentro da arena pode construir e quebrar; fora dela, não. */
+    private boolean denyBuild(Player player, Block block) {
+        return evento.isCountdown() || !evento.inArena(block.getLocation());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlace(BlockPlaceEvent e) {
+        if(playing(e.getPlayer())) e.setCancelled(denyBuild(e.getPlayer(), e.getBlockPlaced()));
+        else if(watching(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBreak(BlockBreakEvent e) {
+        if(playing(e.getPlayer())) e.setCancelled(denyBuild(e.getPlayer(), e.getBlock()));
+        else if(watching(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBucketEmpty(PlayerBucketEmptyEvent e) {
+        if(playing(e.getPlayer())) e.setCancelled(denyBuild(e.getPlayer(), e.getBlock()));
+        else if(watching(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBucketFill(PlayerBucketFillEvent e) {
+        if(playing(e.getPlayer())) e.setCancelled(denyBuild(e.getPlayer(), e.getBlock()));
+        else if(watching(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(EntityExplodeEvent e) {
+        if(evento != null && evento.inArena(e.getLocation())) e.blockList().removeIf(b -> !evento.inArena(b.getLocation()));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent e) {
+        if(evento != null && evento.inArena(e.getBlock().getLocation())) e.blockList().removeIf(b -> !evento.inArena(b.getLocation()));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFlow(BlockFromToEvent e) {
+        if(evento != null && evento.inArena(e.getBlock().getLocation()) && !evento.inArena(e.getToBlock().getLocation())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPiston(BlockPistonExtendEvent e) {
+        if(evento == null || !evento.inArena(e.getBlock().getLocation())) return;
+        for(Block block : e.getBlocks()) {
+            if(!evento.inArena(block.getRelative(e.getDirection()).getLocation())) e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFallingBlock(EntityChangeBlockEvent e) {
+        if(evento == null || !(e.getEntity() instanceof FallingBlock)) return;
+        Location origin = e.getEntity().getOrigin();
+        if(origin != null && evento.inArena(origin) && !evento.inArena(e.getBlock().getLocation())) e.setCancelled(true);
+    }
+
+    /** Baú do fim guardaria itens do evento para fora dele. */
+    @EventHandler
+    public void onOpen(InventoryOpenEvent e) {
+        if(e.getPlayer() instanceof Player && playing((Player) e.getPlayer())
+                && e.getInventory().getType() == InventoryType.ENDER_CHEST) e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onPortal(PlayerPortalEvent e) {
+        if(playing(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent e) {
+        if(!playing(e.getPlayer()) || e.getTo() == null) return;
+        boolean item = e.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
+                || "CHORUS_FRUIT".equals(e.getCause().name()) || "CONSUMABLE_EFFECT".equals(e.getCause().name());
+        if(item && !evento.inArena(e.getTo())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onBreak(BlockBreakEvent e) {
-
-        if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer()) && !evento.getSpectators().contains(e.getPlayer())) return;
-        e.setCancelled(true);
-
+    public void onQuit(PlayerQuitEvent e) {
+        if(playing(e.getPlayer())) evento.release(e.getPlayer());
     }
 
-    @EventHandler
-    public void onBucketEmpty(PlayerBucketEmptyEvent e) {
-
-        if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer()) && !evento.getSpectators().contains(e.getPlayer())) return;
-        e.setCancelled(true);
-
-    }
-
-    @EventHandler
-    public void onBucketFill(PlayerBucketFillEvent e) {
-
-        if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer()) && !evento.getSpectators().contains(e.getPlayer())) return;
-        e.setCancelled(true);
-
-    }
-
-    @EventHandler
-    public void onDrop(PlayerDropItemEvent e) {
-
-        if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer())) return;
-        e.setCancelled(true);
-
-    }
-
-    @EventHandler
-    public void onPickup(PlayerPickupItemEvent e) {
-
-        if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer())) return;
-        e.setCancelled(true);
-
-    }
-
-    public void setEvento() {
-        evento = (PilaresDaFortuna) aEventos.getEventoManager().getEvento();
+    public void setEvento(PilaresDaFortuna current) {
+        evento = current;
     }
 
 }

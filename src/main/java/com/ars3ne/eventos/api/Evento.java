@@ -828,7 +828,7 @@ public class Evento implements EventoInterface{
 
     private boolean hasCustomParticipantActionbar() {
         switch(type) {
-            case BATATA_QUENTE: case GUERRA: case HUNTER: case NEXUS:
+            case BATATA_QUENTE: case GUERRA: case HUNTER: case NEXUS: case PILARES_DA_FORTUNA:
                 return true;
             default:
                 return false;

@@ -12,9 +12,18 @@ Evento:
   Count participation: true # Esse evento contara participacao?
   Count victory: true # Esse evento contara vitoria?
   Round interval: 10 # Intervalo em segundos entre os sorteios de itens.
-  Pillar height: 8 # Altura dos pilares criados acima do chao da arena.
-  Pillar spacing: 6 # Distancia entre os pilares.
-  Pillar material: STONE # Material usado para criar os pilares.
+  Countdown: 5 # Segundos parado no pilar antes de valer.
+  Pillar height: 12 # Altura dos pilares acima da plataforma.
+  Pillar spacing: 6 # Distancia entre os pilares (aproxima sozinho se a area for pequena).
+  Pillar material: BEDROCK
+  Platform material: SMOOTH_STONE
+  Max time: 480 # Tempo maximo da partida, em segundos.
+  Border shrink start: 180 # Segundo em que a borda comeca a fechar.
+  Border shrink end: 420 # Segundo em que ela termina de fechar.
+  Border final radius: 4 # Meia largura final da borda, em blocos.
+  Border damage: 3.0 # Vida perdida por segundo fora da borda (2 = 1 coracao).
+  Sudden death: true # No tempo maximo todos perdem vida ate sobrar um. false = termina sem vencedor.
+  Sudden death damage: 2.0
 
 # Mensagens
 Messages:
@@ -53,19 +62,26 @@ Messages:
     - ' &8> <#ff0000>O evento <white>@name</white> foi cancelado.'
     - ' &8> <gray>A arena configurada nao tem espaco para criar todos os pilares.'
     - ''
-  Round:
-    - ' &8> <gray>Item da rodada: <white>@item</white>'
+  Border warning:
+    - ' &8> <gray>A borda comeca a fechar em <white>@time</white>.'
+  Border start:
+    - ' &8> <#ff0000>A borda esta fechando! <gray>Va para o centro (<white>@time</white>).'
+  Time warning:
+    - ' &8> <gray>Tempo restante: <white>@time</white>'
+  Sudden death:
+    - ' &8> <#ff0000><b>MORTE SUBITA!</b> <gray>Todos perdem vida ate sobrar um.'
 
 # Recompensas. Elas serao dadas ao vencedor.
 Rewards:
-  Reward Display: "<#3cff19>$@money + <white>[Pilares]</white>"
+  Reward Display: "<#3cff19>$50K <white>+ <#ffde08>1 Tokentástico"
   Tag:
-    Enabled: true
+    Enabled: false
     Name: "aeventos_pilaresdafortuna"
     Style: "&e[Pilares] "
-  Money: 1000
+  Money: 0
   Commands:
-    - "give @winner diamond 1"
+    - "correio add @winner evento50k 1"
+    - "tokentastico add @winner 1"
 
 # Localizacoes. Voce configurara essa secao usando o comando /evento setup editar pilaresdafortuna
 Locations:

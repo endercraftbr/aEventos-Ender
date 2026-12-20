@@ -139,7 +139,9 @@ public class EventoListener implements Listener {
         if(!aEventos.getEventoManager().getEvento().getPlayers().contains(player)
                 && !aEventos.getEventoManager().getEvento().getSpectators().contains(player)) return;
 
-        if(e.getSlotType() == InventoryType.SlotType.CRAFTING) {
+        // Nos Pilares da Fortuna fabricar itens faz parte do jogo.
+        if(e.getSlotType() == InventoryType.SlotType.CRAFTING
+                && aEventos.getEventoManager().getEvento().getType() != EventoType.PILARES_DA_FORTUNA) {
             e.setCancelled(true);
         }
 
