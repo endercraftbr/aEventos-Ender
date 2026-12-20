@@ -83,7 +83,7 @@ public class PilaresDaFortuna extends Evento {
 
     private final World world;
     private final int center_x, center_z, floor_y, half_size;
-    private final int pillar_height, spacing, round_interval, countdown;
+    private final int pillar_height, extra_radius, spacing, round_interval, countdown;
     private final int max_time, shrink_start, shrink_end, final_radius;
     private final double border_damage, sudden_damage;
     private final int collapse_start, collapse_end;
@@ -116,6 +116,7 @@ public class PilaresDaFortuna extends Evento {
 
         this.pillar_height = number("Pillar height", 12, 2);
         this.spacing = number("Pillar spacing", 6, 3);
+        this.extra_radius = number("Extra radius", 3, 0);
         this.round_interval = number("Round interval", 10, 1);
         this.countdown = number("Countdown", 5, 0);
         this.max_time = number("Max time", 510, 60);
@@ -154,6 +155,9 @@ public class PilaresDaFortuna extends Evento {
 
         PilaresRegras.Layout layout = world == null ? null
                 : PilaresRegras.layout(players.size(), spacing, 6, half_size - 2);
+        // Abre o anel além do mínimo que cabe, sem passar da área configurada.
+        if(layout != null) layout = PilaresRegras.layout(players.size(), spacing,
+                Math.min(layout.radius + extra_radius, half_size - 2), half_size - 2);
         if(layout == null || floor_y - 6 < world.getMinHeight() || floor_y + pillar_height + 20 >= world.getMaxHeight()) {
             cancelEvent("Messages.No space");
             return;

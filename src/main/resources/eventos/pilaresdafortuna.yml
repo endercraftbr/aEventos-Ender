@@ -15,6 +15,7 @@ Evento:
   Countdown: 5 # Segundos parado no pilar antes de valer.
   Pillar height: 22 # Altura dos pilares acima da plataforma.
   Pillar spacing: 6 # Distancia entre os pilares (aproxima sozinho se a area for pequena).
+  Extra radius: 3 # Blocos a mais no raio do anel de pilares e da plataforma.
   Pillar material: BEDROCK
   Platform material: SMOOTH_STONE
   Max time: 510 # Tempo maximo da partida, em segundos.
