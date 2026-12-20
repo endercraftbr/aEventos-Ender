@@ -17,7 +17,9 @@ Evento:
   Pillar spacing: 6 # Distancia entre os pilares (aproxima sozinho se a area for pequena).
   Pillar material: BEDROCK
   Platform material: SMOOTH_STONE
-  Max time: 480 # Tempo maximo da partida, em segundos.
+  Max time: 510 # Tempo maximo da partida, em segundos.
+  Collapse start: 420 # Segundo em que os blocos da arena comecam a sumir.
+  Collapse duration: 90 # Segundos ate nao sobrar nenhum bloco.
   Border shrink start: 180 # Segundo em que a borda começa a fechar.
   Border shrink end: 420 # Segundo em que ela termina de fechar.
   Border final radius: 4 # Meia largura final da borda, em blocos.
@@ -66,6 +68,8 @@ Messages:
     - ' &8» <gray>A borda começa a fechar em <white>@time</white>.'
   Border start:
     - ' &8» <#ff0000>A borda está fechando! <gray>Vá para o centro (<white>@time</white>).'
+  Collapse start:
+    - ' &8» <#ff0000>A arena está desmoronando! <gray>Os blocos vermelhos vão sumir.'
   Time warning:
     - ' &8» <gray>Tempo restante: <white>@time</white>'
   Sudden death:

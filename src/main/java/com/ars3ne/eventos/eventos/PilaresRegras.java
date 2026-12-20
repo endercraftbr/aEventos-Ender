@@ -106,6 +106,12 @@ public final class PilaresRegras {
         return false;
     }
 
+    /** Quantos blocos sumir agora para acabar exatamente quando secondsLeft zerar. */
+    public static int collapseBatch(int blocks, int secondsLeft) {
+        int left = Math.max(1, secondsLeft);
+        return (blocks + left - 1) / left;
+    }
+
     /** 125 -> "2:05". */
     public static String clock(int seconds) {
         int safe = Math.max(0, seconds);

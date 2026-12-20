@@ -8,6 +8,9 @@ public final class PilaresRegrasTest {
         everyPlayerGetsADistinctPillarInsideTheArea();
         borderOnlyClosesInsideTheWindow();
         blacklistWildcardsAndClock();
+        int blocks = 1000;
+        for(int left = 90; left >= 0; left--) blocks -= PilaresRegras.collapseBatch(blocks, left);
+        check(blocks == 0);
         System.out.println("PilaresRegrasTest OK");
     }
 

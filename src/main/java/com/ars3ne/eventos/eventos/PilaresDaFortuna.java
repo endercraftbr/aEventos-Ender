@@ -86,6 +86,8 @@ public class PilaresDaFortuna extends Evento {
     private final int pillar_height, spacing, round_interval, countdown;
     private final int max_time, shrink_start, shrink_end, final_radius;
     private final double border_damage, sudden_damage;
+    private final int collapse_start, collapse_end;
+    private final List<Block> collapsing = new ArrayList<>(); // vidro vermelho, some no próximo segundo
     private final boolean sudden_death;
 
     private final List<Material> item_pool = new ArrayList<>();
@@ -116,10 +118,12 @@ public class PilaresDaFortuna extends Evento {
         this.spacing = number("Pillar spacing", 6, 3);
         this.round_interval = number("Round interval", 10, 1);
         this.countdown = number("Countdown", 5, 0);
-        this.max_time = number("Max time", 480, 60);
+        this.max_time = number("Max time", 510, 60);
         this.shrink_start = Math.min(number("Border shrink start", 180, 0), max_time - 2);
         this.shrink_end = Math.max(shrink_start + 1, Math.min(number("Border shrink end", 420, 1), max_time));
         this.final_radius = number("Border final radius", 4, 2);
+        this.collapse_start = Math.min(number("Collapse start", 420, 0), max_time - 2);
+        this.collapse_end = Math.max(collapse_start + 1, Math.min(collapse_start + number("Collapse duration", 90, 1), max_time));
         this.border_damage = Math.max(0.5, config.getDouble("Evento.Border damage", 3.0));
         this.sudden_damage = Math.max(0.5, config.getDouble("Evento.Sudden death damage", 2.0));
         this.sudden_death = config.getBoolean("Evento.Sudden death", true);
@@ -238,7 +242,9 @@ public class PilaresDaFortuna extends Evento {
         if(elapsed % round_interval == 0) giveRoundItems();
         announce();
         if(elapsed == shrink_start) shrinkBorders();
+        if(elapsed >= collapse_start) collapse();
         updateBar();
+        eliminateFallen();
         damageOutsideBorder();
         if(!ended && elapsed >= max_time) timeIsUp();
 
@@ -257,6 +263,47 @@ public class PilaresDaFortuna extends Evento {
         if(left == 300 || left == 180 || left == 120 || left == 60 || left == 30 || left == 10) message("Messages.Time warning", left);
         if(left > 0 && left <= 5) title("", "&c" + left);
 
+    }
+
+    /** A cada segundo some uma parte dos blocos (avisando em vidro vermelho) até não sobrar nenhum. */
+    private void collapse() {
+
+        if(elapsed == collapse_start) {
+            List<String> lines = config.getStringList("Messages.Collapse start");
+            if(lines.isEmpty()) lines = Collections.singletonList(" &8» <#ff0000>A arena está desmoronando!");
+            broadcastLines(lines, 0);
+            title("&cA arena está desmoronando!", "&7Blocos vermelhos vão sumir");
+        }
+
+        for(Block block : collapsing) block.setType(Material.AIR, false);
+        collapsing.clear();
+
+        List<Block> solid = new ArrayList<>();
+        for(int x = box[0]; x <= box[3]; x++) {
+            for(int z = box[2]; z <= box[5]; z++) {
+                for(int y = box[1]; y <= box[4]; y++) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if(!block.getType().isAir()) solid.add(block);
+                }
+            }
+        }
+
+        Collections.shuffle(solid);
+        int batch = PilaresRegras.collapseBatch(solid.size(), collapse_end - elapsed);
+        for(Block block : solid.subList(0, batch)) {
+            if(block.getState() instanceof InventoryHolder) ((InventoryHolder) block.getState()).getInventory().clear();
+            block.setType(Material.RED_STAINED_GLASS, false);
+            collapsing.add(block);
+        }
+
+    }
+
+    /** Quem caiu dentro de um barco não dispara o evento de movimento. */
+    private void eliminateFallen() {
+        for(Player player : new ArrayList<>(getPlayers())) {
+            if(ended) return;
+            if(player.getLocation().getY() < getEliminationY()) eliminate(player);
+        }
     }
 
     private void timeIsUp() {
@@ -342,7 +389,8 @@ public class PilaresDaFortuna extends Evento {
             text = "§eComeçando em " + -elapsed + "s";
             progress = 1;
         } else {
-            String border = elapsed < shrink_start ? "borda fecha em " + PilaresRegras.clock(shrink_start - elapsed)
+            String border = elapsed >= collapse_start ? "§cdesmoronando§7"
+                    : elapsed < shrink_start ? "borda fecha em " + PilaresRegras.clock(shrink_start - elapsed)
                     : elapsed < shrink_end ? "§cborda fechando§7" : "borda fechada";
             text = elapsed >= max_time ? "§4§lMORTE SÚBITA §7| vivos: §f" + getPlayers().size()
                     : "§7Item em §f" + (round_interval - elapsed % round_interval) + "s §7| vivos: §f" + getPlayers().size()
@@ -392,7 +440,11 @@ public class PilaresDaFortuna extends Evento {
     }
 
     private void message(String path, int seconds) {
-        for(String line : config.getStringList(path)) {
+        broadcastLines(config.getStringList(path), seconds);
+    }
+
+    private void broadcastLines(List<String> lines, int seconds) {
+        for(String line : lines) {
             Component parsed = TextColor.parse(line.replace("&", "\u00A7").replace("@time", PilaresRegras.clock(seconds)));
             for(Player player : getPlayers()) player.sendMessage(parsed);
             for(Player player : getSpectators()) player.sendMessage(parsed);
@@ -439,6 +491,7 @@ public class PilaresDaFortuna extends Evento {
             if(player.isOnline()) player.setWorldBorder(null);
         }
         borders.clear();
+        collapsing.clear();
         this.removePlayers();
 
         for(Map.Entry<Player, GameMode> entry : previous_modes.entrySet()) {

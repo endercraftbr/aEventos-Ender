@@ -37,6 +37,14 @@ import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
+import org.bukkit.event.Event;
+import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleDestroyEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -169,6 +177,51 @@ public class PilaresDaFortunaListener implements Listener {
     public void onBucketFill(PlayerBucketFillEvent e) {
         if(playing(e.getPlayer())) e.setCancelled(denyBuild(e.getPlayer(), e.getBlock()));
         else if(watching(e.getPlayer())) e.setCancelled(true);
+    }
+
+    // O Eventos2 nega construção fora de regiões no WorldGuard; aqui libera o resto do que se "constrói" na arena.
+    private boolean allowed(Player player, Location at) {
+        return player != null && playing(player) && !evento.isCountdown() && evento.inArena(at);
+    }
+
+    /** Barco, carrinho, cristal, isqueiro e afins passam pelo clique antes de existir. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInteract(PlayerInteractEvent e) {
+        if(!playing(e.getPlayer()) || evento.isCountdown()) return;
+        Block clicked = e.getClickedBlock();
+        if(clicked != null && !evento.inArena(clicked.getLocation())) return;
+        if(clicked != null) e.setUseInteractedBlock(Event.Result.ALLOW);
+        e.setUseItemInHand(Event.Result.ALLOW);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEntityPlace(EntityPlaceEvent e) {
+        if(allowed(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(false);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onHangingPlace(HangingPlaceEvent e) {
+        if(allowed(e.getPlayer(), e.getEntity().getLocation())) e.setCancelled(false);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEntityClick(PlayerInteractEntityEvent e) {
+        if(allowed(e.getPlayer(), e.getRightClicked().getLocation())) e.setCancelled(false);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onVehicleDamage(VehicleDamageEvent e) {
+        if(e.getAttacker() instanceof Player && allowed((Player) e.getAttacker(), e.getVehicle().getLocation())) e.setCancelled(false);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onVehicleDestroy(VehicleDestroyEvent e) {
+        if(e.getAttacker() instanceof Player && allowed((Player) e.getAttacker(), e.getVehicle().getLocation())) e.setCancelled(false);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onIgnite(BlockIgniteEvent e) {
+        if(allowed(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(false);
     }
 
     @EventHandler(ignoreCancelled = true)
