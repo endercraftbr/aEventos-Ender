@@ -254,11 +254,12 @@ public class PilaresDaFortunaListener implements Listener {
         if(origin != null && evento.inArena(origin) && !evento.inArena(e.getBlock().getLocation())) e.setCancelled(true);
     }
 
-    /** Baú do fim guardaria itens do evento para fora dele. */
-    @EventHandler
+    /** Libera baús e bancadas da arena; o baú do fim guardaria itens do evento para fora dele. */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onOpen(InventoryOpenEvent e) {
-        if(e.getPlayer() instanceof Player && playing((Player) e.getPlayer())
-                && e.getInventory().getType() == InventoryType.ENDER_CHEST) e.setCancelled(true);
+        if(!(e.getPlayer() instanceof Player) || !playing((Player) e.getPlayer())) return;
+        if(e.getInventory().getType() == InventoryType.ENDER_CHEST) e.setCancelled(true);
+        else if(e.getInventory().getLocation() != null && evento.inArena(e.getInventory().getLocation())) e.setCancelled(false);
     }
 
     @EventHandler
@@ -266,12 +267,13 @@ public class PilaresDaFortunaListener implements Listener {
         if(playing(e.getPlayer())) e.setCancelled(true);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    /** Pérola e fruta do coro: o WorldGuard nega no Eventos2, aqui valem desde que caiam dentro da arena. */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onTeleport(PlayerTeleportEvent e) {
         if(!playing(e.getPlayer()) || e.getTo() == null) return;
         boolean item = e.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
                 || "CHORUS_FRUIT".equals(e.getCause().name()) || "CONSUMABLE_EFFECT".equals(e.getCause().name());
-        if(item && !evento.inArena(e.getTo())) e.setCancelled(true);
+        if(item) e.setCancelled(evento.isCountdown() || !evento.inArena(e.getTo()));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
