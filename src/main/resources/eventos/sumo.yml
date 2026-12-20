@@ -11,6 +11,8 @@ Evento:
   Permission: "aeventos.evento" # A permissão necessária para participar do evento.
   Count participation: true # Esse evento contará participação?
   Count victory: true # Esse evento contará vitória?
+  Time: 5 # Tempo em segundos de intervalo entre os duelos.
+  Fight time: 90 # Tempo máximo em segundos de um duelo (depois disso é empate).
 
 # Os itens que serão dados para os jogadores no início do evento.
 # Você pode configurar essa seção usando o comando /evento setup kit
@@ -60,6 +62,16 @@ Messages:
     - ''
     - ' &8» <#ff0000>O evento <white>@name</white> foi cancelado manualmente.'
     - ''
+  Next fight:
+    - ' &8» <gray>Iniciando próxima luta em <white>@time</white> segundos.'
+  Fight:
+    - ''
+    - ' &8» <white>@player1</white> <#d919ff>VS <white>@player2</white>!'
+    - ''
+  Fight winner:
+    - ' &8» <#3cff19><white>@winner</white> venceu a luta!'
+  Fight no winner:
+    - ' &8» <#ff0000>Empate!'
 
 # Recompensas. Elas serão dadas ao vencedor.
 Rewards:
@@ -78,4 +90,6 @@ Locations:
   Entrance: []
   Spectator: []
   Exit: []
+  Pos1: [] # Onde o primeiro lutador começa.
+  Pos2: [] # Onde o segundo lutador começa.
   Server: null # Coloque aqui o nome do servidor do Bungecoord que o evento deve ocorrer.

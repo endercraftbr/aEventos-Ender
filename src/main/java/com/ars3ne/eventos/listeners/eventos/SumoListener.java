@@ -28,16 +28,13 @@
 package com.ars3ne.eventos.listeners.eventos;
 
 import com.ars3ne.eventos.aEventos;
-import com.ars3ne.eventos.api.events.PlayerLoseEvent;
 import com.ars3ne.eventos.eventos.Sumo;
-import com.cryptomorin.xseries.XMaterial;
-import com.ars3ne.eventos.utils.TextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -51,19 +48,25 @@ public class SumoListener implements Listener {
     public void onMove(PlayerMoveEvent e) {
 
         if(evento == null) return;
-        if(!evento.getPlayers().contains(e.getPlayer())) return;
+        if(!evento.isFighter(e.getPlayer())) return;
 
+        // Se um dos lutadores entrou na água, então o elimine.
         if(e.getTo().getBlock().getType() == Material.WATER) {
-
-            // Se o jogador entrou na água, então o elimine.
-            e.getPlayer().sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-            evento.eliminateToSpectator(e.getPlayer());
-            evento.notifyLeave(e.getPlayer());
-            PlayerLoseEvent lose = new PlayerLoseEvent(e.getPlayer(), evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
-            Bukkit.getPluginManager().callEvent(lose);
-
+            evento.setFightLoser(e.getPlayer(), true);
         }
 
+    }
+
+    // Só os dois lutadores podem bater um no outro.
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onHit(EntityDamageByEntityEvent e) {
+        if(evento == null) return;
+        if(!(e.getEntity() instanceof Player && e.getDamager() instanceof Player)) return;
+
+        Player damaged = (Player) e.getEntity();
+        Player damager = (Player) e.getDamager();
+        if(!evento.getPlayers().contains(damaged) && !evento.getPlayers().contains(damager)) return;
+        if(!evento.isFighter(damaged) || !evento.isFighter(damager)) e.setCancelled(true);
     }
 
     @EventHandler
@@ -80,6 +83,7 @@ public class SumoListener implements Listener {
         e.setCancelled(true);
     }
 
+    // Ninguém perde vida: o golpe só empurra.
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent e) {
         if(evento == null) return;
@@ -87,14 +91,12 @@ public class SumoListener implements Listener {
 
         Player player = (Player) e.getEntity();
         if(!evento.getPlayers().contains(player)) return;
-        if(player.getHealth() - e.getFinalDamage() > 0) return;
 
-        e.setCancelled(true);
-        player.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "§")));
-        evento.eliminateToSpectator(player);
-        evento.notifyLeave(player);
-        PlayerLoseEvent lose = new PlayerLoseEvent(player, evento.getConfig().getString("filename").substring(0, evento.getConfig().getString("filename").length() - 4), evento.getType());
-        Bukkit.getPluginManager().callEvent(lose);
+        if(evento.isFighter(player) && e instanceof EntityDamageByEntityEvent) {
+            e.setDamage(0);
+        }else {
+            e.setCancelled(true);
+        }
     }
 
     public void setEvento() {
