@@ -13,7 +13,7 @@ Evento:
   Count victory: true # Esse evento contara vitoria?
   Round interval: 10 # Intervalo em segundos entre os sorteios de itens.
   Countdown: 5 # Segundos parado no pilar antes de valer.
-  Pillar height: 22 # Altura dos pilares acima da plataforma.
+  Pillar height: 27 # Altura dos pilares acima da plataforma.
   Pillar spacing: 6 # Distancia entre os pilares (aproxima sozinho se a area for pequena).
   Extra radius: 3 # Blocos a mais no raio do anel de pilares e da plataforma.
   Pillar material: BEDROCK
