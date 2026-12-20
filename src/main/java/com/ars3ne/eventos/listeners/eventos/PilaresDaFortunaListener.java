@@ -28,6 +28,7 @@
 package com.ars3ne.eventos.listeners.eventos;
 
 import com.ars3ne.eventos.eventos.PilaresDaFortuna;
+import io.papermc.paper.event.entity.EntityPushedByEntityAttackEvent;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -48,6 +49,7 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
@@ -94,6 +96,22 @@ public class PilaresDaFortunaListener implements Listener {
         e.setCancelled(true);
         evento.eliminate(player);
 
+    }
+
+    /** O WorldGuard cancela o empurrão onde o PvP é negado, num evento separado do dano. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPush(EntityPushedByEntityAttackEvent e) {
+        if(allowPush(e.getEntity(), e.getPushedBy())) e.setCancelled(false);
+    }
+
+    @SuppressWarnings("deprecation")
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onKnockback(EntityKnockbackByEntityEvent e) {
+        if(allowPush(e.getEntity(), e.getSourceEntity())) e.setCancelled(false);
+    }
+
+    private boolean allowPush(Entity target, Entity source) {
+        return target instanceof Player && playing((Player) target) && !evento.isCountdown() && fromParticipant(source);
     }
 
     private boolean fromParticipant(Entity damager) {

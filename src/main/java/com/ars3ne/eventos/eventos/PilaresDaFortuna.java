@@ -475,13 +475,14 @@ public class PilaresDaFortuna extends Evento {
 
         p.sendMessage(TextColor.parse(aEventos.getInstance().getConfig().getString("Messages.Eliminated").replace("&", "\u00A7")));
         String died = aEventos.getInstance().getConfig().getString("Messages.Died", "")
-                .replace("&", "\u00A7").replace("@player", p.getName()).replace("@players", String.valueOf(getPlayers().size() - 1));
+                .replace("&", "\u00A7").replace("@players", String.valueOf(getPlayers().size() - 1)).replace("@player", p.getName());
         List<Player> audience = new ArrayList<>(getPlayers());
         audience.addAll(getSpectators());
         for(Player player : audience) player.sendMessage(TextColor.parse(died));
 
         borders.remove(p);
         p.setWorldBorder(null);
+        dropInventory(p);
         eliminateToSpectator(p);
         if(!ended && getSpectators().contains(p)) {
             p.teleport(new Location(world, center_x + 0.5, floor_y + pillar_height + 6, center_z + 0.5, 0, 60));
@@ -490,6 +491,14 @@ public class PilaresDaFortuna extends Evento {
         PlayerLoseEvent lose = new PlayerLoseEvent(p, getConfig().getString("filename").substring(0, getConfig().getString("filename").length() - 4), getType());
         Bukkit.getPluginManager().callEvent(lose);
 
+    }
+
+    /** Quem morre solta os itens onde estava, para os outros pegarem. */
+    private void dropInventory(Player p) {
+        for(ItemStack item : p.getInventory().getContents()) {
+            if(item != null && !item.getType().isAir()) p.getWorld().dropItemNaturally(p.getLocation(), item);
+        }
+        p.getInventory().clear();
     }
 
     public boolean isCountdown() {
