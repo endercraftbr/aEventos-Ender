@@ -40,6 +40,7 @@ Messages:
   Start:
     - ''
     - ' &8» <#d919ff>O evento <white>@name</white> começou!'
+    - ' &8» <#ff0000><b>Não é permitido fazer time neste evento!</b>'
     - ''
   Winner:
     - ''
