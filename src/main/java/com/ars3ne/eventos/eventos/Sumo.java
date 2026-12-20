@@ -36,14 +36,11 @@ import com.ars3ne.eventos.listeners.eventos.SumoListener;
 import com.ars3ne.eventos.utils.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -129,28 +126,11 @@ public class Sumo extends Evento {
     }
 
     private void prepare(Player p, Location location) {
-        giveKit(p);
+        // Sem itens por padrão: o duelo é na mão.
+        if(config.getBoolean("Itens.Enabled")) applyConfiguredKit(p, "Itens");
         p.setHealth(p.getMaxHealth());
         p.setFoodLevel(20);
         p.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN);
-    }
-
-    private void giveKit(Player p) {
-
-        // Sem a seção "Itens" na config, entregue o graveto com repulsão padrão.
-        if(config.getConfigurationSection("Itens") == null) {
-            ItemStack stick = new ItemStack(Material.STICK);
-            stick.addUnsafeEnchantment(Enchantment.KNOCKBACK, 2);
-            p.getInventory().setItem(0, stick);
-            p.getInventory().setHeldItemSlot(0);
-            return;
-        }
-
-        if(config.getBoolean("Itens.Enabled")) {
-            applyConfiguredKit(p, "Itens");
-            p.getInventory().setHeldItemSlot(0);
-        }
-
     }
 
     // Devolva o jogador para a área de espera.

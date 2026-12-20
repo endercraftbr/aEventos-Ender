@@ -17,7 +17,7 @@ Evento:
 # Os itens que serão dados para os jogadores no início do evento.
 # Você pode configurar essa seção usando o comando /evento setup kit
 Itens:
-  Enabled: true
+  Enabled: false
   Armor:
     Helmet: {}
     Chestplate: {}
