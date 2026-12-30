@@ -41,6 +41,9 @@ import org.json.simple.parser.ParseException;
 import java.io.File;
 import java.sql.*;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @SuppressWarnings("unchecked")
 public class ConnectionManager {
@@ -48,6 +51,9 @@ public class ConnectionManager {
     private final ConnectionPoolManager pool;
 
     private final JSONParser parser = new JSONParser();
+
+    // Fila unica para gravar usuarios: o INSERT termina antes do UPDATE e um incremento nao apaga o outro.
+    private final ExecutorService userWrites = Executors.newSingleThreadExecutor();
 
     private Connection sqlite_connection;
     private final boolean is_sqlite = !aEventos.getInstance().getConfig().getBoolean("MySQL.Enabled");
@@ -71,6 +77,15 @@ public class ConnectionManager {
     }
 
     public void close() {
+
+        userWrites.shutdown();
+        try {
+            if(!userWrites.awaitTermination(15, TimeUnit.SECONDS)) {
+                Bukkit.getConsoleSender().sendMessage("[aEventos] Estatisticas pendentes nao foram gravadas a tempo.");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
 
         if(is_sqlite) {
             try {
@@ -207,10 +222,7 @@ public class ConnectionManager {
 
     public void insertUser(UUID uuid) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
-
-            if(aEventos.getCacheManager().getPlayerTopWinsList().containsKey(Bukkit.getOfflinePlayer(uuid))) return;
-            if(aEventos.getCacheManager().getTopParticipations().containsKey(Bukkit.getOfflinePlayer(uuid))) return;
+        userWrites.execute(() -> {
 
             try {
 
@@ -221,18 +233,26 @@ public class ConnectionManager {
                     conn = pool.getConnection();
                 }
 
-                PreparedStatement insert = conn
-                        .prepareStatement("INSERT INTO aeventos_users (username, uuid, total_wins, total_participations, wins, participations) VALUES (?,?,?,?,?,?)");
-                insert.setString(1, Bukkit.getOfflinePlayer(uuid).getName());
-                insert.setString(2, uuid.toString());
-                insert.setInt(3, 0);
-                insert.setInt(4, 0);
-                insert.setString(5, "{}");
-                insert.setString(6, "{}");
-                insert.executeUpdate();
-                insert.close();
+                // As estatisticas sao atualizadas por uuid: so pode existir uma linha por jogador.
+                PreparedStatement select = conn
+                        .prepareStatement("SELECT id FROM aeventos_users WHERE uuid=?");
+                select.setString(1, uuid.toString());
+                ResultSet results = select.executeQuery();
 
-                pool.close(is_sqlite, conn, null, null);
+                if(!results.next()) {
+                    PreparedStatement insert = conn
+                            .prepareStatement("INSERT INTO aeventos_users (username, uuid, total_wins, total_participations, wins, participations) VALUES (?,?,?,?,?,?)");
+                    insert.setString(1, Bukkit.getOfflinePlayer(uuid).getName());
+                    insert.setString(2, uuid.toString());
+                    insert.setInt(3, 0);
+                    insert.setInt(4, 0);
+                    insert.setString(5, "{}");
+                    insert.setString(6, "{}");
+                    insert.executeUpdate();
+                    insert.close();
+                }
+
+                pool.close(is_sqlite, conn, select, results);
 
             }catch (SQLException e) {
 
@@ -280,7 +300,7 @@ public class ConnectionManager {
 
     public void addWin(String name, UUID uuid) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
+        userWrites.execute(() -> {
 
             try {
 
@@ -319,7 +339,7 @@ public class ConnectionManager {
 
     public void addWins(String name, UUID uuid, int qtd) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
+        userWrites.execute(() -> {
 
             try {
 
@@ -391,7 +411,7 @@ public class ConnectionManager {
 
     public void addParticipation(String name, UUID uuid) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
+        userWrites.execute(() -> {
 
             try {
 
@@ -428,7 +448,7 @@ public class ConnectionManager {
 
     public void addParticipations(String name, UUID uuid, int qtd) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
+        userWrites.execute(() -> {
 
             try {
 
@@ -803,7 +823,7 @@ public class ConnectionManager {
 
     public void setTotalWins(UUID uuid, int wins) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
+        userWrites.execute(() -> {
 
             try {
 
@@ -833,7 +853,7 @@ public class ConnectionManager {
 
     public void setTotalParticipations(UUID uuid, int participations) {
 
-        Bukkit.getScheduler().runTaskAsynchronously(aEventos.getInstance(), () -> {
+        userWrites.execute(() -> {
 
             try {
 
